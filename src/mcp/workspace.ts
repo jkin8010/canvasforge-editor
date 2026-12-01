@@ -14,7 +14,7 @@
  */
 
 import { lstatSync, readlinkSync, realpathSync, statSync } from 'node:fs'
-import { isAbsolute, join, resolve as resolvePath, sep } from 'node:path'
+import { basename, dirname, isAbsolute, join, resolve as resolvePath, sep } from 'node:path'
 
 export class WorkspaceEscapeError extends Error {
   readonly code = 'PATH_ESCAPE'
@@ -38,7 +38,7 @@ const MAX_SYMLINK_HOPS = 32
  * 把写操作带到工作区外最省事的手法。这里每一跳先解析父目录再拼接末段，
  * 用跳数上限兜底防环；解析不出来时返回当前路径，由调用方做包含性判断。
  */
-function resolveSymlinkChain(target: string): string {
+function resolveSymlinkChain(target: string, root: string): string {
   let current = target
   for (let hop = 0; hop < MAX_SYMLINK_HOPS; hop += 1) {
     const entry = lstatSync(current, { throwIfNoEntry: false })
@@ -46,23 +46,27 @@ function resolveSymlinkChain(target: string): string {
     if (!entry.isSymbolicLink()) {
       try {
         return realpathSync(current)
-      } catch {
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
         return current
       }
     }
     const raw = readlinkSync(current)
-    const linked = isAbsolute(raw) ? raw : resolvePath(resolvePath(join(current, '..')), raw)
-    const parent = resolvePath(join(linked, '..'))
+    const linked = resolvePath(isAbsolute(raw) ? raw : join(dirname(current), raw))
+    const parent = dirname(linked)
     let realParent = parent
     try {
       realParent = realpathSync(parent)
-    } catch {
+    } catch (error) {
+      // 只容忍「父目录不存在」（新建文件/悬空链）；EACCES、ENOTDIR、ELOOP 等
+      // 必须失败关闭，否则守卫会放行一个内核会解析到别处的字面路径。
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
       realParent = parent
     }
-    const tail = linked.slice(parent.length + (parent.endsWith(sep) ? 0 : 1))
-    current = join(realParent, tail)
+    current = join(realParent, basename(linked))
   }
-  return current
+  // 跳数耗尽说明链过深或成环：必须拒绝，不能返回未解析完的路径（失败开放）。
+  throw new WorkspaceEscapeError(target, root)
 }
 
 export function createWorkspaceGuard(rootInput: string): WorkspaceGuard {
@@ -93,7 +97,7 @@ export function createWorkspaceGuard(rootInput: string): WorkspaceGuard {
       if (!inside(target)) throw new WorkspaceEscapeError(candidate, root)
       // 目标自身、以及它的中间目录都可能是符号链接（含悬空链接与链式软链）：
       // 逐跳解析后再判一次包含关系，否则写操作会被带到工作区外。
-      const resolved = resolveSymlinkChain(target)
+      const resolved = resolveSymlinkChain(target, root)
       if (!inside(resolved)) throw new WorkspaceEscapeError(candidate, root)
       return resolved
     },
