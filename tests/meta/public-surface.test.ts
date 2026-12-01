@@ -36,9 +36,10 @@ function repoSlug(url: string): string {
 }
 
 describe('published package identity', () => {
-  it('keeps the OSS package name and starts from 0.1.0-alpha', () => {
+  it('keeps the OSS package name and a 0.x alpha version', () => {
     expect(manifest.name).toBe('@jkin8010/canvasforge-editor')
-    expect(manifest.version).toBe('0.1.0-alpha')
+    // 版本会随迭代前进，这里只钉住"公开 alpha 线、未到 1.0"的形态。
+    expect(manifest.version).toMatch(/^0\.\d+\.\d+-alpha$/)
     expect(manifest.license).toBe('Apache-2.0')
   })
 
