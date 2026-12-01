@@ -772,21 +772,24 @@ mod tests {
         // Minimal IFD0: Make=CanvasForge (ASCII external), Orientation=1 (SHORT), ExifIFD pointer.
         // Exif IFD: ExposureTime 1/125 (RATIONAL), ISO 100 (SHORT), LensModel.
         // Layout: header 8; IFD0 table 2+3*12+4=42 -> data; exif IFD after.
-        let make = b"CanvasForge\0";
-        let lens = b"CanvasForge Lens\0";
+        let make = b"CanvasForge\0"; // 12 字节（含结尾 NUL）
+        let lens = b"CanvasForge Lens\0"; // 17 字节（含结尾 NUL）
         // IFD0: 3 entries + next pointer = 42 bytes; data area starts 8+42=50.
-        // Make data at 50 (5 bytes, pad to 6); Exif IFD at 56.
-        // Exif table 2+3*12+4=42 -> data starts 56+42=98; rational at 98 (8); lens at 106.
+        // Make 占 50..62；Exif IFD 紧随其后从 62 开始。
+        // Exif table 2+3*12+4=42 -> 数据从 62+42=104 开始；rational at 104 (8)；lens at 112。
         let ifd0_offset = 8u32;
-        let exif_offset = 56u32;
+        let exif_offset = 62u32;
+        let make_offset = 50u32;
+        let rational_offset = 104u32;
+        let lens_offset = 112u32;
         let mut tiff = vec![b'I', b'I', 42, 0];
         tiff.extend_from_slice(&ifd0_offset.to_le_bytes());
         tiff.extend_from_slice(&3u16.to_le_bytes());
-        // entry Make ASCII count5 offset50
+        // entry Make ASCII count12 offset50
         tiff.extend_from_slice(&0x010Fu16.to_le_bytes());
         tiff.extend_from_slice(&2u16.to_le_bytes());
-        tiff.extend_from_slice(&5u32.to_le_bytes());
-        tiff.extend_from_slice(&50u32.to_le_bytes());
+        tiff.extend_from_slice(&12u32.to_le_bytes());
+        tiff.extend_from_slice(&make_offset.to_le_bytes());
         // Orientation SHORT 1 inline
         tiff.extend_from_slice(&0x0112u16.to_le_bytes());
         tiff.extend_from_slice(&3u16.to_le_bytes());
@@ -801,31 +804,30 @@ mod tests {
         tiff.extend_from_slice(&0u32.to_le_bytes()); // next IFD
         assert_eq!(tiff.len(), 50);
         tiff.extend_from_slice(make);
-        tiff.push(0);
-        assert_eq!(tiff.len(), 56);
+        assert_eq!(tiff.len(), 62);
         // exif table
         tiff.extend_from_slice(&3u16.to_le_bytes());
-        // ExposureTime RATIONAL count1 offset98
+        // ExposureTime RATIONAL count1 offset104
         tiff.extend_from_slice(&0x829Au16.to_le_bytes());
         tiff.extend_from_slice(&5u16.to_le_bytes());
         tiff.extend_from_slice(&1u32.to_le_bytes());
-        tiff.extend_from_slice(&98u32.to_le_bytes());
+        tiff.extend_from_slice(&rational_offset.to_le_bytes());
         // ISO SHORT 100 inline
         tiff.extend_from_slice(&0x8827u16.to_le_bytes());
         tiff.extend_from_slice(&3u16.to_le_bytes());
         tiff.extend_from_slice(&1u32.to_le_bytes());
         tiff.extend_from_slice(&100u16.to_le_bytes());
         tiff.extend_from_slice(&[0, 0]);
-        // Lens ASCII count10 offset106
+        // Lens ASCII count17 offset112
         tiff.extend_from_slice(&0xA434u16.to_le_bytes());
         tiff.extend_from_slice(&2u16.to_le_bytes());
-        tiff.extend_from_slice(&10u32.to_le_bytes());
-        tiff.extend_from_slice(&106u32.to_le_bytes());
+        tiff.extend_from_slice(&17u32.to_le_bytes());
+        tiff.extend_from_slice(&lens_offset.to_le_bytes());
         tiff.extend_from_slice(&0u32.to_le_bytes());
-        assert_eq!(tiff.len(), 98);
+        assert_eq!(tiff.len(), 104);
         tiff.extend_from_slice(&1u32.to_le_bytes());
         tiff.extend_from_slice(&125u32.to_le_bytes());
-        assert_eq!(tiff.len(), 106);
+        assert_eq!(tiff.len(), 112);
         tiff.extend_from_slice(lens);
         tiff
     }
