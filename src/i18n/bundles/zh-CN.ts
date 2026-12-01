@@ -959,6 +959,13 @@ cacheManage: {
           hint: '原图即原始图像。通道预览在点击“应用”之前不会影响画布。',
           refreshFailed: '遮罩已写入，但预览刷新失败。',
         },
+        history: {
+          title: '历史记录',
+          empty: '还没有编辑记录，做出的每一步都会出现在这里。',
+          initial: '初始状态',
+          jumpTo: '跳转到“{label}”',
+          merged: '已合并 {count} 次编辑',
+        },
         layers: {
           title: '图层',
           empty: '还没有图层',

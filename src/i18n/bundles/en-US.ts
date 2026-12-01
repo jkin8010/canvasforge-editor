@@ -968,6 +968,13 @@ cacheManage: {
           hint: 'Origin is the original image. Channel previews do not affect the canvas until Apply.',
           refreshFailed: 'The mask was written, but refreshing the preview failed.',
         },
+        history: {
+          title: 'History',
+          empty: 'No edits yet. Every change you make shows up here.',
+          initial: 'Initial state',
+          jumpTo: 'Jump to "{label}"',
+          merged: '{count} edits merged',
+        },
         layers: {
           title: 'Layers',
           empty: 'No layers in this document.',

@@ -55,6 +55,7 @@
 .canvasforge-layers-panel,
 .canvasforge-adjustments-panel,
 .canvasforge-masks-panel,
+.canvasforge-history-panel,
 .canvasforge-png-metadata,
 .canvasforge-apng-panel {
   scrollbar-width: thin;
@@ -1546,6 +1547,95 @@
 .canvasforge-undo-redo button:focus-visible {
   outline: 2px solid var(--canvasforge-accent);
   outline-offset: -2px;
+}
+
+/* History Panel */
+.canvasforge-history-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 空态单独撑开，避免被列表挤压（与图层面板一致）。 */
+.canvasforge-history-panel > .canvasforge-placeholder-text {
+  flex: 1;
+}
+
+.canvasforge-history-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.canvasforge-history-item {
+  display: flex;
+}
+
+.canvasforge-history-entry {
+  /*
+   * 一行 = 一个可跳转状态。整行可点而不是只点文字：
+   * History 面板的点击区域要够大，扫一眼就能回退到任意一步。
+   */
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--canvasforge-text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.canvasforge-history-entry:hover {
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-history-entry:focus-visible {
+  outline: 1px solid var(--canvasforge-accent);
+  outline-offset: -1px;
+}
+
+.canvasforge-history-entry[data-active='true'] {
+  background: var(--canvasforge-surface-3);
+  box-shadow: inset 2px 0 0 var(--canvasforge-accent);
+}
+
+/* 已撤销的 entry 仍然可点（重放），所以只降对比度，不禁用。 */
+.canvasforge-history-entry.is-undone {
+  color: var(--canvasforge-muted);
+}
+
+.canvasforge-history-entry.is-undone:hover {
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-history-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvasforge-history-merge {
+  flex: none;
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--canvasforge-surface-1);
+  color: var(--canvasforge-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
 }
 
 /* Properties Panel */
