@@ -12,6 +12,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -40,14 +41,13 @@ jobs:
       - name: Upgrade npm (trusted publishing needs >= 11.5)
         run: npm install -g npm@latest
 
-      # 手动触发也必须落在与 package.json 一致的 tag 上，避免从任意分支发布。
+      # tag push 与手动触发都必须落在与 package.json 一致的 tag 上，
+      # 否则 v9.9.9 这样的 tag 会把 0.1.0 的内容发上线。
       - name: Require release tag
-        if: github.event_name == 'workflow_dispatch'
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          TAG=$(git describe --tags --exact-match HEAD 2>/dev/null || true)
-          if [ "$TAG" != "v$VERSION" ]; then
-            echo "workflow_dispatch requires tag v$VERSION, got '${TAG:-<none>}'"
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "refusing to publish: ref '$GITHUB_REF_NAME' does not match v$VERSION"
             exit 1
           fi
       - run: pnpm install --frozen-lockfile

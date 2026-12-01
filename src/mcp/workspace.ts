@@ -13,7 +13,7 @@
  * 「父目录是符号链接」绕过。
  */
 
-import { existsSync, realpathSync, statSync } from 'node:fs'
+import { lstatSync, readlinkSync, realpathSync, statSync } from 'node:fs'
 import { isAbsolute, join, resolve as resolvePath, sep } from 'node:path'
 
 export class WorkspaceEscapeError extends Error {
@@ -55,14 +55,22 @@ export function createWorkspaceGuard(rootInput: string): WorkspaceGuard {
       const realParent = realpathSync(parent)
       const target = join(realParent, base)
       if (!inside(target)) throw new WorkspaceEscapeError(candidate, root)
-      // 目标自身也可能是符号链接：已存在时必须把它解析掉再判一次，
-      // 否则 workspace 里的软链可以把读写带到工作区外。
-      if (existsSync(target)) {
-        const realTarget = realpathSync(target)
-        if (!inside(realTarget)) throw new WorkspaceEscapeError(candidate, root)
-        return realTarget
+      // 目标自身也可能是符号链接（含悬空链接）：用 lstat 看目录项本身，
+      // 否则 `existsSync` 会把「指向工作区外尚不存在路径」的软链当成不存在，
+      // 后续写入就会在工作区外创建文件。
+      const entry = lstatSync(target, { throwIfNoEntry: false })
+      if (!entry) return target
+      if (entry.isSymbolicLink()) {
+        const linkTarget = resolvePath(realParent, readlinkSync(target))
+        const resolvedLink = lstatSync(linkTarget, { throwIfNoEntry: false })
+          ? realpathSync(linkTarget)
+          : linkTarget
+        if (!inside(resolvedLink)) throw new WorkspaceEscapeError(candidate, root)
+        return resolvedLink
       }
-      return target
+      const realTarget = realpathSync(target)
+      if (!inside(realTarget)) throw new WorkspaceEscapeError(candidate, root)
+      return realTarget
     },
   }
 }

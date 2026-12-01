@@ -64,6 +64,13 @@ describe('createWorkspaceGuard', () => {
     expect(guard.resolve('project-link.json')).toBe(join(guard.root, 'project.json'))
   })
 
+  it('rejects a dangling symlink that points outside the workspace', () => {
+    const { base, root } = makeTree()
+    symlinkSync(join(base, 'outside', 'not-created-yet.json'), join(root, 'dangling.json'))
+    const guard = createWorkspaceGuard(root)
+    expect(() => guard.resolve('dangling.json')).toThrow(WorkspaceEscapeError)
+  })
+
   it('rejects null bytes', () => {
     const { root } = makeTree()
     const guard = createWorkspaceGuard(root)
