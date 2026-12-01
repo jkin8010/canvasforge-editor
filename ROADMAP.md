@@ -58,6 +58,6 @@ Mask 与 WASM 处理器、`.mopng` 容器、Agent Bridge v1、MCP 六个工具�
 
 ## 待澄清（未排期）
 
-- `apng-animation-editor.md` 标为「目标规范」，而代码与测试已存在 APNG 能力——需要一次文档对齐。
+- ~~`apng-animation-editor.md` 标为「目标规范」~~：已在 0.3.0 对齐为「已实现」，并在文中标出仍属计划的 pivot sidecar 与局部帧优化。
 - MCP 侧 `editor_export_apng` 与形状/文本图层渲染：`docs/mcp.md`「尚未提供」。
 - `local-warp-and-agent-edit.md` 的 WARP-04（AI 候选 + Mask 限定 E2E）与 Rust 侧 `edgeMode: transparent`。

@@ -20,12 +20,28 @@
 - 快捷键展示：`formatShortcut` 按平台输出 `⇧⌘Z` 或 `Ctrl+Shift+Z`；菜单项右侧显示，不参与按键捕获。
 - Host 覆盖：`WorkspaceShell` / `EditorWorkspace` 的 `showMenuBar` 与 `actionRegistry`。
 - 文案：`editor.action.*` 与 `editor.menu.*` 中英双语，禁用理由逐条可解释。
+- `ActionDescriptor.disabledReason`：同一动作按状态给不同理由（例如应用裁切在 Trim 编辑中提示"用错入口"、
+  无草稿时提示"没草稿"），优先于静态 `disabledReasonKey`。
+- `MenuBar` 的 `onActionError`：动作失败由宿主接管上报，缺省写 `console.error`；
+  `MenuBar` / `APPLICATION_MENUS` / `collectMenuActionIds` 从包入口导出，宿主自建顶栏可复用同一份菜单模型。
 
 ### Changed
 
 - `runAction` 把动作的同步抛错转成 rejection：此前同步异常会绕过调用方的 `catch`，
   菜单里表现为「点了没反应」。
 - 工作台默认渲染菜单栏；宿主不需要时显式传 `showMenuBar: false`。
+
+### Fixed
+
+- 菜单启用条件与画布/参数栏不一致：`layer.warp.cancel` / `layer.texture.cancel` 现在只在 `editing` 可用，
+  `applying` 期间禁止取消，避免半提交文档；`image.crop.apply` 在 Trim 编辑中禁用。
+- `select.*` 不再要求"必须先选图层"：文档级与内容级作用域可用，mask 作用域要求该图层已有蒙版资产，
+  否则动作抛错而不是静默 no-op。
+- 键盘与可访问性：menubar 改 roving `tabIndex`（整条只有一个 Tab 停靠点）、↑ 展开落末项、
+  两个已展开菜单间左右切换不抢焦点、点外部用 `barRef.contains` 判定、背景预览整组为 `menuitemradio`、
+  禁用理由除 `title` 外同时进入 `aria-label`。
+- `ActionRegistry#emit` 隔离订阅方异常：某个订阅者抛错不再让 `register()` 失败或让其余订阅者收不到通知。
+- 快捷键文本：命名键按平台映射（mac 的 `↩` / `⎋` / 方向箭头），并明确 SSR 需显式传 `platform`。
 
 ### Docs
 
