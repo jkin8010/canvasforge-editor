@@ -729,7 +729,12 @@ export function EditorProvider({
         : payload.mode === 'rotate'
           ? translateOptional(editorI18nRef.current, 'editor.history.rotateLayer', 'Rotate layer')
           : translateOptional(editorI18nRef.current, 'editor.history.moveLayer', 'Move layer')
-      const id = manager.beginInteraction({ label })
+      /*
+       * 连续 Transform 合并：同一模式 + 同一批图层在合并窗口内的下一次手势并进
+       * 同一条 History entry。窗口判断在 HistoryManager 里，UI 只负责给稳定的合并键。
+       */
+      const layerKey = payload.layerIds ? [...payload.layerIds].sort().join(',') : ''
+      const id = manager.beginInteraction({ label, mergeKey: `transform:${payload.mode}:${layerKey}` })
       setInteractionSession(interactionSessionRef.current.begin({
         id,
         label,
@@ -765,6 +770,16 @@ export function EditorProvider({
     if (!manager) return
     void manager.redo().then(refreshHistory)
   }, [refreshHistory])
+
+  const jumpToHistory = useCallback(
+    async (index: number) => {
+      const manager = commandManagerRef.current
+      if (!manager) return
+      await manager.jumpTo(index)
+      refreshHistory()
+    },
+    [refreshHistory],
+  )
 
   const applyPatches = useCallback(
     async (patches: readonly DocumentPatch[], label = 'Edit') => {
@@ -1966,6 +1981,7 @@ export function EditorProvider({
       hasOpenInteraction,
       undo,
       redo,
+      jumpToHistory,
     }),
     [runtimeDocument, getCurrentDocument, engine, engineFactory, resizeMode, scopedProcessor, history, interactionSession, selection, setSelection, pixelSelection, selectionDraft, selectionDraftActions, marqueeShape, selectionMode, objectSelectionProviders, objectSelection, objectSelectionActions, wandOptions, backgroundPreview, backgroundPreviewOptions, cropFrame, cropAspectRatio, cropNoticeKey, applyCrop, cancelCrop, trimEditing, trimNoticeKey, applyTrim, clearTrim, convertTrim, selectionCommands, editTarget, selectionNoticeKey, confirmedSelection, selectionRefineSession, beginSelectionRefine, closeSelectionRefine, applySelectionCoverage, translateSelection, warpState, warpControlId, dispatchWarp, beginWarp, cancelWarp, applyWarp, proposeWarpCandidate, setWarpCandidateProvider, warpCandidateBusy, textureState, texturePreviewImage, warpSourceImage, textureMaskOptions, texturePickerOpen, openTexturePicker, closeTexturePicker, dispatchTexture, beginTexture, cancelTexture, applyTexture, activeToolId, drawingStyle, setDrawingStyle, maskBrushSettings, setMaskBrushSettings, applyPatches,
       applyProcessorResult, channelPreview, setChannelPreview, clearChannelPreview,

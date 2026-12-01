@@ -63,7 +63,7 @@ describe('PhotoCraft history boundary', () => {
 
     expect(transactionId).toBe('transaction-1')
     expect(committed?.kind).toBe('workflow')
-    expect(manager.getHistoryState().entries).toEqual([{ label: 'Arrange artwork' }])
+    expect(manager.getHistoryState().entries.map((entry) => entry.label)).toEqual(['Arrange artwork'])
     expect(document.rootLayerIds).toEqual(['layer-b', 'layer-a'])
     expect(document.layers['layer-a']!.transform.x).toBe(48)
 

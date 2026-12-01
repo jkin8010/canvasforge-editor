@@ -6,13 +6,18 @@ import type { HistoryTransaction } from '../history/history-types.js'
 import type { OpenTransaction, TransactionOptions } from './types.js'
 
 export class TransactionManager {
-  private readonly history = new HistoryManager()
   private openTransaction: OpenTransaction | null = null
   private sequence = 0
   private pendingInteractionPatches: DocumentPatch[] | null = null
   private interactionDrain: Promise<void> | null = null
 
-  constructor(private readonly context: CommandContext) {}
+  /**
+   * @param history 可注入的 History 实例：测试用它控制时钟与合并窗口。
+   */
+  constructor(
+    private readonly context: CommandContext,
+    private readonly history: HistoryManager = new HistoryManager(),
+  ) {}
 
   /**
    * 是否有事务正开着（只读查询，无副作用）。
@@ -110,7 +115,12 @@ export class TransactionManager {
       reversePatches: clonePatches(transaction.reversePatches),
       affectedLayerIds: collectLayerIds(transaction.forwardPatches),
     } satisfies HistoryTransaction
-    this.history.record(committed)
+    this.history.record(
+      committed,
+      transaction.options.mergeKey === undefined
+        ? {}
+        : { mergeKey: transaction.options.mergeKey },
+    )
     return committed
   }
 
@@ -151,6 +161,40 @@ export class TransactionManager {
     if (!transaction) return
     if (transaction.forwardPatches.length > 0) {
       await this.context.applyPatches(transaction.forwardPatches)
+    }
+  }
+
+  /**
+   * 跳到 History 里的任意 entry（`-1` = 初始状态）。
+   *
+   * 为什么需要：History Panel 与 Agent 要求「跳到某一步」，而不是只能按一次 Undo。
+   * 语义是**逐条**倒带/重放（与 Photoshop 一致）：中间每一步都真实应用补丁，
+   * 任一步失败就停在原地并抛出，不吞错、不假装到达。
+   */
+  async jumpTo(index: number): Promise<void> {
+    if (!Number.isInteger(index)) throw new TypeError('History index must be an integer')
+    if (this.openTransaction) throw new Error('Cannot jump through history while a transaction is open')
+    const state = this.history.getState()
+    if (index < -1 || index >= state.entries.length) {
+      throw new RangeError(`History index ${index} is out of range (-1..${state.entries.length - 1})`)
+    }
+
+    let cursor = state.currentIndex
+    while (cursor > index) {
+      const transaction = this.history.takeUndo()
+      if (!transaction) break
+      if (transaction.reversePatches.length > 0) {
+        await this.context.applyPatches(transaction.reversePatches)
+      }
+      cursor -= 1
+    }
+    while (cursor < index) {
+      const transaction = this.history.takeRedo()
+      if (!transaction) break
+      if (transaction.forwardPatches.length > 0) {
+        await this.context.applyPatches(transaction.forwardPatches)
+      }
+      cursor += 1
     }
   }
 
