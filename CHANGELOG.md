@@ -4,7 +4,12 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
-## [0.1.1-alpha] - 2026-12-01
+## [0.1.2-alpha] - 2026-12-01
+
+将 npm 包默认 README 切换为英文，并提供 `README.zh-CN.md` 中文入口。
+
+[0.1.2-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.2-alpha
+
 
 发布流程与 npm Trusted Publishing 对齐，补齐 `release.yml`、环境绑定和当前版本元数据；功能基线沿用 0.1.0-alpha。
 
