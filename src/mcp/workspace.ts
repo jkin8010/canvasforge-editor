@@ -29,6 +29,42 @@ export interface WorkspaceGuard {
   resolve(candidate: string): string
 }
 
+const MAX_SYMLINK_HOPS = 32
+
+/**
+ * 逐跳解析符号链接（含悬空链接、链式软链、中间目录是软链的情形）。
+ *
+ * 只用 `realpathSync` 不够：目标不存在时它会抛 ENOENT，而悬空软链正是
+ * 把写操作带到工作区外最省事的手法。这里每一跳先解析父目录再拼接末段，
+ * 用跳数上限兜底防环；解析不出来时返回当前路径，由调用方做包含性判断。
+ */
+function resolveSymlinkChain(target: string): string {
+  let current = target
+  for (let hop = 0; hop < MAX_SYMLINK_HOPS; hop += 1) {
+    const entry = lstatSync(current, { throwIfNoEntry: false })
+    if (!entry) return current
+    if (!entry.isSymbolicLink()) {
+      try {
+        return realpathSync(current)
+      } catch {
+        return current
+      }
+    }
+    const raw = readlinkSync(current)
+    const linked = isAbsolute(raw) ? raw : resolvePath(resolvePath(join(current, '..')), raw)
+    const parent = resolvePath(join(linked, '..'))
+    let realParent = parent
+    try {
+      realParent = realpathSync(parent)
+    } catch {
+      realParent = parent
+    }
+    const tail = linked.slice(parent.length + (parent.endsWith(sep) ? 0 : 1))
+    current = join(realParent, tail)
+  }
+  return current
+}
+
 export function createWorkspaceGuard(rootInput: string): WorkspaceGuard {
   if (!rootInput) throw new Error('WORKSPACE_REQUIRED: 需要 --workspace 参数')
   const root = realpathSync(resolvePath(rootInput))
@@ -55,22 +91,11 @@ export function createWorkspaceGuard(rootInput: string): WorkspaceGuard {
       const realParent = realpathSync(parent)
       const target = join(realParent, base)
       if (!inside(target)) throw new WorkspaceEscapeError(candidate, root)
-      // 目标自身也可能是符号链接（含悬空链接）：用 lstat 看目录项本身，
-      // 否则 `existsSync` 会把「指向工作区外尚不存在路径」的软链当成不存在，
-      // 后续写入就会在工作区外创建文件。
-      const entry = lstatSync(target, { throwIfNoEntry: false })
-      if (!entry) return target
-      if (entry.isSymbolicLink()) {
-        const linkTarget = resolvePath(realParent, readlinkSync(target))
-        const resolvedLink = lstatSync(linkTarget, { throwIfNoEntry: false })
-          ? realpathSync(linkTarget)
-          : linkTarget
-        if (!inside(resolvedLink)) throw new WorkspaceEscapeError(candidate, root)
-        return resolvedLink
-      }
-      const realTarget = realpathSync(target)
-      if (!inside(realTarget)) throw new WorkspaceEscapeError(candidate, root)
-      return realTarget
+      // 目标自身、以及它的中间目录都可能是符号链接（含悬空链接与链式软链）：
+      // 逐跳解析后再判一次包含关系，否则写操作会被带到工作区外。
+      const resolved = resolveSymlinkChain(target)
+      if (!inside(resolved)) throw new WorkspaceEscapeError(candidate, root)
+      return resolved
     },
   }
 }

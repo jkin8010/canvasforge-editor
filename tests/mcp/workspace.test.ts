@@ -71,6 +71,22 @@ describe('createWorkspaceGuard', () => {
     expect(() => guard.resolve('dangling.json')).toThrow(WorkspaceEscapeError)
   })
 
+  it('rejects a dangling link whose intermediate directory is itself a symlink outside', () => {
+    const { base, root } = makeTree()
+    symlinkSync(join(base, 'outside'), join(root, 'linkdir'))
+    symlinkSync(join(root, 'linkdir', 'new-file.json'), join(root, 'hop.json'))
+    const guard = createWorkspaceGuard(root)
+    expect(() => guard.resolve('hop.json')).toThrow(WorkspaceEscapeError)
+  })
+
+  it('rejects a symlink chain whose tail does not exist yet', () => {
+    const { base, root } = makeTree()
+    symlinkSync(join(base, 'outside', 'missing.json'), join(root, 'b.json'))
+    symlinkSync(join(root, 'b.json'), join(root, 'a.json'))
+    const guard = createWorkspaceGuard(root)
+    expect(() => guard.resolve('a.json')).toThrow(WorkspaceEscapeError)
+  })
+
   it('rejects null bytes', () => {
     const { root } = makeTree()
     const guard = createWorkspaceGuard(root)

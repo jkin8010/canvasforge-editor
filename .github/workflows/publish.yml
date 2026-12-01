@@ -46,8 +46,8 @@ jobs:
       - name: Require release tag
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
-            echo "refusing to publish: ref '$GITHUB_REF_NAME' does not match v$VERSION"
+          if [ "$GITHUB_REF_TYPE" != "tag" ] || [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "refusing to publish: ref '$GITHUB_REF_NAME' ($GITHUB_REF_TYPE) is not tag v$VERSION"
             exit 1
           fi
       - run: pnpm install --frozen-lockfile
