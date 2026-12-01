@@ -1,33 +1,40 @@
 # @jkin8010/canvasforge-editor
 
-引擎无关、Headless 优先的图像编辑器内核：React 工作台 + Rust/WASM 像素管线。
+An engine-agnostic, headless-first image editor core: React workspace + Rust/WASM pixel pipeline.
 
-`@jkin8010/canvasforge-editor` 把编辑状态放在一份可序列化的 canonical document 里，把渲染引擎挡在适配器边界之外，
-对外暴露类型化契约——宿主（包括 AI Agent）可以在不接触引擎对象、不接触原始像素字节的前提下操作文档。
+`@jkin8010/canvasforge-editor` keeps all editing state in a serializable canonical document and puts the render
+engine behind an adapter boundary. Hosts — including AI agents — operate on typed contracts without
+touching engine objects or raw pixel bytes.
 
-> English: [README.en.md](README.en.md)
+> 中文: [README.zh-CN.md](README.zh-CN.md)
 
 ![Editor workspace example](docs/assets/editor-workspace-example.png)
 
-上图是工作台界面示例，用于说明组件布局和工具栏形态，不代表性能基准或具体宿主产品集成。
+The image above is a workspace UI example for showing layout and tool chrome. It is not a performance benchmark or proof of a specific host integration.
 
-## 它提供什么
+## What it gives you
 
-- **Canonical document 是唯一事实来源。** `EditorDocument` 是持久化事实，渲染引擎只是它的投影。
-- **引擎适配器。** Leafer 是默认交互引擎，是当前唯一维护的路径；引擎在 Editor Session 启动时选定。
-- **React 工作台。** 布局、图层、属性、选区、停靠与主题以组件形式提供，而不是必须 fork 的整体。
-- **Rust/WASM 处理器。** Mask 与边缘精修、纯色键、Guided Matting、去色以 WASM 运行，同一套算法后续可复用于浏览器之外。
-- **类型化 Agent Bridge。** 带版本的 wire 契约、请求校验，以及只公布「当前文档状态真正支持的操作」的 Capability Registry。
+- **The canonical document is the single source of truth.** `EditorDocument` is the persisted fact;
+  the render engine is only a projection of it.
+- **Engine adapters.** Leafer is the default interactive engine and the only maintained path today;
+  the engine is chosen when an Editor Session starts.
+- **React workspace.** Layout, layers, properties, selection, docking and themes ship as components
+  instead of a shell you have to fork.
+- **Rust/WASM processor.** Mask and edge refinement, chroma key, guided matting and desaturation run as
+  WASM, with algorithms that can be reused outside the browser.
+- **Typed agent bridge.** A versioned wire contract, request validation, and a Capability Registry that
+  only advertises operations the current document state actually supports.
 
-## 安装
+## Install
 
 ```bash
 pnpm add @jkin8010/canvasforge-editor
 ```
 
-运行要求：React 与 React DOM 由宿主提供（peer dependency，`>=18.3 <20`）；构建与工具链要求 Node.js 20+。
+React and React DOM are peer dependencies (`>=18.3 <20`) supplied by the host.
+Building and tooling require Node.js 20+.
 
-## 快速开始
+## Quick start
 
 ```tsx
 import { EditorWorkspace } from '@jkin8010/canvasforge-editor/react'
@@ -48,47 +55,48 @@ export function App() {
 }
 ```
 
-也可以按固定 Git tag 或 commit 引入，不依赖任何私有 registry：
+You can also consume a fixed Git tag or commit without any private registry:
 
 ```bash
 pnpm add github:jkin8010/canvasforge-editor#v0.1.1-alpha
 ```
 
-## 包入口
+## Entry points
 
-| 入口 | 用途 |
+| Entry | Purpose |
 | --- | --- |
-| `@jkin8010/canvasforge-editor` | 根 barrel |
-| `@jkin8010/canvasforge-editor/core` | Canonical document、命令、插件 Token |
-| `@jkin8010/canvasforge-editor/engine` | Engine Contract 与共享 Contract Test Suite |
-| `@jkin8010/canvasforge-editor/engine-leafer` | Leafer 适配器 |
-| `@jkin8010/canvasforge-editor/react` | React 工作台与面板 |
-| `@jkin8010/canvasforge-editor/react/plugins` | React 侧的 Host Plugin 入口 |
-| `@jkin8010/canvasforge-editor/processor` | Rust/WASM Processor facade |
-| `@jkin8010/canvasforge-editor/testing` | 测试替身与 fixture |
-| `@jkin8010/canvasforge-editor/mcp` | MCP 服务端装配（配合 `bin/editor-mcp.mjs`） |
+| `@jkin8010/canvasforge-editor` | Root barrel |
+| `@jkin8010/canvasforge-editor/core` | Canonical document, commands, plugin tokens |
+| `@jkin8010/canvasforge-editor/engine` | Engine contract and shared contract test suite |
+| `@jkin8010/canvasforge-editor/engine-leafer` | Leafer adapter |
+| `@jkin8010/canvasforge-editor/react` | React workspace and panels |
+| `@jkin8010/canvasforge-editor/react/plugins` | Host plugin entry for React hosts |
+| `@jkin8010/canvasforge-editor/processor` | Rust/WASM processor facade |
+| `@jkin8010/canvasforge-editor/testing` | Test doubles and fixtures |
+| `@jkin8010/canvasforge-editor/mcp` | MCP server wiring (used by `bin/editor-mcp.mjs`) |
 
-## 架构约束
+## Architectural constraints
 
-1. `EditorDocument` 是持久化事实，引擎只是投影。
-2. Core、React、Plugin 与 Host 不得访问原生引擎对象。
-3. Persistence、Asset、AI Provider、Telemetry 与 Authentication 只能通过 Host Plugin 接入。
-4. 异步结果必须携带其计算所基于的 source revision；过期结果不写回文档。
-5. 结论要落到规范或 ADR 里，不能只留在草稿笔记中。
+1. `EditorDocument` is the persisted fact; engines are projections.
+2. Core, React, plugins and hosts must not touch native engine objects.
+3. Persistence, assets, AI providers, telemetry and authentication are only reachable through host plugins.
+4. Async results carry the source revision they were computed from; stale results are never written back.
+5. Decisions land in a spec or an ADR, never only in a scratch note.
 
-完整推理见 [架构文档](docs/04-editor-architecture/README.md) 与 [ADR](docs/adr/README.md)。
+See the [architecture documentation](docs/04-editor-architecture/README.md) and the [ADRs](docs/adr/README.md).
 
-## MCP 服务端
+## MCP server
 
-本包可以作为一个标准 MCP 服务运行，让任意 MCP 客户端在**无浏览器**环境里打开、修改、保存工程。
+The package can run as a standard MCP server so any MCP client can open, modify and save projects
+**without a browser**.
 
 ```bash
 pnpm build
-node bin/editor-mcp.mjs --workspace ./my-project              # proposal（默认，只读 + 内存编辑）
-node bin/editor-mcp.mjs --workspace ./my-project --mode direct # 允许写回工作区
+node bin/editor-mcp.mjs --workspace ./my-project              # proposal (default, read-only + in-memory edits)
+node bin/editor-mcp.mjs --workspace ./my-project --mode direct # allow writing back to the workspace
 ```
 
-客户端配置：
+Client configuration:
 
 ```json
 {
@@ -101,11 +109,11 @@ node bin/editor-mcp.mjs --workspace ./my-project --mode direct # 允许写回工
 }
 ```
 
-提供 6 个工具（打开 / 上下文 / 图层列表 / 新建图层 / 修改图层 / 保存），
-所有写操作带 `expectedRevision` 校验；一切文件路径先过工作区守卫，
-越界与符号链接逃逸都会被拒。详见 [docs/mcp.md](docs/mcp.md)。
+It exposes six tools (open / context / list layers / add layer / modify layer / save). Every write is
+guarded by `expectedRevision`, and every path goes through a workspace guard that rejects escapes and
+symlink tricks. See [docs/mcp.md](docs/mcp.md).
 
-## 开发
+## Development
 
 ```bash
 pnpm install
@@ -116,26 +124,23 @@ pnpm playground:dev
 pnpm test:e2e
 ```
 
-开发环境需要 Node.js 20.19+ 与 pnpm；重建 Rust/WASM 处理器另需 Rust 1.95+ 与 `wasm-bindgen-cli`
-（版本与 `Cargo.lock` 中 `wasm-bindgen` 一致）。Rust/WASM 产物生成在
-`experiments/rust-wasm-image-processor/generated/`（`pnpm wasm:build`）；处理器测试**直接 import** 这些产物，
-所以在干净 checkout 上必须先 `pnpm wasm:build` 再 `pnpm test`（CI 与本仓库脚本都按这个顺序执行），
-打包前同样必须存在。
-公开边界由 `pnpm publiccheck` 校验，CI 会跑同一条命令。
+Node.js 20.19+ and pnpm are required. Rust/WASM artifacts are generated into
+`experiments/rust-wasm-image-processor/generated/` (`pnpm wasm:build`) and must exist before packing.
+The public boundary is enforced by `pnpm publiccheck`, which CI runs as well.
 
-## 文档
+## Docs
 
-- [文档索引](docs/README.md)
-- [架构](docs/04-editor-architecture/README.md)
-- [交互模型](docs/03-interaction/README.md)
-- [信息架构](docs/02-information-architecture/README.md)
-- [ADR 索引](docs/adr/README.md)
+- [Docs index](docs/README.md)
+- [Architecture](docs/04-editor-architecture/README.md)
+- [Interaction model](docs/03-interaction/README.md)
+- [Information architecture](docs/02-information-architecture/README.md)
+- [ADR index](docs/adr/README.md)
 
-## 贡献
+## Contributing
 
-见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
-安全问题请走 [SECURITY.md](SECURITY.md)。
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Please report security issues through [SECURITY.md](SECURITY.md).
 
-## 许可证
+## License
 
-[Apache-2.0](LICENSE)。第三方组件与素材的来源与许可见 [NOTICE](NOTICE)。
+[Apache-2.0](LICENSE). Third-party components and assets are listed in [NOTICE](NOTICE).
