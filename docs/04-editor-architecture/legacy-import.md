@@ -8,7 +8,7 @@
 Core Package 可以在不加载 Fabric.js 的情况下导入旧 legacy canvas/Fabric JSON。Parse 与 Conversion 是确定、无网络、无存储副作用的过程。
 
 ```ts
-import { importLegacyDocument } from '@canvasforge/editor/core'
+import { importLegacyDocument } from '@jkin8010/canvasforge-editor/core'
 
 const result = importLegacyDocument(source, {
   documentId: 'project-123',

@@ -2,7 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 import type { EditorDiagnostic } from '../../src/react/index.js'
 import '../../src/react/index.js'
 
-describe('@canvasforge/editor/react public API', () => {
+describe('@jkin8010/canvasforge-editor/react public API', () => {
   it('keeps diagnostics engine-neutral', () => {
     expectTypeOf<EditorDiagnostic>().toHaveProperty('category')
     expectTypeOf<EditorDiagnostic>().toHaveProperty('code')

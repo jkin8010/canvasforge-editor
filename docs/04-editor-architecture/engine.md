@@ -6,7 +6,7 @@
 - 关联：[ADR 0002](../adr/0002-fabric-render-adapter.md)（历史决策，Fabric 适配器已下线）
 
 > **2026-10-30 引擎收敛：只保留 LeaferJS。** Fabric 适配器（`src/engine/fabric/`）、
-> `@canvasforge/editor/engine-fabric` 导出和 `fabric` 依赖已全部移除；`?engine=fabric`
+> `@jkin8010/canvasforge-editor/engine-fabric` 导出和 `fabric` 依赖已全部移除；`?engine=fabric`
 > 不再被识别（项目未上线，无需兼容旧链接）。Contract 仍然是引擎无关的开放接口，
 > 未来接入新引擎不受此次收敛影响。
 >
@@ -71,7 +71,7 @@ Adapter ID 使用开放字符串，增加新引擎不需要修改 Core。
 ## Engine Factory
 
 ```ts
-import { createLeaferEngine } from '@canvasforge/editor/engine-leafer'
+import { createLeaferEngine } from '@jkin8010/canvasforge-editor/engine-leafer'
 
 const engineFactory = createLeaferEngine()
 ```

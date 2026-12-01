@@ -52,7 +52,7 @@ export interface EditorMcpServerHandle {
 
 export function createEditorMcpServer(options: EditorMcpServerOptions = {}): EditorMcpServerHandle {
   const server = new McpServer({
-    name: options.name ?? '@canvasforge/editor',
+    name: options.name ?? '@jkin8010/canvasforge-editor',
     version: options.version ?? '0.0.0',
   })
   // 内置动作必须在会话可用前注册一次；重复注册会被注册表拒绝。

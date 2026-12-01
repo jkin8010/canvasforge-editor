@@ -74,7 +74,7 @@ Claude Desktop / 任意 MCP host：
 `editor_propose_*` 只产出 **proposal**，不改文档。它们需要一个 `EditorImageProvider`：
 
 ```ts
-import { createEditorMcpServer } from '@canvasforge/editor/mcp'
+import { createEditorMcpServer } from '@jkin8010/canvasforge-editor/mcp'
 
 const { server } = createEditorMcpServer({
   provider: myImageProvider, // cutout / maskRefine 两个方法

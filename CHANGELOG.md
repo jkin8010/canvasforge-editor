@@ -12,7 +12,7 @@
 
 - 引擎无关的 Canonical Document（`EditorDocument`）与版本化 JSON Project Reader/Writer。
 - Typed Service Token 与 Core Plugin Lifecycle；Engine Contract 与共享 Contract Test Suite。
-- Leafer 渲染适配器（`@canvasforge/editor/engine-leafer`），Playground 默认入口。
+- Leafer 渲染适配器（`@jkin8010/canvasforge-editor/engine-leafer`），Playground 默认入口。
 - 旧版画布文档 Importer。
 - CommandManager、Undo/Redo 与键盘快捷键。
 - React Workspace、Editor Session、布局持久化；Selection、Move、Text、Rectangle、Ellipse。

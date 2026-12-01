@@ -28,7 +28,7 @@ pub const MANIFEST_ENTRY: &str = "manifest.json";
 pub const DOCUMENT_ENTRY: &str = "document.json";
 pub const PREVIEW_ENTRY: &str = "preview.png";
 pub const THUMBNAIL_ENTRY: &str = "thumbnail.png";
-pub const DEFAULT_GENERATOR: &str = "@canvasforge/editor";
+pub const DEFAULT_GENERATOR: &str = "@jkin8010/canvasforge-editor";
 pub const DEFAULT_TIMESTAMP: &str = "1970-01-01T00:00:00Z";
 
 /// 安全阈值：条目数、单条目解压大小、总解压大小、JSON 条目大小。

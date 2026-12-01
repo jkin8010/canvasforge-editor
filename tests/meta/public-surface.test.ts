@@ -37,7 +37,7 @@ function repoSlug(url: string): string {
 
 describe('published package identity', () => {
   it('keeps the OSS package name and starts from 0.1.0-alpha', () => {
-    expect(manifest.name).toBe('@canvasforge/editor')
+    expect(manifest.name).toBe('@jkin8010/canvasforge-editor')
     expect(manifest.version).toBe('0.1.0-alpha')
     expect(manifest.license).toBe('Apache-2.0')
   })

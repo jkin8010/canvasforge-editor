@@ -450,7 +450,7 @@ mod tests {
             "assets": [{ "id": "a1", "kind": "original", "path": path, "mimeType": "image/png", "byteSize": asset_bytes.len(), "checksum": { "algorithm": "sha256", "value": sha(asset_bytes) }, "sampleType": "u8", "alphaMode": "straight" }],
             "createdAt": "2026-01-01T00:00:00Z",
             "updatedAt": "2026-01-01T00:00:00Z",
-            "generator": "@canvasforge/editor",
+            "generator": "@jkin8010/canvasforge-editor",
             "extensions": {}
         })
     }

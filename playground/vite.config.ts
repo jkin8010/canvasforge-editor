@@ -13,9 +13,9 @@ export default defineConfig({
   plugins: [wasmFreshnessGuardPlugin(), react()],
   resolve: {
     alias: {
-      '@canvasforge/editor/core': resolve(__dirname, '..', 'src', 'core', 'index.ts'),
-      '@canvasforge/editor/react': resolve(__dirname, '..', 'src', 'react', 'index.ts'),
-      '@canvasforge/editor/react/styles.css': resolve(__dirname, '..', 'src', 'react', 'styles.css'),
+      '@jkin8010/canvasforge-editor/core': resolve(__dirname, '..', 'src', 'core', 'index.ts'),
+      '@jkin8010/canvasforge-editor/react': resolve(__dirname, '..', 'src', 'react', 'index.ts'),
+      '@jkin8010/canvasforge-editor/react/styles.css': resolve(__dirname, '..', 'src', 'react', 'styles.css'),
     },
   },
   build: {

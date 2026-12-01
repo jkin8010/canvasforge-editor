@@ -9,7 +9,7 @@
 
 ## 决策
 
-将 CanvasForge Editor 作为独立 Git Repository 与单一 `@canvasforge/editor` Package 维护。Consumer 固定 Git Tag 或 Commit。Local Path Link 只作为开发 Override。
+将 CanvasForge Editor 作为独立 Git Repository 与单一 `@jkin8010/canvasforge-editor` Package 维护。Consumer 固定 Git Tag 或 Commit。Local Path Link 只作为开发 Override。
 
 ## 影响
 

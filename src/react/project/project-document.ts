@@ -88,7 +88,7 @@ export function normalizeProjectMetadata(metadata: Readonly<Record<string, Canva
   }
   return { ok: true, normalized: { entries, references } }
 }
-export const DEFAULT_GENERATOR = '@canvasforge/editor'
+export const DEFAULT_GENERATOR = '@jkin8010/canvasforge-editor'
 
 function issueNotice(issue: CanvasforgeIssue): ProjectNotice {
   return {

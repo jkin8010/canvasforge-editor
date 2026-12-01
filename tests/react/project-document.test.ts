@@ -68,7 +68,7 @@ describe('buildPackRequest', () => {
       previewSourceRevision: 43,
       createdAt: '2026-10-01T00:00:00Z',
       updatedAt: '2026-10-23T12:00:00.000Z',
-      generator: '@canvasforge/editor',
+      generator: '@jkin8010/canvasforge-editor',
       unknownManifest: { kept: true },
     })
     expect(request.document).toMatchObject({ documentSchemaVersion: 1, id: 'doc' })

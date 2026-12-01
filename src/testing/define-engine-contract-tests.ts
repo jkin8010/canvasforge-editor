@@ -1,5 +1,5 @@
 /**
- * 引擎契约测试工具（`@canvasforge/editor/testing`）。
+ * 引擎契约测试工具（`@jkin8010/canvasforge-editor/testing`）。
  *
  * ## 使用前提
  *
@@ -7,7 +7,7 @@
  * peerDependency：把它列为 peer 会让 npm 自动安装整套 vitest（实测多出
  * 344 个包、约 2 分钟安装时间），对不使用该子路径的使用方是纯负担。
  *
- * 因此：只有当你需要 `import { defineEngineContractTests } from '@canvasforge/editor/testing'`
+ * 因此：只有当你需要 `import { defineEngineContractTests } from '@jkin8010/canvasforge-editor/testing'`
  * 时，才在自己的项目里安装 `vitest`（`npm i -D vitest`）。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

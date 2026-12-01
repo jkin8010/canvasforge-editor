@@ -1,8 +1,8 @@
-# @canvasforge/editor
+# @jkin8010/canvasforge-editor
 
 引擎无关、Headless 优先的图像编辑器内核：React 工作台 + Rust/WASM 像素管线。
 
-`@canvasforge/editor` 把编辑状态放在一份可序列化的 canonical document 里，把渲染引擎挡在适配器边界之外，
+`@jkin8010/canvasforge-editor` 把编辑状态放在一份可序列化的 canonical document 里，把渲染引擎挡在适配器边界之外，
 对外暴露类型化契约——宿主（包括 AI Agent）可以在不接触引擎对象、不接触原始像素字节的前提下操作文档。
 
 > English: [README.en.md](README.en.md)
@@ -22,7 +22,7 @@
 ## 安装
 
 ```bash
-pnpm add @canvasforge/editor
+pnpm add @jkin8010/canvasforge-editor
 ```
 
 运行要求：React 与 React DOM 由宿主提供（peer dependency，`>=18.3 <20`）；构建与工具链要求 Node.js 20+。
@@ -30,10 +30,10 @@ pnpm add @canvasforge/editor
 ## 快速开始
 
 ```tsx
-import { EditorWorkspace } from '@canvasforge/editor/react'
-import '@canvasforge/editor/react/styles.css'
-import { createLeaferEngine } from '@canvasforge/editor/engine-leafer'
-import { createEmptyDocument } from '@canvasforge/editor/core'
+import { EditorWorkspace } from '@jkin8010/canvasforge-editor/react'
+import '@jkin8010/canvasforge-editor/react/styles.css'
+import { createLeaferEngine } from '@jkin8010/canvasforge-editor/engine-leafer'
+import { createEmptyDocument } from '@jkin8010/canvasforge-editor/core'
 
 const document = createEmptyDocument({
   id: 'document-1',
@@ -58,15 +58,15 @@ pnpm add github:jkin8010/canvasforge-editor#v0.1.0-alpha
 
 | 入口 | 用途 |
 | --- | --- |
-| `@canvasforge/editor` | 根 barrel |
-| `@canvasforge/editor/core` | Canonical document、命令、插件 Token |
-| `@canvasforge/editor/engine` | Engine Contract 与共享 Contract Test Suite |
-| `@canvasforge/editor/engine-leafer` | Leafer 适配器 |
-| `@canvasforge/editor/react` | React 工作台与面板 |
-| `@canvasforge/editor/react/plugins` | React 侧的 Host Plugin 入口 |
-| `@canvasforge/editor/processor` | Rust/WASM Processor facade |
-| `@canvasforge/editor/testing` | 测试替身与 fixture |
-| `@canvasforge/editor/mcp` | MCP 服务端装配（配合 `bin/editor-mcp.mjs`） |
+| `@jkin8010/canvasforge-editor` | 根 barrel |
+| `@jkin8010/canvasforge-editor/core` | Canonical document、命令、插件 Token |
+| `@jkin8010/canvasforge-editor/engine` | Engine Contract 与共享 Contract Test Suite |
+| `@jkin8010/canvasforge-editor/engine-leafer` | Leafer 适配器 |
+| `@jkin8010/canvasforge-editor/react` | React 工作台与面板 |
+| `@jkin8010/canvasforge-editor/react/plugins` | React 侧的 Host Plugin 入口 |
+| `@jkin8010/canvasforge-editor/processor` | Rust/WASM Processor facade |
+| `@jkin8010/canvasforge-editor/testing` | 测试替身与 fixture |
+| `@jkin8010/canvasforge-editor/mcp` | MCP 服务端装配（配合 `bin/editor-mcp.mjs`） |
 
 ## 架构约束
 

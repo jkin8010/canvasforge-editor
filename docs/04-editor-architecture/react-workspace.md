@@ -5,15 +5,15 @@
 - 事实来源：`src/react`、`tests/react`、`tests/e2e/workspace-shell.spec.ts`
 - 关联：[工作区信息架构](../02-information-architecture/workspace.md)、[Plugin](plugin.md)
 
-`@canvasforge/editor/react` 导出可运行、可由 Plugin 扩展的 `EditorWorkspace`。它将注入的 Engine 安装到受 Photopea 启发的桌面布局中。
+`@jkin8010/canvasforge-editor/react` 导出可运行、可由 Plugin 扩展的 `EditorWorkspace`。它将注入的 Engine 安装到受 Photopea 启发的桌面布局中。
 
 ## 使用方式
 
 ```tsx
-import { EditorWorkspace } from '@canvasforge/editor/react'
-import '@canvasforge/editor/react/styles.css'
-import { createFabricEngine } from '@canvasforge/editor/engine-fabric'
-import { createEmptyDocument } from '@canvasforge/editor/core'
+import { EditorWorkspace } from '@jkin8010/canvasforge-editor/react'
+import '@jkin8010/canvasforge-editor/react/styles.css'
+import { createFabricEngine } from '@jkin8010/canvasforge-editor/engine-fabric'
+import { createEmptyDocument } from '@jkin8010/canvasforge-editor/core'
 
 const document = createEmptyDocument({
   id: 'my-document',

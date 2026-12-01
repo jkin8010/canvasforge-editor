@@ -45,7 +45,7 @@ describe('consumer package link type', () => {
   })
 })
 
-describe('@canvasforge/editor/react package surface', () => {
+describe('@jkin8010/canvasforge-editor/react package surface', () => {
   let consumerRoot = ''
   let surfaceSetupError: unknown
 
@@ -75,15 +75,15 @@ describe('@canvasforge/editor/react package surface', () => {
     consumerRoot = mkdtempSync(join(tmpdir(), 'canvasforge-editor-react-consumer-'))
     temporaryDirectories.push(consumerRoot)
 
-    const packageLink = join(consumerRoot, 'node_modules/@canvasforge/editor')
+    const packageLink = join(consumerRoot, 'node_modules/@jkin8010/canvasforge-editor')
     mkdirSync(dirname(packageLink), { recursive: true })
     symlinkSync(packageRoot, packageLink, packageLinkType(process.platform))
     writeFileSync(join(consumerRoot, 'package.json'), '{"type":"module"}\n')
     writeFileSync(
       join(consumerRoot, 'consumer.ts'),
-      `import type { EditorDiagnostic } from '@canvasforge/editor/react'
+      `import type { EditorDiagnostic } from '@jkin8010/canvasforge-editor/react'
 
-await import('@canvasforge/editor/react')
+await import('@jkin8010/canvasforge-editor/react')
 
 const diagnostic: EditorDiagnostic = {
   category: 'engine',
@@ -125,7 +125,7 @@ console.log(JSON.stringify(diagnostic))
         '--conditions=types',
         '--input-type=module',
         '--eval',
-        "console.log(import.meta.resolve('@canvasforge/editor/react'))",
+        "console.log(import.meta.resolve('@jkin8010/canvasforge-editor/react'))",
       ],
       { cwd: consumerRoot, encoding: 'utf8' },
     )

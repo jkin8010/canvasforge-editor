@@ -1,8 +1,8 @@
-# @canvasforge/editor
+# @jkin8010/canvasforge-editor
 
 An engine-agnostic, headless-first image editor core: React workspace + Rust/WASM pixel pipeline.
 
-`@canvasforge/editor` keeps all editing state in a serializable canonical document and puts the render
+`@jkin8010/canvasforge-editor` keeps all editing state in a serializable canonical document and puts the render
 engine behind an adapter boundary. Hosts — including AI agents — operate on typed contracts without
 touching engine objects or raw pixel bytes.
 
@@ -28,7 +28,7 @@ The image above is a workspace UI example for showing layout and tool chrome. It
 ## Install
 
 ```bash
-pnpm add @canvasforge/editor
+pnpm add @jkin8010/canvasforge-editor
 ```
 
 React and React DOM are peer dependencies (`>=18.3 <20`) supplied by the host.
@@ -37,10 +37,10 @@ Building and tooling require Node.js 20+.
 ## Quick start
 
 ```tsx
-import { EditorWorkspace } from '@canvasforge/editor/react'
-import '@canvasforge/editor/react/styles.css'
-import { createLeaferEngine } from '@canvasforge/editor/engine-leafer'
-import { createEmptyDocument } from '@canvasforge/editor/core'
+import { EditorWorkspace } from '@jkin8010/canvasforge-editor/react'
+import '@jkin8010/canvasforge-editor/react/styles.css'
+import { createLeaferEngine } from '@jkin8010/canvasforge-editor/engine-leafer'
+import { createEmptyDocument } from '@jkin8010/canvasforge-editor/core'
 
 const document = createEmptyDocument({
   id: 'document-1',
@@ -65,15 +65,15 @@ pnpm add github:jkin8010/canvasforge-editor#v0.1.0-alpha
 
 | Entry | Purpose |
 | --- | --- |
-| `@canvasforge/editor` | Root barrel |
-| `@canvasforge/editor/core` | Canonical document, commands, plugin tokens |
-| `@canvasforge/editor/engine` | Engine contract and shared contract test suite |
-| `@canvasforge/editor/engine-leafer` | Leafer adapter |
-| `@canvasforge/editor/react` | React workspace and panels |
-| `@canvasforge/editor/react/plugins` | Host plugin entry for React hosts |
-| `@canvasforge/editor/processor` | Rust/WASM processor facade |
-| `@canvasforge/editor/testing` | Test doubles and fixtures |
-| `@canvasforge/editor/mcp` | MCP server wiring (used by `bin/editor-mcp.mjs`) |
+| `@jkin8010/canvasforge-editor` | Root barrel |
+| `@jkin8010/canvasforge-editor/core` | Canonical document, commands, plugin tokens |
+| `@jkin8010/canvasforge-editor/engine` | Engine contract and shared contract test suite |
+| `@jkin8010/canvasforge-editor/engine-leafer` | Leafer adapter |
+| `@jkin8010/canvasforge-editor/react` | React workspace and panels |
+| `@jkin8010/canvasforge-editor/react/plugins` | Host plugin entry for React hosts |
+| `@jkin8010/canvasforge-editor/processor` | Rust/WASM processor facade |
+| `@jkin8010/canvasforge-editor/testing` | Test doubles and fixtures |
+| `@jkin8010/canvasforge-editor/mcp` | MCP server wiring (used by `bin/editor-mcp.mjs`) |
 
 ## Architectural constraints
 

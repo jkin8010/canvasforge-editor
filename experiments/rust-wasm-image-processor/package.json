@@ -1,5 +1,5 @@
 {
-  "name": "@canvasforge/editor-rust-wasm-processor",
+  "name": "@jkin8010/canvasforge-editor-rust-wasm-processor",
   "private": true,
   "type": "module",
   "scripts": {
