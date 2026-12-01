@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // 0.3.0-alpha：Application Menu 的交互与 WAI-ARIA menubar 键盘模型。
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const editor = vi.hoisted(() => {
@@ -57,6 +58,28 @@ describe('MenuBar', () => {
 
   afterEach(() => {
     cleanup()
+  })
+
+  it('picks up actions registered after the first render', async () => {
+    const actions = createBuiltinActions()
+    const redo = actions.find((action) => action.id === 'edit.redo')
+    const registry = createActionRegistry(actions.filter((action) => action.id !== 'edit.redo'))
+    const { button, item } = renderBar({ registry })
+
+    fireEvent.click(button('edit'))
+    // 未注册时保留一行禁用项 + 理由，而不是从菜单里消失。
+    expect(item('edit.redo')?.disabled).toBe(true)
+    expect(item('edit.redo')?.getAttribute('title')).toBe('editor.menu.reason.unregistered')
+
+    editor.history.canRedo = true
+    // 注册发生在 React 之外（插件 setup 的真实形态），临时打开 act 环境避免噪声告警。
+    const previousActEnvironment = (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+    await act(async () => {
+      registry.register(redo!)
+    })
+    ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = previousActEnvironment
+    await waitFor(() => expect(item('edit.redo')?.disabled).toBe(false))
   })
 
   it('renders one menubar button per menu with popup semantics', () => {

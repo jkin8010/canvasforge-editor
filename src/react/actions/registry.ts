@@ -15,6 +15,16 @@ export type ActionRegistryListener = (registry: ActionRegistry) => void
 export class ActionRegistry {
   readonly #actions = new Map<string, ActionDescriptor>()
   readonly #listeners = new Set<ActionRegistryListener>()
+  #revision = 0
+  #snapshot: readonly ActionDescriptor[] | null = null
+
+  /**
+   * 变更计数。`useSyncExternalStore` 的 snapshot 必须是稳定值：每次返回新数组会让 React
+   * 认为永远有更新而无限重渲染，所以对外只暴露这个数字，列表另做缓存。
+   */
+  get revision(): number {
+    return this.#revision
+  }
 
   register(action: ActionDescriptor): this {
     return this.registerAll([action])
@@ -29,13 +39,19 @@ export class ActionRegistry {
       incoming.add(action.id)
     }
     for (const action of actions) this.#actions.set(action.id, action)
-    if (actions.length > 0) this.#emit()
+    if (actions.length > 0) {
+      this.#invalidate()
+      this.#emit()
+    }
     return this
   }
 
   unregister(id: string): boolean {
     const removed = this.#actions.delete(id)
-    if (removed) this.#emit()
+    if (removed) {
+      this.#invalidate()
+      this.#emit()
+    }
     return removed
   }
 
@@ -49,9 +65,13 @@ export class ActionRegistry {
     return action
   }
 
-  /** 注册顺序即菜单内的自然顺序（菜单再按显式列表覆盖）。 */
+  /**
+   * 注册顺序即菜单内的自然顺序（菜单再按显式列表覆盖）。
+   * 返回缓存数组：订阅方（`useSyncExternalStore`）要求「没变更时同一个引用」。
+   */
   list(): readonly ActionDescriptor[] {
-    return [...this.#actions.values()]
+    this.#snapshot ??= [...this.#actions.values()]
+    return this.#snapshot
   }
 
   listByGroup(group: ActionGroup): readonly ActionDescriptor[] {
@@ -63,6 +83,11 @@ export class ActionRegistry {
     return () => {
       this.#listeners.delete(listener)
     }
+  }
+
+  #invalidate(): void {
+    this.#snapshot = null
+    this.#revision += 1
   }
 
   #emit(): void {

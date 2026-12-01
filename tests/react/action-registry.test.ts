@@ -19,6 +19,23 @@ function action(id: string, overrides: Partial<ActionDescriptor> = {}): ActionDe
 const context = {} as EditorContextValue
 
 describe('ActionRegistry', () => {
+  it('keeps list() identity stable and bumps revision only on mutation', () => {
+    const registry = createActionRegistry([action('edit.undo')])
+    const before = registry.list()
+    // useSyncExternalStore 要求「没变更时同一个引用」，否则订阅方会无限重渲染。
+    expect(registry.list()).toBe(before)
+
+    const revision = registry.revision
+    registry.register(action('edit.redo'))
+    expect(registry.revision).toBe(revision + 1)
+    expect(registry.list()).not.toBe(before)
+
+    // 删除同样要失效缓存，否则订阅方读到的还是含旧动作的列表。
+    expect(registry.unregister('edit.redo')).toBe(true)
+    expect(registry.revision).toBe(revision + 2)
+    expect(registry.list().some((entry) => entry.id === 'edit.redo')).toBe(false)
+  })
+
   it('rejects duplicate ids instead of silently overwriting', () => {
     const registry = createActionRegistry([action('edit.undo')])
     expect(() => registry.register(action('edit.undo'))).toThrow('Action "edit.undo" is already registered')

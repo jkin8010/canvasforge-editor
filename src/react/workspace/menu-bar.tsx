@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 
 import { useI18n } from '../../i18n/index.js'
 import { useEditor } from '../editor/editor-context.js'
@@ -48,6 +48,14 @@ export function MenuBar({
   const barRef = useRef<HTMLDivElement | null>(null)
   const buttonRefs = useRef(new Map<string, HTMLButtonElement>())
   const shortcutPlatform = platform ?? detectShortcutPlatform()
+  /*
+   * Host 常在首次渲染之后才注册动作（插件 setup、异步加载）。不订阅的话菜单会一直显示
+   * 「未注册」——动作明明已经在了。订阅 revision 而不是列表，快照保持稳定引用。
+   */
+  const registryRevision = useSyncExternalStore(
+    useCallback((listener: () => void) => registry.subscribe(listener), [registry]),
+    () => registry.revision,
+  )
 
   const focusMenuButton = useCallback((menuId: string) => {
     buttonRefs.current.get(menuId)?.focus()
@@ -179,6 +187,7 @@ export function MenuBar({
       ref={barRef}
       className={className === undefined ? 'canvasforge-menu-bar' : 'canvasforge-menu-bar ' + className}
       data-canvasforge-region="menu-bar"
+      data-canvasforge-registry-revision={registryRevision}
       role="menubar"
       aria-label={t('editor.menu.label')}
       onKeyDown={handleBarKeyDown}
