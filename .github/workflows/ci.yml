@@ -23,7 +23,7 @@ jobs:
       # 处理器测试直接 import 生成的 Rust/WASM 产物（`experiments/**/generated`，gitignored），
       # 所以必须**先重建**再跑测试：干净 checkout 直接 `pnpm test` 会以模块缺失失败。
       - name: Install Rust wasm target
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.95.0
         with:
           targets: wasm32-unknown-unknown
 
@@ -35,11 +35,9 @@ jobs:
           cargo install wasm-bindgen-cli --version "$VER" --locked
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 11
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.14.0
           cache: pnpm
 
       - name: Install

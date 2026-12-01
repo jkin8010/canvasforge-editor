@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install Rust wasm target
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@1.95.0
         with:
           targets: wasm32-unknown-unknown
 
@@ -29,17 +29,14 @@ jobs:
           cargo install wasm-bindgen-cli --version "$VER" --locked
 
       - uses: pnpm/action-setup@v4
-        with:
-          version: 11
-
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.14.0
           cache: pnpm
           registry-url: https://registry.npmjs.org
 
-      - name: Upgrade npm (trusted publishing needs >= 11.5)
-        run: npm install -g npm@latest
+      - name: Upgrade npm (trusted publishing needs npm 11.15+)
+        run: npm install -g npm@11.15.0
 
       # tag push 与手动触发都必须落在与 package.json 一致的 tag 上，
       # 否则 v9.9.9 这样的 tag 会把 0.1.0 的内容发上线。
@@ -52,7 +49,7 @@ jobs:
           fi
       - run: pnpm install --frozen-lockfile
       - name: Build Rust/WASM processor
-        run: node experiments/rust-wasm-image-processor/scripts/build-wasm.mjs
+        run: RUSTUP_TOOLCHAIN=1.95.0 pnpm wasm:build
 
       - run: pnpm typecheck
       - run: pnpm test
@@ -65,5 +62,5 @@ jobs:
         # env: { NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} }
         run: |
           # 预发布版不发到 latest：0.1.0-alpha 这类版本必须显式 dist-tag。
-          TAG=$(node -p "require('./package.json').version.includes('-') ? 'next' : 'latest'")
+          TAG=$(node -p "require('./package.json').version.includes('-') ? 'alpha' : 'latest'")
           npm publish --access public --provenance --tag "$TAG"

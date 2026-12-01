@@ -17,7 +17,7 @@
   "homepage": "https://github.com/jkin8010/canvasforge-editor#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jkin8010/canvasforge-editor.git",
+    "url": "git+https://github.com/jkin8010/canvasforge-editor.git",
     "directory": ""
   },
   "bugs": {
@@ -44,7 +44,7 @@
     "experiments/rust-wasm-image-processor/generated"
   ],
   "bin": {
-    "canvasforge-mcp": "./bin/editor-mcp.mjs"
+    "canvasforge-mcp": "bin/editor-mcp.mjs"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
