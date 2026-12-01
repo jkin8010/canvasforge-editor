@@ -11,7 +11,7 @@ test.use({ locale: 'en-US' })
  *    clipping 纹理，选择/拖拽不受影响。
  * 2) 被裁剪层位于带 scale/rotation 的父组内时，overlay 不得二次变换：画布像素与导出必须一致
  *    （内部平色点相等；红色内容包围盒相差 ≤ 1px）。
- * 3) 保存 .canvasforge → 刷新页面 → 重新打开：徽标/base/像素一致，且可继续 unclip/reclip。
+ * 3) 保存 .mopng → 刷新页面 → 重新打开：徽标/base/像素一致，且可继续 unclip/reclip。
  * 4) 超宽画布自动降采样：不报 CLIPPING_RASTER_TOO_LARGE，内容仍按窗口正确显示。
  */
 
@@ -315,7 +315,7 @@ function layerRow(page: Page, text: string) {
 }
 
 async function openSavedProject(page: Page, bytes: Buffer): Promise<void> {
-  await page.locator(FILE_INPUT).setInputFiles({ name: 'clip-edge.canvasforge', mimeType: 'application/x-canvasforge', buffer: bytes })
+  await page.locator(FILE_INPUT).setInputFiles({ name: 'clip-edge.mopng', mimeType: 'application/x-mopng', buffer: bytes })
   await expect(page.locator(PROJECT_STATUS)).toHaveAttribute('data-canvasforge-project-status', 'opened', { timeout: 30_000 })
   await expect(page.locator(EXPORT)).toBeEnabled({ timeout: 30_000 })
   await page.waitForTimeout(600)
@@ -429,7 +429,7 @@ test('saves and reopens a clipped document with identical badges, base and pixel
   const beforeHash = sha256(await exportBytes(page))
   const bytes = await saveProject(page)
 
-  // 刷新（回到初始文档）后再打开保存的 .canvasforge。
+  // 刷新（回到初始文档）后再打开保存的 .mopng。
   await page.reload()
   await expect(page.locator(VIEWPORT)).toBeVisible({ timeout: 20_000 })
   await expect(page.locator(PROJECT_BAR)).toBeVisible()

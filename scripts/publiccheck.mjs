@@ -11,6 +11,10 @@
  *   node scripts/publiccheck.mjs --all          # 扫描工作区全部文件（含未跟踪，排除 node_modules 等）
  *   node scripts/publiccheck.mjs --config <p>   # 指定配置文件
  *
+ * Allowlist：`allow` 每条规则由 `label` +（`pattern` 正则 | `match` 子串）+ 可选 `path` 前缀组成。
+ * 命中允许规则时**逐条打印** `allow [label] file:line`，绝不静默通过；只有未命中任何
+ * 允许规则的命中才算 finding。
+ *
  * 退出码：0 = 通过；1 = 命中禁止项；2 = 配置缺失/损坏/扫描器自身错误。
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
@@ -60,13 +64,36 @@ const patterns = config.denyPatterns.map((entry) => {
     fail('denyPatterns 条目必须含 label/pattern（fail closed）')
   }
   try {
-    return { label: entry.label, re: new RegExp(entry.pattern, entry.flags ?? '') }
+    // 统一加 `g`：扫描循环按 lastIndex 前进，非 global 正则会让 exec 反复返回同一处命中。
+    const flags = entry.flags ?? ''
+    return { label: entry.label, re: new RegExp(entry.pattern, flags.includes('g') ? flags : flags + 'g') }
   } catch (error) {
     fail('denyPatterns 正则非法 ' + entry.label + '：' + error.message + '（fail closed）')
   }
 })
 
-const allow = Array.isArray(config.allow) ? config.allow : []
+const allow = (Array.isArray(config.allow) ? config.allow : []).map((entry) => {
+  if (!entry || typeof entry.label !== 'string' || entry.label.length === 0) {
+    fail('allow 条目必须含 label（fail closed）')
+  }
+  const hasPattern = typeof entry.pattern === 'string'
+  const hasMatch = typeof entry.match === 'string'
+  if (hasPattern === hasMatch) fail('allow 条目 ' + entry.label + ' 必须且只能含 pattern 或 match（fail closed）')
+  const spec = {
+    label: entry.label,
+    path: typeof entry.path === 'string' ? entry.path.replace(/\/$/, '') : undefined,
+  }
+  if (hasPattern) {
+    try {
+      spec.regex = new RegExp(entry.pattern, entry.flags ?? '')
+    } catch (error) {
+      fail('allow 正则非法 ' + entry.label + '：' + error.message + '（fail closed）')
+    }
+  } else {
+    spec.match = entry.match.toLowerCase()
+  }
+  return spec
+})
 
 function isExcluded(rel) {
   const normalized = rel.split(sep).join('/')
@@ -104,15 +131,46 @@ const files = (tracked ?? walk(ROOT, []))
   .filter((rel) => existsSync(join(ROOT, rel)))
   .filter((rel) => !isExcluded(rel))
 
-function isAllowed(rel, hit) {
-  return allow.some((entry) => {
-    if (!entry || typeof entry.path !== 'string' || typeof entry.match !== 'string') return false
-    if (entry.path !== rel && !rel.startsWith(entry.path.replace(/\/$/, '') + '/')) return false
-    return hit.toLowerCase().includes(entry.match.toLowerCase())
-  })
+/** 行号定位：先建行首索引，避免逐命中重扫全文。 */
+function lineLocator(text) {
+  const starts = [0]
+  for (let index = 0; index < text.length; index += 1) {
+    if (text.charCodeAt(index) === 10) starts.push(index + 1)
+  }
+  return (offset) => {
+    let low = 0
+    let high = starts.length - 1
+    while (low < high) {
+      const mid = (low + high + 1) >> 1
+      if (starts[mid] <= offset) low = mid
+      else high = mid - 1
+    }
+    const start = starts[low]
+    const end = text.indexOf('\n', start)
+    return { line: low + 1, text: text.slice(start, end === -1 ? text.length : end) }
+  }
+}
+
+function matchAllow(rel, lineText) {
+  for (const entry of allow) {
+    if (entry.path && !(rel === entry.path || rel.startsWith(entry.path + '/'))) continue
+    if (entry.regex) {
+      entry.regex.lastIndex = 0
+      if (entry.regex.test(lineText)) return entry
+    } else if (lineText.toLowerCase().includes(entry.match)) {
+      return entry
+    }
+  }
+  return undefined
+}
+
+function clean(lineText) {
+  return lineText.replace(/\s+/g, ' ').trim().slice(0, 160)
 }
 
 const findings = []
+const allowedHits = []
+const allowedSeen = new Set()
 const scanned = []
 for (const rel of files) {
   let buffer
@@ -124,23 +182,38 @@ for (const rel of files) {
   if (buffer.length > 8 * 1024 * 1024) continue
   const text = buffer.toString('utf8')
   const lower = text.toLowerCase()
+  const locate = lineLocator(text)
   scanned.push(rel)
+
+  const record = (index, label, matched) => {
+    const { line, text: lineText } = locate(index)
+    const allowEntry = matchAllow(rel, lineText)
+    if (allowEntry) {
+      const key = rel + ':' + line + ':' + allowEntry.label
+      if (!allowedSeen.has(key)) {
+        allowedSeen.add(key)
+        allowedHits.push({ path: rel, line, label: allowEntry.label, matched, context: clean(lineText) })
+      }
+      return
+    }
+    findings.push({ path: rel, line, label, matched, context: clean(lineText) })
+  }
 
   for (const term of terms) {
     let index = lower.indexOf(term)
     while (index !== -1) {
-      const context = text.slice(Math.max(0, index - 60), Math.min(text.length, index + term.length + 60)).replace(/\s+/g, ' ')
-      const hit = { path: rel, kind: 'term', label: 'deny-term', context }
-      if (!isAllowed(rel, context)) findings.push(hit)
+      record(index, 'deny-term', term)
       index = lower.indexOf(term, index + term.length)
     }
   }
   for (const { label, re } of patterns) {
     re.lastIndex = 0
-    const match = re.exec(text)
-    if (!match) continue
-    const context = text.slice(Math.max(0, match.index - 60), Math.min(text.length, match.index + match[0].length + 60)).replace(/\s+/g, ' ')
-    if (!isAllowed(rel, context)) findings.push({ path: rel, kind: 'pattern', label, context })
+    let match = re.exec(text)
+    while (match) {
+      record(match.index, label, match[0])
+      if (match[0].length === 0) re.lastIndex += 1
+      match = re.exec(text)
+    }
   }
 }
 
@@ -151,19 +224,29 @@ const summary = {
   denyPatterns: patterns.length,
   allowEntries: allow.length,
   findings: findings.length,
+  allowedHits: allowedHits.length,
   byLabel: findings.reduce((acc, f) => ({ ...acc, [f.label]: (acc[f.label] ?? 0) + 1 }), {}),
-  samples: findings.slice(0, 20).map((f) => ({ path: f.path, label: f.label, context: f.context }))
+  allowedByLabel: allowedHits.reduce((acc, f) => ({ ...acc, [f.label]: (acc[f.label] ?? 0) + 1 }), {}),
+  samples: findings.slice(0, 20),
+  allowed: allowedHits,
 }
 
 if (wantJson) {
   console.log(JSON.stringify(summary, null, 2))
 } else {
-  console.log('publiccheck: ' + scanned.length + ' files scanned, ' + terms.length + ' deny terms, ' + patterns.length + ' deny patterns')
+  console.log('publiccheck: ' + scanned.length + ' files scanned, ' + terms.length + ' deny terms, '
+    + patterns.length + ' deny patterns, ' + allow.length + ' allow rules')
+  if (allowedHits.length > 0) {
+    console.log('publiccheck: allowlist hits (each printed, not silent)')
+    for (const hit of allowedHits) {
+      console.log('  allow [' + hit.label + '] ' + hit.path + ':' + hit.line + '  ' + hit.matched)
+    }
+  }
   if (findings.length === 0) {
-    console.log('publiccheck: PASS (0 findings)')
+    console.log('publiccheck: PASS (0 findings, ' + allowedHits.length + ' allowlisted hits)')
   } else {
     console.log('publiccheck: FAIL (' + findings.length + ' findings)')
-    for (const f of summary.samples) console.log('  - ' + f.path + ' [' + f.label + '] ' + f.context)
+    for (const f of summary.samples) console.log('  - ' + f.path + ':' + f.line + ' [' + f.label + '] ' + f.context)
   }
 }
 

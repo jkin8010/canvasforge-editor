@@ -60,7 +60,7 @@ describe('buildPackRequest', () => {
     if (!result.ok) return
     const request = result.request
     expect(request.manifest).toMatchObject({
-      format: 'canvasforge',
+      format: 'mopng',
       containerVersion: 1,
       documentSchemaVersion: 1,
       document: 'document.json',
@@ -129,7 +129,7 @@ function unpackedResult(): CanvasforgeUnpackSuccess {
   return {
     ok: true,
     manifest: {
-      format: 'canvasforge', containerVersion: 1, documentSchemaVersion: 1,
+      format: 'mopng', containerVersion: 1, documentSchemaVersion: 1,
       createdAt: '2026-10-01T00:00:00Z',
       extensions: { 'acme.optional': { critical: false } },
       unknownManifest: { kept: true },

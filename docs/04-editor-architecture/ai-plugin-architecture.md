@@ -61,7 +61,7 @@ AI Job 另携带 scopeId/sessionRevision，按 [分层 History](scoped-history.m
 
 ## 5. 工程和客户端兼容
 
-.canvasforge 记录 pluginId、pluginVersion、dataSchemaVersion、provider/model 标识、参数、算法版本及源资源 revision；不记录账号凭据。已保存的标准资源独立于模型存在，缺插件时可以打开、预览和编辑这些资源，仅禁用依赖插件的重算。
+.mopng 记录 pluginId、pluginVersion、dataSchemaVersion、provider/model 标识、参数、算法版本及源资源 revision；不记录账号凭据。已保存的标准资源独立于模型存在，缺插件时可以打开、预览和编辑这些资源，仅禁用依赖插件的重算。
 
 未知插件 namespace 和数据原样保留。插件影响渲染的自定义对象需要保存可显示 fallback；仅保存全工程 preview 不足以保证继续分层编辑。
 

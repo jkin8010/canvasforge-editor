@@ -3,7 +3,7 @@
  *
  * ## 为什么需要这个模块
  *
- * `.canvasforge` v1 RFC 的 Q20 指出：事务层**读取** `metadata.revision`（乐观并发、preview 绑定），
+ * `.mopng` v1 RFC 的 Q20 指出：事务层**读取** `metadata.revision`（乐观并发、preview 绑定），
  * 但**没有任何地方递增它**。这导致：
  *
  * - `manifest.previewSourceRevision` 永远拿不到可信值（保存时只能发 `PREVIEW_REVISION_MISSING` 警告）；

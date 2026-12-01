@@ -386,13 +386,13 @@ class RustWasmWorkerClient {
     )
   }
 
-  /** 打包 `.canvasforge`：返回容器字节。 */
+  /** 打包 `.mopng`：返回容器字节。 */
   async packProject(requestJson: string): Promise<Uint8Array> {
     const jobId = this.nextJobId++
     return await this.request<Uint8Array>({ type: 'pack-project', jobId, requestJson }, [])
   }
 
-  /** 解开 `.canvasforge`：返回结构化 JSON 文本。 */
+  /** 解开 `.mopng`：返回结构化 JSON 文本。 */
   async unpackProject(bytes: Uint8Array): Promise<string> {
     const jobId = this.nextJobId++
     const buffer = copyBytes(bytes)

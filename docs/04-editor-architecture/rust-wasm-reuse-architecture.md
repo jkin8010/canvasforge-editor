@@ -24,7 +24,7 @@ Rust Processor → Ops / Geometry / Codec / Compositor → Image Core
 
 ## 2. 适合迁移到 Rust 的模块
 
-PNG/APNG 和 .canvasforge 文件读写是必须使用 Rust 的架构约束，非可选性能优化；见 [ADR 0008](../adr/0008-rust-file-codecs.md)。
+PNG/APNG 和 .mopng 文件读写是必须使用 Rust 的架构约束，非可选性能优化；见 [ADR 0008](../adr/0008-rust-file-codecs.md)。
 
 正式 crate 命名与依赖沿用 [现有 Processor 架构](rust-wasm-image-processor-architecture.md)：`wasm/native → processor → ops/codecs → core`，本页的算法名是能力分类，不另建重复 crate 体系。
 
@@ -35,7 +35,7 @@ PNG/APNG 归 canvasforge-image-codecs；工程容器新增目标模块 canvasfor
 | 类型 | Rust 职责 | Web/Native 外层职责 |
 | --- | --- | --- |
 | PNG/APNG | 文件解析、Chunk/CRC、元数据、解码/编码、位深/帧信息 | 传递字节、展示结构化结果和预览 |
-| .canvasforge | 打包/解包、Manifest/版本、标准结构和资源校验、资源提取 | 文件选择/下载、文档编辑及插件私有语义 |
+| .mopng | 打包/解包、Manifest/版本、标准结构和资源校验、资源提取 | 文件选择/下载、文档编辑及插件私有语义 |
 | 工程内 PNG 资源 | 原图读取、Mask/派生图/preview/thumbnail 编码 | 选定文档快照与资产引用 |
 
 浏览器原生解码/Canvas 可以辅助显示与即时交互，不能取代正式导入保真解析和最终编码。toDataURL/toBlob 不能作为权威 PNG 或工程资源输出；Rust 不可用时仅降级显示，正式保存/导出显示不可用。
@@ -60,7 +60,7 @@ PNG/APNG 归 canvasforge-image-codecs；工程容器新增目标模块 canvasfor
 - AI 请求调度；
 - 用户确认和错误提示；
 - Editor Plugin 生命周期。
-- 文件选择、下载和字节传输；不实现独立 PNG/APNG parser 或 .canvasforge ZIP 编解码。
+- 文件选择、下载和字节传输；不实现独立 PNG/APNG parser 或 .mopng ZIP 编解码。
 
 ## 4. 处理边界
 
@@ -116,7 +116,7 @@ Native 编译与单测从 E1 开始，E8 是实际客户端适配，不是第一
 - 大图任务可取消；
 - 内存预算可测量；
 - 编解码失败返回结构化错误；
-- PNG/APNG/.canvasforge 正式导入导出经过 Rust，Native/WASM 对固定文件的像素、元数据和工程结构一致；
+- PNG/APNG/.mopng 正式导入导出经过 Rust，Native/WASM 对固定文件的像素、元数据和工程结构一致；
 - Rust Core 不依赖 UI 和业务服务。
 
 Worker/取消/ROI/分块是目标能力，当前 Promise 调用不自动满足后台运行。性能用固定设备、尺寸、P95 和峰值内存验收，具体阈值在基线测量后冻结。

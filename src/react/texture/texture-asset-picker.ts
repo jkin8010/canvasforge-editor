@@ -12,7 +12,7 @@
  *
  * ## 为什么注册成 data URL 而不是 blob URL
  *
- * 文档资产需要可序列化（保存 `.canvasforge`、undo/redo 重放）。blob URL 随页面生命周期失效，
+ * 文档资产需要可序列化（保存 `.mopng`、undo/redo 重放）。blob URL 随页面生命周期失效，
  * 存进文档会让撤销后的重放拿到死链。
  *
  * ## 尺寸上限

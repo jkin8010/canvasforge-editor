@@ -145,14 +145,14 @@ pub fn pack_cancel(session_id: u32) -> String {
     crate::project_io::stream::pack_cancel(session_id)
 }
 
-/// E4-CANVASFORGE-01：`.canvasforge` 打包（JSON 请求 → ZIP 兼容容器字节）。
+/// E4-CANVASFORGE-01：`.mopng` 打包（JSON 请求 → ZIP 兼容容器字节）。
 /// 失败时返回结构化 JSON 错误字符串（`{"ok":false,"error":{...},...}`）。
 #[wasm_bindgen]
 pub fn pack_project(request: String) -> Result<Vec<u8>, JsValue> {
     crate::project_io::pack_project_json(&request).map_err(|error| JsValue::from_str(&error))
 }
 
-/// E4-CANVASFORGE-01：`.canvasforge` 解包（容器字节 → 结构化 JSON 响应，成功/失败均返回 JSON）。
+/// E4-CANVASFORGE-01：`.mopng` 解包（容器字节 → 结构化 JSON 响应，成功/失败均返回 JSON）。
 #[wasm_bindgen]
 pub fn unpack_project(bytes: Vec<u8>) -> String {
     crate::project_io::unpack_project_json(&bytes)

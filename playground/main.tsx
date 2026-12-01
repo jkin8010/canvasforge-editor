@@ -433,11 +433,11 @@ function PlaygroundApp(): React.ReactNode {
       ?? currentDocumentRef.current.name
       ?? 'project'
     const safe = name.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'project'
-    return `${safe}${asCopy ? '-copy' : ''}.canvasforge`
+    return `${safe}${asCopy ? '-copy' : ''}.mopng`
   }
 
   function downloadProject(bytes: Uint8Array | Blob, asCopy: boolean): void {
-    const blob = bytes instanceof Blob ? bytes : new Blob([bytes as BlobPart], { type: 'application/x-canvasforge' })
+    const blob = bytes instanceof Blob ? bytes : new Blob([bytes as BlobPart], { type: 'application/x-mopng' })
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url

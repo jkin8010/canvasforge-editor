@@ -118,7 +118,7 @@ export function createPackPlan(
   delete manifest.preview
   delete manifest.thumbnail
   delete manifest.previewSourceRevision
-  manifest.format = 'canvasforge'
+  manifest.format = 'mopng'
   manifest.containerVersion = CANVASFORGE_CONTAINER_VERSION
   manifest.documentSchemaVersion = CANVASFORGE_DOCUMENT_SCHEMA_VERSION
   manifest.document = 'document.json'

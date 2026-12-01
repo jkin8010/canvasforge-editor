@@ -1,12 +1,12 @@
-# ADR 0008：PNG/APNG 与 .canvasforge 文件读写由 Rust 实现
+# ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现
 
 - 状态：Accepted（架构约束，分阶段实施）
 - 日期：2026-10-12
-- 依据：用户明确要求 .png/.canvasforge 解码和编码使用 Rust，以复用到客户端。
+- 依据：用户明确要求 .png/.mopng 解码和编码使用 Rust，以复用到客户端。
 
 ## 决策
 
-PNG/APNG 解析、像素解码、编码、Chunk/CRC 和元数据保真由 Rust codec 提供。.canvasforge 是工程容器，其解包/打包、Manifest 解析、版本识别、标准结构校验、资源读取/校验也由 Rust 提供；容器中的 PNG 预览、Mask 和派生图使用同一 Rust codec。
+PNG/APNG 解析、像素解码、编码、Chunk/CRC 和元数据保真由 Rust codec 提供。.mopng 是工程容器，其解包/打包、Manifest 解析、版本识别、标准结构校验、资源读取/校验也由 Rust 提供；容器中的 PNG 预览、Mask 和派生图使用同一 Rust codec。
 
 Web 通过 WASM Facade 调用，客户端通过 Native Adapter 调用同一 Rust crate。TypeScript 负责文件选择、字节传输、下载、UI、编辑状态和业务交互，不维护独立 PNG parser/encoder 或 ZIP 工程读写实现。
 
@@ -18,7 +18,7 @@ Web 通过 WASM Facade 调用，客户端通过 Native Adapter 调用同一 Rust
 
 - E1/D1：Codec/Project I/O 契约、纯 Rust crate 与 Native/WASM 测试边界。
 - E2/D2–D3：基础 PNG 导入、派生 Mask/图像与最终 PNG 编码先闭环。
-- E4/D5：Rust .canvasforge 容器及资源读写、结构校验和迁移。
+- E4/D5：Rust .mopng 容器及资源读写、结构校验和迁移。
 - E5/D6：完整 Chunk/元数据保真和 PNG Trim。
 - E6/D7：APNG/HDR 高级编解码，保持同一 Rust 边界。
 

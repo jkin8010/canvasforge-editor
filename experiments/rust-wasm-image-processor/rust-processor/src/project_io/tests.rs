@@ -97,7 +97,7 @@ fn asset_entry(id: &str, kind: &str, path: &str, bytes: &[u8]) -> Value {
 
 fn manifest(extra: Value) -> Value {
     let mut value = json!({
-        "format": "canvasforge",
+        "format": "mopng",
         "containerVersion": 1,
         "documentSchemaVersion": 1,
         "document": "document.json",
@@ -243,7 +243,7 @@ fn packs_and_unpacks_with_checksums_preview_and_unknown_fields() {
     let bytes = pack(pack_request_value());
     let unpacked = unpack(&bytes);
     assert_eq!(unpacked["ok"], true);
-    assert_eq!(unpacked["manifest"]["format"], "canvasforge");
+    assert_eq!(unpacked["manifest"]["format"], "mopng");
     assert_eq!(unpacked["manifest"]["containerVersion"], 1);
     assert_eq!(unpacked["manifest"]["documentSchemaVersion"], 1);
     assert_eq!(unpacked["document"]["documentSchemaVersion"], 1);
@@ -321,7 +321,7 @@ fn f01_f09_legacy_migration_is_explicit_and_conservative() {
         "height": 1
     });
     let legacy_manifest = json!({
-        "format": "canvasforge",
+        "format": "mopng",
         "containerVersion": 1,
         "document": "document.json",
         "assets": [mask_asset],
@@ -423,7 +423,7 @@ fn f05_unknown_plugin_data_round_trips_byte_for_byte() {
 #[test]
 fn f06_future_container_version_is_rejected_with_preview_recovery() {
     let manifest = json!({
-        "format": "canvasforge",
+        "format": "mopng",
         "containerVersion": 99,
         "documentSchemaVersion": 1,
         "document": "document.json",
@@ -504,7 +504,7 @@ fn f08_corrupt_truncated_and_unsafe_paths_are_rejected() {
 #[test]
 fn f09_missing_version_does_not_fabricate_a_revision() {
     let manifest = json!({
-        "format": "canvasforge",
+        "format": "mopng",
         "containerVersion": 1,
         "document": "document.json",
         "assets": [{
@@ -622,4 +622,34 @@ fn missing_manifest_and_invalid_manifest_are_fatal() {
         (DOCUMENT_ENTRY, b"{}".to_vec(), CompressionMethod::Deflated),
     ]);
     assert_eq!(unpack(&bad_manifest)["error"]["code"], "INVALID_MANIFEST");
+}
+
+#[test]
+fn manifest_format_must_be_mopng() {
+    // 文件扩展名与容器 manifest.format 必须同为 .mopng / "mopng"；
+    // 旧的 "canvasforge" 取值只能被明确拒绝，不能静默接受。
+    assert_eq!(FORMAT_ID, "mopng");
+    let document = serde_json::to_vec(&json!({ "documentSchemaVersion": 1, "id": "doc" })).unwrap();
+
+    let legacy = serde_json::to_vec(&manifest(json!({ "format": "canvasforge" }))).unwrap();
+    let legacy_zip = raw_zip(&[
+        (MANIFEST_ENTRY, legacy, CompressionMethod::Deflated),
+        (DOCUMENT_ENTRY, document.clone(), CompressionMethod::Deflated),
+    ]);
+    let unpacked_legacy = unpack(&legacy_zip);
+    assert_eq!(unpacked_legacy["ok"], false);
+    assert_eq!(unpacked_legacy["error"]["code"], "INVALID_MANIFEST");
+    assert!(unpacked_legacy["error"]["message"]
+        .as_str()
+        .unwrap()
+        .contains("manifest.format must be \"mopng\""));
+
+    let current = serde_json::to_vec(&manifest(json!({}))).unwrap();
+    let current_zip = raw_zip(&[
+        (MANIFEST_ENTRY, current, CompressionMethod::Deflated),
+        (DOCUMENT_ENTRY, document, CompressionMethod::Deflated),
+    ]);
+    let unpacked_current = unpack(&current_zip);
+    assert_eq!(unpacked_current["ok"], true);
+    assert_eq!(unpacked_current["manifest"]["format"], "mopng");
 }

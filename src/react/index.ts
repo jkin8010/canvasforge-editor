@@ -84,7 +84,7 @@ export {
 } from './export/export-options.js'
 
 /**
- * `.canvasforge` 工程文件 ↔ 编辑器文档的纯函数转换。
+ * `.mopng` 工程文件 ↔ 编辑器文档的纯函数转换。
  *
  * 容器本身（ZIP + 清单 + 校验和）由 Rust 打包/解开；这两个函数只负责
  * 编辑器文档与 PackRequest / Unpack 结果之间的字段映射，Host 不必自己推导。

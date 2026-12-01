@@ -10,7 +10,7 @@ function base64(value: string): string { return Buffer.from(value).toString('bas
 function unpackResult(metadata?: Record<string, { bytesBase64: string; mimeType: string }>): CanvasforgeUnpackSuccess {
   return {
     ok: true,
-    manifest: { format: 'canvasforge', containerVersion: 1, documentSchemaVersion: 1 },
+    manifest: { format: 'mopng', containerVersion: 1, documentSchemaVersion: 1 },
     document: { id: 'doc', canvas: { width: 1, height: 1 }, layers: {}, rootLayerIds: [], assets: {}, metadata: { revision: 1 } },
     documentSchemaVersion: 1,
     assets: [],

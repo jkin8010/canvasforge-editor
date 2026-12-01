@@ -1,4 +1,4 @@
-//! CANVASFORGE-STREAM-01：会话式 `.canvasforge` 打包（manifest/document/preview 一次写，
+//! CANVASFORGE-STREAM-01：会话式 `.mopng` 打包（manifest/document/preview 一次写，
 //! 资产逐条从 WASM 二进制写入，finish 直接返回容器字节；不保留全部资产）。
 
 use std::collections::{HashMap, HashSet};
@@ -443,7 +443,7 @@ mod tests {
 
     fn manifest(asset_bytes: &[u8], path: &str) -> Value {
         json!({
-            "format": "canvasforge",
+            "format": "mopng",
             "containerVersion": 1,
             "documentSchemaVersion": 1,
             "document": "document.json",

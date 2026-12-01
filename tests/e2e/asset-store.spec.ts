@@ -99,7 +99,7 @@ test('imports 1080p as a local IndexedDB asset and saves/opens it losslessly', a
   expect(JSON.stringify(unpacked.document)).toContain('"kind":"local"')
   expect(JSON.stringify(unpacked.document).length).toBeLessThan(1_000_000)
 
-  await page.locator(FILE_INPUT).setInputFiles({ name: 'saved.canvasforge', mimeType: 'application/x-canvasforge', buffer: saved })
+  await page.locator(FILE_INPUT).setInputFiles({ name: 'saved.mopng', mimeType: 'application/x-mopng', buffer: saved })
   await expect(page.locator(PROJECT_STATUS)).toHaveAttribute('data-canvasforge-project-status', 'opened', { timeout: 60_000 })
   await openPanel(page, 'canvasforge.builtin.layers')
   await page.locator(`${LAYERS} .canvasforge-layer-item[data-layer-type="image"]`).last().click()

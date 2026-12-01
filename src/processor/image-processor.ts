@@ -70,12 +70,12 @@ export interface ImageProcessor {
   readonly capabilities: ReadonlySet<ProcessorCapability>
   initialize(): Promise<void>
   /**
-   * `.canvasforge` 打包：入参是 PackRequest 的 JSON，返回 ZIP 容器字节。
+   * `.mopng` 打包：入参是 PackRequest 的 JSON，返回 ZIP 容器字节。
    *
    * 可选：只有 Rust/WASM 后端实现了它，其它处理器不必提供。
    */
   packProject?(requestJson: string): Promise<Uint8Array>
-  /** `.canvasforge` 解包：返回结构化 JSON 文本（成功或失败都由 Rust 决定）。 */
+  /** `.mopng` 解包：返回结构化 JSON 文本（成功或失败都由 Rust 决定）。 */
   unpackProject?(bytes: Uint8Array): Promise<string>
   rasterize(input: RasterizeInput): Promise<AssetResult>
   applyFilter(input: FilterInput): Promise<AssetResult>

@@ -20,7 +20,7 @@
 - 多文档管理与切换基础。
 - 独立 Raster/Vector Mask、Mask Group、Channels 与 Mask Brush 基线。
 - Rust/WASM Processor：Mask 与边缘精修、纯色键、Guided Matting、去色基础。
-- `.canvasforge` 项目容器（ZIP 兼容）打包/解包，含流式与 OPFS 写入路径。
+- `.mopng` 项目容器（ZIP 兼容）打包/解包，含流式与 OPFS 写入路径。
 - Editor Agent Bridge v1：类型化 wire 契约、请求校验、动态 Capability Registry 与结果投影。
 - MCP 服务端：六个工具，全部写操作按 `expectedRevision` 校验，路径经工作区守卫。
 - APNG/GIF/WebP 导出与 PNG 元数据读写。

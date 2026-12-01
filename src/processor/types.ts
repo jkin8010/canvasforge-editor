@@ -294,9 +294,9 @@ export interface RustWasmProcessorBackend {
   initialize?(): Promise<void>
   process(operation: ProcessorOperation): Promise<AssetResult>
   export(input: ExportInput): Promise<Blob>
-  /** `.canvasforge` 打包；入参为 PackRequest 的 JSON 字符串。 */
+  /** `.mopng` 打包；入参为 PackRequest 的 JSON 字符串。 */
   packProject?(requestJson: string): Promise<Uint8Array>
-  /** `.canvasforge` 解包；返回结构化 JSON 文本。 */
+  /** `.mopng` 解包；返回结构化 JSON 文本。 */
   unpackProject?(bytes: Uint8Array): Promise<string>
   /** E6.2b：16 位 PNG 解码；返回 Rust 侧结构化 JSON，解析在调用方。 */
   decodePng16?(source: Uint8Array): Promise<string>

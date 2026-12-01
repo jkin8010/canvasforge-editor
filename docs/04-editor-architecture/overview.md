@@ -7,7 +7,7 @@
 
 ## 目标
 
-CanvasForge Editor 面向 PNG 抠图编辑和对象贴图，可嵌入多个 React 产品，核心不绑定宿主 API 或 Fabric 持久化格式。AI 服务通过插件接入，Rust 提供正式 PNG/APNG 编解码和 .canvasforge 容器读写。目标与依赖以本目录的架构文档和 ADR 为准。
+CanvasForge Editor 面向 PNG 抠图编辑和对象贴图，可嵌入多个 React 产品，核心不绑定宿主 API 或 Fabric 持久化格式。AI 服务通过插件接入，Rust 提供正式 PNG/APNG 编解码和 .mopng 容器读写。目标与依赖以本目录的架构文档和 ADR 为准。
 
 当前分支已有 Core、Fabric/Leafer、旧文档导入、React 多文档工作区和 Mask/Channels/Brush/Matting 基线；Playground 默认 Leafer。完整产品流程及 Rust 权威文件链路仍需端到端验收，不沿用早期暂停开发安排。
 

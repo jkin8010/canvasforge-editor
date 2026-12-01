@@ -123,7 +123,7 @@ WARP-01 只交付契约与纯函数，不含 React UI、不改 Rust、不接 AI 
 - **WARP-02（Canvas 交互）**：只允许经 `createLocalWarpDefinition` / `withLocalWarpControlPosition` / `withLocalWarpQuality` 产生新定义，不要直接改对象；网格显示用 `createLocalWarpGridFromDefinition` + `localWarpCellCorners`，overlay 范围用 `computeLocalWarpAffectedArea`/`isLocalWarpPointAffected`；拖点期间不逐帧写主 History，进入 Warp 子 History（`HistoryScopeManager` 当前 `HistoryScopeKind` 尚无 `warp` 成员，需协调人评估是否扩展该枚举，本卡未改）。
 - **WARP-03（Rust/WASM）**：输入 = `LocalWarpDefinition` + 源 `PixelDescription` + 资产尺寸；顶点布局 = `LocalWarpIndexLayout`（行优先 `row * columns + column`），单元四角顺序为左上 → 右上 → 右下 → 左下；算法只允许 `bilinear-grid`（`WARP_ALGORITHM_VERSION = 1`），实现必须与 `computeLocalWarpGeometryKey` 的几何字段一一对应，不得读取质量字段来决定几何；返回结果必须带 `toLocalWarpRevisionRef` 快照供 freshness 校验。
 - **WARP-04（AI 候选）**：候选 `candidateWarp` 必须携带完整 `LocalWarpDefinition` + revision 快照 + provenance，接受前重新跑 `validateLocalWarpDefinition` 与 `checkLocalWarpResultFreshness`；`candidateAsset` 走 Asset 路径，不入 Warp 定义。
-- **本卡未覆盖、需后续任务明确**：持久化/`.canvasforge` 序列化键名（WARP-02 确认写入时定）、`HistoryScopeKind` 是否增加 `warp`、`migrateLocalWarpDefinition` 迁移入口（当前算法版本只有一个，校验直接拒绝不匹配版本）。
+- **本卡未覆盖、需后续任务明确**：持久化/`.mopng` 序列化键名（WARP-02 确认写入时定）、`HistoryScopeKind` 是否增加 `warp`、`migrateLocalWarpDefinition` 迁移入口（当前算法版本只有一个，校验直接拒绝不匹配版本）。
 
 ## 8. WARP-02/03/05 实施落地（2026-10-30）
 
@@ -170,4 +170,4 @@ Playground 入口：场景选 `local-warp`（位图 PNG）→ 图层右键「局
 - 边界模式只实现 `clamp`；`transparent` 在契约中存在但 Rust 未实现，应用时**显式拒绝**而不是静默按 clamp 渲染。
 - SVG 源图层被显式拒绝（需先栅格化），不做隐式转换。
 - AI 候选（WARP-04）与 Mask 限定范围的 E2E 尚未接入；`EDITOR_AGENT_BRIDGE_AUTH_VERIFIED` 仍为 false。
-- `.canvasforge` 持久化键名与 `migrateLocalWarpDefinition` 迁移入口仍未定义。
+- `.mopng` 持久化键名与 `migrateLocalWarpDefinition` 迁移入口仍未定义。

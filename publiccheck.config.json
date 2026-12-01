@@ -11,7 +11,6 @@
   ],
   "denyTermsB64": [
     "cWlzZQ==",
-    "bW9wbmc=",
     "bW9jZG4=",
     "bW90dQ==",
     "cGljd2lzaA==",
@@ -29,7 +28,12 @@
     "dXNlZS1hcnQ=",
     "dXNlZS5hcnQ=",
     "dGFzay0yMDI2",
-    "Ym9hcmQubWQ="
+    "Ym9hcmQubWQ=",
+    "bW9wbmcuY24=",
+    "bW9jZG4ubW9wbmc=",
+    "bW8tYXBpLm1vcG5n",
+    "YWktYXBpLm1vcG5n",
+    "bW9wbmcgbW9kZWxz"
   ],
   "denyPatterns": [
     {
@@ -71,7 +75,35 @@
     {
       "label": "legacy-hosting",
       "pattern": "gitee\\.com"
+    },
+    {
+      "label": "host-brand-bare",
+      "pattern": "\\bmopng\\b",
+      "flags": "i"
     }
   ],
-  "allow": []
+  "allow": [
+    {
+      "label": "project-file-extension",
+      "pattern": "\\.mopng(?![\\w-])"
+    },
+    {
+      "label": "project-media-type",
+      "pattern": "application/x-mopng"
+    },
+    {
+      "label": "project-format-value",
+      "pattern": "['\\\"]mopng\\\\?['\\\"]"
+    },
+    {
+      "label": "project-format-doc-name",
+      "path": "docs/",
+      "pattern": "project-format\\.md"
+    },
+    {
+      "label": "gate-config-self-reference",
+      "path": "publiccheck.config.json",
+      "pattern": "mopng"
+    }
+  ]
 }

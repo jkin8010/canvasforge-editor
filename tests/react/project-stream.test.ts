@@ -31,7 +31,7 @@ describe('createPackPlan / packProjectStreaming', () => {
       ['localB', 'assets/original/localB.png'],
       ['dataAsset', 'assets/original/dataAsset.png'],
     ])
-    expect(plan.manifest.format).toBe('canvasforge')
+    expect(plan.manifest.format).toBe('mopng')
     expect(plan.manifest.preview).toBe('preview.png')
     expect(plan.metadataEntries).toEqual([])
     expect(JSON.stringify(plan.document)).toContain('"kind":"local"')

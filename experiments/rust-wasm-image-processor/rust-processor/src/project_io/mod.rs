@@ -1,4 +1,4 @@
-//! E4-CANVASFORGE-01：`.canvasforge` v1 容器的 Rust 权威读写实现。
+//! E4-CANVASFORGE-01：`.mopng` v1 容器的 Rust 权威读写实现。
 //!
 //! 物理格式为 ZIP 兼容容器（RFC §2 / Q2 默认）：PNG 等已压缩资源 store，JSON 条目 deflate。
 //! 对外只暴露结构化 pack/unpack（JSON 请求/响应），UI/Core 不依赖 ZIP 细节。
@@ -23,7 +23,7 @@ pub mod stream;
 
 pub const CONTAINER_VERSION: u32 = 1;
 pub const SUPPORTED_DOCUMENT_SCHEMA_VERSION: u32 = 1;
-pub const FORMAT_ID: &str = "canvasforge";
+pub const FORMAT_ID: &str = "mopng";
 pub const MANIFEST_ENTRY: &str = "manifest.json";
 pub const DOCUMENT_ENTRY: &str = "document.json";
 pub const PREVIEW_ENTRY: &str = "preview.png";
@@ -356,7 +356,7 @@ pub struct AssetInput {
 // 公共 API：JSON 字符串 <-> 容器字节
 // ---------------------------------------------------------------------------
 
-/// 打包 `.canvasforge` 容器。成功返回 ZIP 字节；失败返回结构化 JSON 错误字符串。
+/// 打包 `.mopng` 容器。成功返回 ZIP 字节；失败返回结构化 JSON 错误字符串。
 pub fn pack_project_json(request_json: &str) -> Result<Vec<u8>, String> {
     let request: PackRequest = serde_json::from_str(request_json).map_err(|error| {
         serialize_error(
@@ -367,7 +367,7 @@ pub fn pack_project_json(request_json: &str) -> Result<Vec<u8>, String> {
     pack_project(request).map_err(|fatal| serialize_error(fatal.error, fatal.diagnostics))
 }
 
-/// 解包 `.canvasforge` 容器。**总是**返回结构化 JSON（成功或失败），便于宿主统一处理。
+/// 解包 `.mopng` 容器。**总是**返回结构化 JSON（成功或失败），便于宿主统一处理。
 pub fn unpack_project_json(bytes: &[u8]) -> String {
     match unpack_project(bytes) {
         Ok(response) => serde_json::to_string(&response)
@@ -850,7 +850,7 @@ pub(crate) fn unpack_project(bytes: &[u8]) -> Result<ProjectIoDiagnosticReport, 
     })?;
     let mut manifest_object = ensure_object(&manifest, "manifest")?;
     if manifest_object.get("format").and_then(Value::as_str) != Some(FORMAT_ID) {
-        return Err(Fatal::new(ProjectIoIssue::new(ProjectIoErrorCode::InvalidManifest, "manifest.format must be \"canvasforge\"")));
+        return Err(Fatal::new(ProjectIoIssue::new(ProjectIoErrorCode::InvalidManifest, "manifest.format must be \"mopng\"")));
     }
     let container_version = manifest_object.get("containerVersion").and_then(Value::as_u64).ok_or_else(|| {
         Fatal::new(ProjectIoIssue::new(ProjectIoErrorCode::InvalidManifest, "manifest.containerVersion must be an integer"))

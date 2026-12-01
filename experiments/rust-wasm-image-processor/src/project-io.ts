@@ -7,7 +7,7 @@ import type {
 } from '../../../src/core/project-io/types.js'
 
 /**
- * E4-CANVASFORGE-01：`.canvasforge` project-io 的宿主桥。
+ * E4-CANVASFORGE-01：`.mopng` project-io 的宿主桥。
  *
  * Rust/WASM 是权威实现；本文件只负责：
  * - 把 pack 请求序列化成 JSON、把返回字节转成 Uint8Array；

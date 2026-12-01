@@ -16,9 +16,9 @@ async function openProject(page: Page): Promise<void> {
   await page.goto('/?runtime=wasm')
   await expect(page.locator(VIEWPORT)).toBeVisible({ timeout: 20_000 })
   await page.locator(FILE_INPUT).setInputFiles({
-    name: 'shape-text-group.canvasforge',
-    mimeType: 'application/x-canvasforge',
-    buffer: readFileSync('tests/fixtures/shape-text-group.canvasforge'),
+    name: 'shape-text-group.mopng',
+    mimeType: 'application/x-mopng',
+    buffer: readFileSync('tests/fixtures/shape-text-group.mopng'),
   })
   await expect(page.locator(`${LAYERS} .canvasforge-layer-item`).filter({ hasText: 'Rectangle' }).first()).toBeVisible({ timeout: 20_000 })
   await page.locator(`${LAYERS} .canvasforge-layer-item`).filter({ hasText: 'Rectangle' }).first().click()

@@ -4,7 +4,7 @@ import { expect, test, type Download, type Page } from '@playwright/test'
 test.use({ locale: 'en-US' })
 
 
-/** E4-CANVASFORGE-02：编辑器/Playground 的 .canvasforge 保存、打开、dirty 与结构化错误。 */
+/** E4-CANVASFORGE-02：编辑器/Playground 的 .mopng 保存、打开、dirty 与结构化错误。 */
 
 const PROJECT_BAR = '[data-canvasforge-region="project-bar"]'
 const SAVE = '[data-canvasforge-project-action="save"]'
@@ -43,7 +43,7 @@ async function saveProject(page: Page, action: 'save' | 'save-as' = 'save'): Pro
   const downloadPromise = page.waitForEvent('download', { timeout: 20_000 })
   await page.locator(action === 'save' ? SAVE : SAVE_AS).click()
   const download = await downloadPromise
-  expect(download.suggestedFilename()).toMatch(/\.canvasforge$/)
+  expect(download.suggestedFilename()).toMatch(/\.mopng$/)
   return await downloadBytes(download)
 }
 
@@ -65,22 +65,22 @@ async function unpackInPage(page: Page, bytes: Buffer): Promise<Record<string, u
   }, bytes.toString('base64'))
 }
 
-async function openFile(page: Page, bytes: Buffer, name = 'project.canvasforge'): Promise<void> {
-  await page.locator(FILE_INPUT).setInputFiles({ name, mimeType: 'application/x-canvasforge', buffer: bytes })
+async function openFile(page: Page, bytes: Buffer, name = 'project.mopng'): Promise<void> {
+  await page.locator(FILE_INPUT).setInputFiles({ name, mimeType: 'application/x-mopng', buffer: bytes })
 }
 
 async function layerNames(page: Page): Promise<string[]> {
   return page.locator('[data-canvasforge-region="layers-panel"] .canvasforge-layer-name').allTextContents()
 }
 
-test('save downloads a valid .canvasforge container with manifest/document/preview', async ({ page }) => {
+test('save downloads a valid .mopng container with manifest/document/preview', async ({ page }) => {
   await openPlayground(page)
   await waitForExportReady(page)
   const bytes = await saveProject(page)
   expect(bytes.subarray(0, 4).toString('binary')).toBe('PK\u0003\u0004')
   const unpacked = await unpackInPage(page, bytes)
   expect(unpacked.ok).toBe(true)
-  expect(unpacked.manifest).toMatchObject({ format: 'canvasforge', containerVersion: 1, documentSchemaVersion: 1 })
+  expect(unpacked.manifest).toMatchObject({ format: 'mopng', containerVersion: 1, documentSchemaVersion: 1 })
   expect(unpacked.document).toMatchObject({ documentSchemaVersion: 1 })
   expect(unpacked.preview).toMatchObject({ mimeType: 'image/png' })
   await expect(page.locator(DIRTY)).toHaveAttribute('data-canvasforge-project-dirty', 'false')
@@ -144,7 +144,7 @@ test.skip('dirty project asks for confirmation before Open and Reset (cancel/acc
   page.once('dialog', async (dialog) => dialog.accept())
   await page.locator(OPEN).click()
   const chooser = await chooserPromise
-  await chooser.setFiles({ name: 'roundtrip.canvasforge', mimeType: 'application/x-canvasforge', buffer: saved })
+  await chooser.setFiles({ name: 'roundtrip.mopng', mimeType: 'application/x-mopng', buffer: saved })
   await expect(page.locator(PROJECT_STATUS)).toHaveAttribute('data-canvasforge-project-status', 'opened', { timeout: 30_000 })
   await expect(page.locator(DIRTY)).toHaveAttribute('data-canvasforge-project-dirty', 'false')
 })
@@ -154,11 +154,11 @@ test('corrupt and future-version files fail structurally without changing the cu
   await waitForExportReady(page)
   const names = await layerNames(page)
 
-  await openFile(page, Buffer.from('not-a-canvasforge-container'), 'corrupt.canvasforge')
+  await openFile(page, Buffer.from('not-a-canvasforge-container'), 'corrupt.mopng')
   await expect(page.locator(PROJECT_ERROR)).toHaveAttribute('data-canvasforge-project-error', 'CONTAINER_CORRUPT', { timeout: 20_000 })
   expect(await layerNames(page)).toEqual(names)
 
-  await openFile(page, Buffer.from(FUTURE_CONTAINER_BASE64, 'base64'), 'future.canvasforge')
+  await openFile(page, Buffer.from(FUTURE_CONTAINER_BASE64, 'base64'), 'future.mopng')
   await expect(page.locator(PROJECT_ERROR)).toHaveAttribute('data-canvasforge-project-error', 'FUTURE_CONTAINER_VERSION', { timeout: 20_000 })
   expect(await layerNames(page)).toEqual(names)
   await expect(page.locator(DIRTY)).toHaveAttribute('data-canvasforge-project-dirty', 'false')

@@ -106,7 +106,7 @@ test('large PNG imports as a local asset and survives save/open', async ({ page 
   expect(asset!.bytesBase64).toBe(png.toString('base64'))
   expect(Object.values(unpacked.document.assets).some((entry) => entry.source.kind === 'local')).toBe(true)
 
-  await page.locator(FILE_INPUT).setInputFiles({ name: 'image-project.canvasforge', mimeType: 'application/x-canvasforge', buffer: saved })
+  await page.locator(FILE_INPUT).setInputFiles({ name: 'image-project.mopng', mimeType: 'application/x-mopng', buffer: saved })
   await expect(page.locator(STATUS)).toHaveAttribute('data-canvasforge-project-status', 'opened', { timeout: 60_000 })
   expect((await source(page))?.kind).toBe('local')
   await expect(page.locator(`${LAYERS} .canvasforge-layer-item[data-layer-type="image"]`)).toHaveCount(1)

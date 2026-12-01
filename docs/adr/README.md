@@ -12,6 +12,6 @@
 | [0005](0005-agentic-editor-platform.md) | Proposed | Agentic 语义能力，保留提案历史 | [AI 插件](../04-editor-architecture/ai-plugin-architecture.md) |
 | [0006](0006-history-transaction-model.md) | Proposed | 用户事务粒度，独立子栈见 0007 | [分层 History](../04-editor-architecture/scoped-history.md) |
 | [0007](0007-scoped-edit-history.md) | Accepted（目标） | 主 History 与 Mask/贴图独立子会话 | [分层 History](../04-editor-architecture/scoped-history.md) |
-| [0008](0008-rust-file-codecs.md) | Accepted（约束） | PNG/APNG 与 .canvasforge 编解码由 Rust 实现 | [Rust 复用](../04-editor-architecture/rust-wasm-reuse-architecture.md) |
+| [0008](0008-rust-file-codecs.md) | Accepted（约束） | PNG/APNG 与 .mopng 编解码由 Rust 实现 | [Rust 复用](../04-editor-architecture/rust-wasm-reuse-architecture.md) |
 
 ADR 记录已经接受的关键技术决定。产品研究发现新证据时，应新增 ADR 或显式替代旧 ADR，而不是静默改写历史决定。

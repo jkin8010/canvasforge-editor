@@ -44,7 +44,7 @@ test('preserves JSON and binary metadata through Open → Save (one-shot and str
     const api = (window as unknown as { __canvasforgeProjectTest: { pack(request: unknown): Promise<string> } }).__canvasforgeProjectTest
     const request = {
       manifest: {
-        format: 'canvasforge', containerVersion: 1, documentSchemaVersion: 1, document: 'document.json',
+        format: 'mopng', containerVersion: 1, documentSchemaVersion: 1, document: 'document.json',
         createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', generator: '@canvasforge/test', extensions: {},
       },
       document: {
@@ -59,7 +59,7 @@ test('preserves JSON and binary metadata through Open → Save (one-shot and str
     }
     return await api.pack(request)
   })
-  await page.locator(FILE_INPUT).setInputFiles({ name: 'meta.canvasforge', mimeType: 'application/x-canvasforge', buffer: Buffer.from(projectBase64, 'base64') })
+  await page.locator(FILE_INPUT).setInputFiles({ name: 'meta.mopng', mimeType: 'application/x-mopng', buffer: Buffer.from(projectBase64, 'base64') })
   await expect(page.locator(STATUS)).toHaveAttribute('data-canvasforge-project-status', 'opened', { timeout: 60_000 })
 
   const oneShot = await saveAndUnpack(page) as { ok: boolean; metadata: Record<string, { bytesBase64: string; mimeType: string }>; manifest: { metadata?: Record<string, { mimeType?: string }> }; document: { metadata?: { name?: string } } }
@@ -98,7 +98,7 @@ test('legacy metadata without mimeType falls back to octet-stream and saves with
     const api = (window as unknown as { __canvasforgeProjectTest: { pack(request: unknown): Promise<string> } }).__canvasforgeProjectTest
     return await api.pack({
       manifest: {
-        format: 'canvasforge', containerVersion: 1, documentSchemaVersion: 1, document: 'document.json',
+        format: 'mopng', containerVersion: 1, documentSchemaVersion: 1, document: 'document.json',
         createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z', generator: '@canvasforge/test', extensions: {},
       },
       document: {
@@ -109,7 +109,7 @@ test('legacy metadata without mimeType falls back to octet-stream and saves with
       metadata: { 'old.bin': { bytesBase64: btoa(String.fromCharCode(9, 8, 7)) } },
     })
   })
-  await page.locator(FILE_INPUT).setInputFiles({ name: 'legacy-mime.canvasforge', mimeType: 'application/x-canvasforge', buffer: Buffer.from(projectBase64, 'base64') })
+  await page.locator(FILE_INPUT).setInputFiles({ name: 'legacy-mime.mopng', mimeType: 'application/x-mopng', buffer: Buffer.from(projectBase64, 'base64') })
   await expect(page.locator(STATUS)).toHaveAttribute('data-canvasforge-project-status', 'opened', { timeout: 60_000 })
   const unpacked = await saveAndUnpack(page) as { ok: boolean; metadata: Record<string, { bytesBase64: string; mimeType: string }> }
   expect(unpacked.ok).toBe(true)

@@ -70,7 +70,7 @@ async function nativeOpfsWritable(page: Page): Promise<boolean> {
     try {
       const root = await navigator.storage.getDirectory()
       const directory = await root.getDirectoryHandle('canvasforge-projects', { create: true })
-      const handle = await directory.getFileHandle('__probe.canvasforge', { create: true })
+      const handle = await directory.getFileHandle('__probe.mopng', { create: true })
       const stream = await handle.createWritable()
       await stream.write(new Uint8Array([1]))
       await stream.close()
@@ -113,7 +113,7 @@ test('local asset save streams to OPFS, downloads, unpacks and reopens', async (
   expect(unpacked.ok).toBe(true)
   expect(unpacked.assets.some((asset) => Buffer.from(asset.bytesBase64, 'base64').equals(png))).toBe(true)
   expect(Object.values(unpacked.document.assets).some((asset) => asset.source.kind === 'local')).toBe(true)
-  await page.locator(FILE_INPUT).setInputFiles({ name: 'opfs.canvasforge', mimeType: 'application/x-canvasforge', buffer: saved })
+  await page.locator(FILE_INPUT).setInputFiles({ name: 'opfs.mopng', mimeType: 'application/x-mopng', buffer: saved })
   await expect(page.locator(STATUS)).toHaveAttribute('data-canvasforge-project-status', 'opened', { timeout: 60_000 })
   await expect(page.locator(`${LAYERS} .canvasforge-layer-item[data-layer-type="image"]`)).toHaveCount(1)
 })

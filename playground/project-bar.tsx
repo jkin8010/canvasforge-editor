@@ -81,7 +81,7 @@ export function PlaygroundProjectBar(props: PlaygroundProjectBarProps): React.Re
       <input
         ref={inputRef}
         type="file"
-        accept=".canvasforge,application/x-canvasforge,application/zip"
+        accept=".mopng,application/x-mopng,application/zip"
         data-canvasforge-project-file
         hidden
         onChange={(event) => {

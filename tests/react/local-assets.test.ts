@@ -26,7 +26,7 @@ function localDocument(key: string): EditorDocument {
 function unpackResult(bytes: Uint8Array): CanvasforgeUnpackSuccess {
   return {
     ok: true,
-    manifest: { format: 'canvasforge', containerVersion: 1, documentSchemaVersion: 1 },
+    manifest: { format: 'mopng', containerVersion: 1, documentSchemaVersion: 1 },
     document: { id: 'opened', name: 'Opened', canvas: { width: 10, height: 10 }, assets: {}, layers: {}, rootLayerIds: [] },
     assets: [{ id: 'large', mimeType: 'image/png', bytesBase64: Buffer.from(bytes).toString('base64'), width: 10, height: 10 }],
     migrations: [],

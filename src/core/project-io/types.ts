@@ -1,5 +1,5 @@
 /**
- * E4-CANVASFORGE-01：`.canvasforge` v1 容器类型（Rust project_io 的结构化镜像）。
+ * E4-CANVASFORGE-01：`.mopng` v1 容器类型（Rust project_io 的结构化镜像）。
  *
  * 这些类型只描述 JSON 契约；容器解析/校验/checksum 的权威实现永远在 Rust。
  */
@@ -161,4 +161,8 @@ export type CanvasforgeUnpackResponse = CanvasforgeUnpackResult & { readonly [ke
 
 export const CANVASFORGE_CONTAINER_VERSION = 1
 export const CANVASFORGE_DOCUMENT_SCHEMA_VERSION = 1
-export const CANVASFORGE_MEDIA_TYPE = 'application/x-canvasforge'
+/**
+ * 工程容器的媒体类型。字面值与其他实现（Rust / 宿主）保持一致，
+ * 常量名不绑定任何宿主产品标识。
+ */
+export const PROJECT_MEDIA_TYPE = 'application/x-mopng'

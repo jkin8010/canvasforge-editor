@@ -34,12 +34,12 @@ crates/
   canvasforge-image-processor  Operation、Capability、AssetResult、任务调度
   canvasforge-image-wasm       最薄的 wasm-bindgen 导出层
   canvasforge-image-compat     迁移期适配上游实现，可逐步删除
-  canvasforge-project-io       目标工程容器模块：.canvasforge 打包/解包、Manifest 与资源校验
+  canvasforge-project-io       目标工程容器模块：.mopng 打包/解包、Manifest 与资源校验
 ```
 
 依赖方向必须保持单向：`wasm → processor → ops/codecs → core`。Leafer、React 和上游 PhotoCraft 类型不能进入 canvasforge 公共 crate。当前 `experiments/rust-wasm-image-processor/rust-processor` 是这个 workspace 的临时合并形态；其上游依赖已经被隔离，后续按能力逐个迁移到 canvasforge crate。
 
-Project I/O 为目标新增模块，Adapter → project-io → codecs/core，不反向依赖 UI 或 Processor 调度。PNG/APNG 权威编解码和 .canvasforge 文件读写为 Rust 强制边界，见 [ADR 0008](../adr/0008-rust-file-codecs.md)；现有 Canvas/JSON 入口仍需按计划迁移，不代表当前已达成。
+Project I/O 为目标新增模块，Adapter → project-io → codecs/core，不反向依赖 UI 或 Processor 调度。PNG/APNG 权威编解码和 .mopng 文件读写为 Rust 强制边界，见 [ADR 0008](../adr/0008-rust-file-codecs.md)；现有 Canvas/JSON 入口仍需按计划迁移，不代表当前已达成。
 
 D2 已增加 source-bound PNG 导出 ABI：调用时必须传入明确源字节，Rust 侧从该字节解码并输出 PNG，不读取 facade 的 active document。另有 PNG 导入检查 ABI，由 Rust 校验签名并完整解码取得尺寸；Playground 导入保留所选 PNG 的原始字节作为 image asset，Canvas 仅显示该资源，不负责权威文件解码/编码。当前仍通过迁移期 PhotoCraft I/O 完成写出，尚未等同于 canvasforge 自有 codec crate；元数据/未知 chunk/APNG/HDR 的无损保留和完整往返还未实现。首版只声明 PNG 输出能力；JPEG/WebP 在浏览器侧由 Squoosh（@jsquash）编码，Rust 仅作为回退。
 

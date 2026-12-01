@@ -13,7 +13,7 @@ import { createRevisionedDocumentJson } from '../../core/project-io/revision.js'
 import { loadRegisteredLocalAsset } from '../../core/assets/local-assets.js'
 
 /**
- * E4-CANVASFORGE-02：编辑器文档 ↔ `.canvasforge` PackRequest / Unpack 结果的纯函数转换。
+ * E4-CANVASFORGE-02：编辑器文档 ↔ `.mopng` PackRequest / Unpack 结果的纯函数转换。
  *
  * 容器权威读写仍在 Rust（WASM）；这里只做：
  * - 把已确认文档中的 data URL 资产解码成字节、派生容器 asset kind/path；
@@ -310,7 +310,7 @@ function assemblePackRequest(
   delete manifest.thumbnail
   delete manifest.previewSourceRevision
   delete manifest.metadata
-  manifest.format = 'canvasforge'
+  manifest.format = 'mopng'
   manifest.containerVersion = CANVASFORGE_CONTAINER_VERSION
   manifest.documentSchemaVersion = CANVASFORGE_DOCUMENT_SCHEMA_VERSION
   manifest.document = 'document.json'

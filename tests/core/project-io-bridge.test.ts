@@ -18,7 +18,7 @@ import {
 function successResponse(): CanvasforgeUnpackSuccess {
   return {
     ok: true,
-    manifest: { format: 'canvasforge', containerVersion: 1, documentSchemaVersion: 1 },
+    manifest: { format: 'mopng', containerVersion: 1, documentSchemaVersion: 1 },
     document: { documentSchemaVersion: 1, id: 'doc' },
     documentSchemaVersion: 1,
     assets: [],

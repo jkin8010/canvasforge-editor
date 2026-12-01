@@ -71,7 +71,7 @@ test('16-bit PNG keeps original bytes through save/open and is exported as 8-bit
   const asset = unpacked.assets.find((entry) => Buffer.from(entry.bytesBase64, 'base64').equals(fixture))
   expect(asset).toBeTruthy()
 
-  await page.locator(FILE_INPUT).setInputFiles({ name: 'hdr16.canvasforge', mimeType: 'application/x-canvasforge', buffer: saved })
+  await page.locator(FILE_INPUT).setInputFiles({ name: 'hdr16.mopng', mimeType: 'application/x-mopng', buffer: saved })
   await expect(page.locator(PROJECT_STATUS)).toHaveAttribute('data-canvasforge-project-status', 'opened', { timeout: 60_000 })
   await expect(page.locator(HDR_NOTICE)).toBeVisible()
   await expect(page.locator(HDR_NOTICE)).toContainText('16-bit')

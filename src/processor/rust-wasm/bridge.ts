@@ -9,9 +9,9 @@ export interface RustWasmFacade {
   render(options?: unknown): Promise<Uint8Array>
   export(options?: unknown): Promise<Uint8Array>
   exportSource?(source: Uint8Array, options?: unknown): Promise<Uint8Array>
-  /** `.canvasforge` 打包：入参是 PackRequest 的 JSON 字符串。 */
+  /** `.mopng` 打包：入参是 PackRequest 的 JSON 字符串。 */
   packProject?(requestJson: string): Promise<Uint8Array>
-  /** `.canvasforge` 解包：返回结构化 JSON（成功或失败）。 */
+  /** `.mopng` 解包：返回结构化 JSON（成功或失败）。 */
   unpackProject?(bytes: Uint8Array): Promise<string>
   /**
    * E6.2b：16 位 PNG 解码。返回 Rust 侧 JSON（成功含 samplesBase64，失败含 code）。

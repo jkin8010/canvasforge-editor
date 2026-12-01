@@ -103,7 +103,7 @@ export interface RustWasmModule {
   export_gif_document_json?: (requestJson: string) => string
   /** M11：文档渲染；同样是模块级自由函数。 */
   render_document_json?: (requestJson: string) => string
-  /** `.canvasforge` 打包/解包：同样是模块级自由函数。 */
+  /** `.mopng` 打包/解包：同样是模块级自由函数。 */
   pack_project?: (request: string) => Uint8Array
   unpack_project?: (bytes: Uint8Array) => string
 }
@@ -133,7 +133,7 @@ export function createRustWasmLoader(
     if (module.texture_compose) instance.texture_compose = module.texture_compose
     if (module.texture_compose_rgba) instance.texture_compose_rgba = module.texture_compose_rgba
     if (module.texture_capabilities) instance.texture_capabilities = module.texture_capabilities
-    // `.canvasforge` 打包/解包同样是模块级自由函数，不并入实例就调不到。
+    // `.mopng` 打包/解包同样是模块级自由函数，不并入实例就调不到。
     if (module.decode_png16_json) instance.decode_png16_json = module.decode_png16_json
     if (module.export_gif_document_json) instance.export_gif_document_json = module.export_gif_document_json
     if (module.render_document_json) instance.render_document_json = module.render_document_json

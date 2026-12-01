@@ -45,7 +45,7 @@
 
 每一步都按语言子标签回退到最近可用 bundle（`zh-Hant-HK` → `zh-Hant` → `zh` → `zh-CN`）；不支持的语言最终回退 `zh-CN`。
 
-- 语言偏好只写 **Editor/宿主偏好**（`canvasforge.editor.locale`），**绝不**写入图像文档/`.canvasforge`/PNG 私有数据（§1）。
+- 语言偏好只写 **Editor/宿主偏好**（`canvasforge.editor.locale`），**绝不**写入图像文档/`.mopng`/PNG 私有数据（§1）。
 - 缺 key：解析链 `当前 locale → 语言子标签 → zh-CN → en-US`；**开发/测试抛 `MissingI18nKeyError`**，
   **生产回退 en-US 文案 + `onDiagnostic` 上报一次（按 key 去重）**，**绝不把裸 key 交给用户**（§2）。
 - 懒加载失败：`loadLocale` 捕获后上报 `locale-load-failed` 诊断，回退到已有 bundle，不阻断启动（§3）。

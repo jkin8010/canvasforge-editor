@@ -74,6 +74,22 @@ Fonts and model assets (not redistributed in this repository)
     distributed with this repository; hosts must provide them via
     `globalThis.__CANVASFORGE_SAM_MODEL_BASE__`.
 
+    Trust boundary (accepted, documented rather than enforced): the CDN module
+    (`https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/...`, version-pinned
+    URL, imported dynamically so bundlers cannot verify it) and the
+    host-supplied model base are **not** integrity-checked at load time. A
+    compromised CDN or a tampered model file can therefore execute code in the
+    host origin or change segmentation output. Hosts that enable this optional
+    adapter are expected to:
+      - serve and pin both the runtime module and the weights from their own
+        origin (or add Subresource Integrity at their edge), and
+      - restrict `script-src`/`connect-src` in CSP to the origins they actually
+        use, instead of allowing arbitrary hosts.
+    Content-addressed verification of the model weights (manifest + sha256, the
+    same mechanism used for `assets/fonts/manifest.json`) is tracked as a
+    follow-up; until then this paragraph is the authoritative statement of what
+    the project does and does not guarantee.
+
 --------------------------------------------------------------------------------
 Trademarks
 

@@ -52,7 +52,7 @@ export function parsePngIhdr(bytes: Uint8Array): PngIhdr | undefined {
   return { width, height, bitDepth, colorType, colorTypeName: name, compression, filter, interlace, highBitDepth: bitDepth === 16 }
 }
 
-/** data URL（PNG base64）→ IHDR；用于打开 .canvasforge 后恢复提示。 */
+/** data URL（PNG base64）→ IHDR；用于打开 .mopng 后恢复提示。 */
 export function parsePngIhdrFromDataUrl(dataUrl: string): PngIhdr | undefined {
   const match = /^data:image\/png;base64,([a-z0-9+/=]+)$/i.exec(dataUrl.trim())
   if (!match) return undefined

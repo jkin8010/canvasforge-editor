@@ -44,7 +44,7 @@ async function downloadBytes(download: Download): Promise<Buffer> {
   return Buffer.concat(chunks)
 }
 
-test('streams local assets into .canvasforge and reopens with APNG intact', async ({ page }) => {
+test('streams local assets into .mopng and reopens with APNG intact', async ({ page }) => {
   test.setTimeout(600_000)
   await open(page)
   await importClip(page)
@@ -82,7 +82,7 @@ test('streams local assets into .canvasforge and reopens with APNG intact', asyn
   }
   expect(JSON.stringify(unpacked.document).length).toBeLessThan(1_000_000)
 
-  await page.locator(FILE_INPUT).setInputFiles({ name: 'streamed.canvasforge', mimeType: 'application/x-canvasforge', buffer: saved })
+  await page.locator(FILE_INPUT).setInputFiles({ name: 'streamed.mopng', mimeType: 'application/x-mopng', buffer: saved })
   await expect(page.locator(PROJECT_STATUS)).toHaveAttribute('data-canvasforge-project-status', 'opened', { timeout: 120_000 })
   await openPanel(page, 'canvasforge.builtin.layers')
   await page.locator(`${LAYERS} .canvasforge-layer-item[data-layer-type="image"]`).last().click()

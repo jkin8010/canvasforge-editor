@@ -32,36 +32,36 @@ function fake(entries: Record<string, { size: number; modified: number }>): Fake
 }
 
 describe('OPFS project file names', () => {
-  it('accepts only safe canvasforge-projects .canvasforge basenames', () => {
-    expect(isSafeOpfsProjectFileName('doc.canvasforge')).toBe(true)
-    expect(isSafeOpfsProjectFileName('a-b_c.1.canvasforge')).toBe(true)
-    expect(isSafeOpfsProjectFileName('../evil.canvasforge')).toBe(false)
-    expect(isSafeOpfsProjectFileName('/abs.canvasforge')).toBe(false)
-    expect(isSafeOpfsProjectFileName('dir/doc.canvasforge')).toBe(false)
+  it('accepts only safe canvasforge-projects .mopng basenames', () => {
+    expect(isSafeOpfsProjectFileName('doc.mopng')).toBe(true)
+    expect(isSafeOpfsProjectFileName('a-b_c.1.mopng')).toBe(true)
+    expect(isSafeOpfsProjectFileName('../evil.mopng')).toBe(false)
+    expect(isSafeOpfsProjectFileName('/abs.mopng')).toBe(false)
+    expect(isSafeOpfsProjectFileName('dir/doc.mopng')).toBe(false)
     expect(isSafeOpfsProjectFileName('..')).toBe(false)
-    expect(isSafeOpfsProjectFileName('.canvasforge')).toBe(false)
+    expect(isSafeOpfsProjectFileName('.mopng')).toBe(false)
     expect(isSafeOpfsProjectFileName('doc.png')).toBe(false)
   })
 })
 
 describe('OPFS project cache helpers', () => {
   it('lists files, total bytes and newest first', async () => {
-    const directory = fake({ 'old.canvasforge': { size: 3, modified: 1 }, 'new.canvasforge': { size: 5, modified: 9 }, 'keep.txt': { size: 100, modified: 10 } })
+    const directory = fake({ 'old.mopng': { size: 3, modified: 1 }, 'new.mopng': { size: 5, modified: 9 }, 'keep.txt': { size: 100, modified: 10 } })
     const listed = await listOpfsProjectFiles(directory as never)
-    expect(listed).toEqual({ ok: true, entries: [{ name: 'new.canvasforge', byteSize: 5, lastModified: 9 }, { name: 'old.canvasforge', byteSize: 3, lastModified: 1 }], totalBytes: 8 })
+    expect(listed).toEqual({ ok: true, entries: [{ name: 'new.mopng', byteSize: 5, lastModified: 9 }, { name: 'old.mopng', byteSize: 3, lastModified: 1 }], totalBytes: 8 })
     expect(await estimateOpfsUsage(directory as never)).toEqual({ ok: true, bytes: 8, count: 2 })
   })
 
   it('deletes one safe file and rejects traversal without touching files', async () => {
-    const directory = fake({ 'a.canvasforge': { size: 1, modified: 1 }, 'b.canvasforge': { size: 2, modified: 2 } })
-    expect(await deleteOpfsProjectFile('a.canvasforge', directory as never)).toEqual({ ok: true })
-    expect(await deleteOpfsProjectFile('../b.canvasforge', directory as never)).toEqual({ ok: false, code: 'INVALID_FILE_NAME' })
-    expect(directory.files.has('b.canvasforge')).toBe(true)
-    expect(await deleteOpfsProjectFile('missing.canvasforge', directory as never)).toEqual({ ok: false, code: 'OPFS_FAILED' })
+    const directory = fake({ 'a.mopng': { size: 1, modified: 1 }, 'b.mopng': { size: 2, modified: 2 } })
+    expect(await deleteOpfsProjectFile('a.mopng', directory as never)).toEqual({ ok: true })
+    expect(await deleteOpfsProjectFile('../b.mopng', directory as never)).toEqual({ ok: false, code: 'INVALID_FILE_NAME' })
+    expect(directory.files.has('b.mopng')).toBe(true)
+    expect(await deleteOpfsProjectFile('missing.mopng', directory as never)).toEqual({ ok: false, code: 'OPFS_FAILED' })
   })
 
-  it('clears only .canvasforge files and reports removed count', async () => {
-    const directory = fake({ 'a.canvasforge': { size: 1, modified: 1 }, 'b.canvasforge': { size: 2, modified: 2 }, 'keep.txt': { size: 3, modified: 3 } })
+  it('clears only .mopng files and reports removed count', async () => {
+    const directory = fake({ 'a.mopng': { size: 1, modified: 1 }, 'b.mopng': { size: 2, modified: 2 }, 'keep.txt': { size: 3, modified: 3 } })
     expect(await clearOpfsProjectFiles(directory as never)).toEqual({ ok: true, removed: 2 })
     expect([...directory.files.keys()]).toEqual(['keep.txt'])
     expect(await clearOpfsProjectFiles(directory as never)).toEqual({ ok: true, removed: 0 })
@@ -121,22 +121,22 @@ describe('OPFS atomic project replace', () => {
 
   it('keeps the existing target file when overwriting fails', async () => {
     const directory = new FakeAtomicDirectory()
-    directory.files.set('doc.canvasforge', { data: new Uint8Array([9, 8, 7]), lastModified: 1 })
+    directory.files.set('doc.mopng', { data: new Uint8Array([9, 8, 7]), lastModified: 1 })
     const opened = await openOpfsProjectWriter('doc', { failWriteAt: 1 }, directory as never)
     expect(opened).toBeDefined()
     await expect(opened!.writer.write(new Uint8Array([1, 2, 3]))).rejects.toThrow('OPFS_WRITE_FAILED')
     await opened!.writer.discard()
-    expect(directory.files.get('doc.canvasforge')?.data).toEqual(new Uint8Array([9, 8, 7]))
-    expect([...directory.files.keys()]).toEqual(['doc.canvasforge'])
+    expect(directory.files.get('doc.mopng')?.data).toEqual(new Uint8Array([9, 8, 7]))
+    expect([...directory.files.keys()]).toEqual(['doc.mopng'])
   })
 
   it('replaces the target only after a successful close', async () => {
     const directory = new FakeAtomicDirectory()
-    directory.files.set('doc.canvasforge', { data: new Uint8Array([9]), lastModified: 1 })
+    directory.files.set('doc.mopng', { data: new Uint8Array([9]), lastModified: 1 })
     const opened = await openOpfsProjectWriter('doc', {}, directory as never)
     await opened!.writer.write(new Uint8Array([1, 2, 3]))
     await opened!.writer.close()
-    expect(directory.files.get('doc.canvasforge')?.data).toEqual(new Uint8Array([1, 2, 3]))
-    expect([...directory.files.keys()]).toEqual(['doc.canvasforge'])
+    expect(directory.files.get('doc.mopng')?.data).toEqual(new Uint8Array([1, 2, 3]))
+    expect([...directory.files.keys()]).toEqual(['doc.mopng'])
   })
 })

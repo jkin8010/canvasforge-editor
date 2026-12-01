@@ -1,10 +1,10 @@
 /**
- * CANVASFORGE-OPFS-01/OPFS-CLEAN-01：Playground 的 OPFS `.canvasforge` 文件写入/读取/列表/清理。
+ * CANVASFORGE-OPFS-01/OPFS-CLEAN-01：Playground 的 OPFS `.mopng` 文件写入/读取/列表/清理。
  * 生产默认保留 canvasforge-projects/ 下最近保存的文件；用户通过缓存管理手动清理。
  * 所有入口只操作 canvasforge-projects/，文件名校验禁止路径穿越。
  */
 const DIRECTORY = 'canvasforge-projects'
-const PROJECT_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.canvasforge$/
+const PROJECT_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.mopng$/
 
 export type OpfsFailureCode = 'OPFS_UNSUPPORTED' | 'OPFS_FAILED' | 'INVALID_FILE_NAME'
 
@@ -37,7 +37,7 @@ export function opfsAvailable(): boolean {
   return typeof navigator !== 'undefined' && Boolean(navigator.storage?.getDirectory)
 }
 
-/** 只允许 canvasforge-projects/ 下的 `.canvasforge` basename；拒绝路径分隔符、点段和空名。 */
+/** 只允许 canvasforge-projects/ 下的 `.mopng` basename；拒绝路径分隔符、点段和空名。 */
 export function isSafeOpfsProjectFileName(name: string): boolean {
   if (!name || name === '.' || name === '..') return false
   if (name.includes('/') || name.includes('\\') || name.includes('\0')) return false
@@ -91,7 +91,7 @@ export async function probeOpfsWritable(): Promise<boolean> {
   try {
     const directory = await getProjectDirectory(true)
     if (!directory) return false
-    const probeName = '__canvasforge-opfs-probe.canvasforge'
+    const probeName = '__canvasforge-opfs-probe.mopng'
     const handle = await directory.getFileHandle(probeName, { create: true })
     const stream = await handle.createWritable()
     await stream.write(new Uint8Array([1]))
@@ -106,7 +106,7 @@ export async function probeOpfsWritable(): Promise<boolean> {
 export async function openOpfsProjectWriter(projectId: string, options: { readonly failWriteAt?: number } = {}, injectedDirectory?: FileSystemDirectoryHandle): Promise<OpfsProjectHandle | undefined> {
   const directory = injectedDirectory ?? await getProjectDirectory(true)
   if (!directory) return undefined
-  const fileName = `${safeProjectId(projectId)}.canvasforge`
+  const fileName = `${safeProjectId(projectId)}.mopng`
   // 先写同目录临时文件，成功关闭后再 move 到目标名；失败只清理临时文件。
   // 这样覆盖已有工程时，写入/关闭失败不会把旧的有效文件删掉。
   const tempFileName = `.${fileName}.${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}.tmp`

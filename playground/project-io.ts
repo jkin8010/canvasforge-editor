@@ -8,7 +8,7 @@ import {
 import type { CanvasforgePackRequest, CanvasforgeUnpackResult } from '../src/core/project-io/types.js'
 
 /**
- * E4-CANVASFORGE-02：Playground 的 `.canvasforge` project-io 宿主。
+ * E4-CANVASFORGE-02：Playground 的 `.mopng` project-io 宿主。
  *
  * 只在 `?runtime=wasm` 下按需加载生成物的自由函数（pack_project/unpack_project）；
  * 不上传/解析 ZIP（权威实现始终是 Rust）。加载失败或 ABI 缺失统一映射为
