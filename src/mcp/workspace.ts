@@ -13,7 +13,7 @@
  * 「父目录是符号链接」绕过。
  */
 
-import { realpathSync, statSync } from 'node:fs'
+import { existsSync, realpathSync, statSync } from 'node:fs'
 import { isAbsolute, join, resolve as resolvePath, sep } from 'node:path'
 
 export class WorkspaceEscapeError extends Error {
@@ -55,6 +55,13 @@ export function createWorkspaceGuard(rootInput: string): WorkspaceGuard {
       const realParent = realpathSync(parent)
       const target = join(realParent, base)
       if (!inside(target)) throw new WorkspaceEscapeError(candidate, root)
+      // 目标自身也可能是符号链接：已存在时必须把它解析掉再判一次，
+      // 否则 workspace 里的软链可以把读写带到工作区外。
+      if (existsSync(target)) {
+        const realTarget = realpathSync(target)
+        if (!inside(realTarget)) throw new WorkspaceEscapeError(candidate, root)
+        return realTarget
+      }
       return target
     },
   }

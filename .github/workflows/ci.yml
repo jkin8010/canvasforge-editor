@@ -9,6 +9,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# 最小权限：CI 只读仓库，不授予任何写 scope。
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -41,9 +45,6 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Public boundary check
         run: pnpm publiccheck
-      - name: Typecheck
-        run: pnpm typecheck
-
       - name: Build Rust/WASM processor
         run: pnpm wasm:build
       - name: Assert artifacts exist
@@ -52,6 +53,9 @@ jobs:
                    experiments/rust-wasm-image-processor/generated/rust_wasm_processor_bg.wasm; do
             test -s "$f" || { echo "missing artifact: $f"; exit 1; }
           done
+
+      - name: Typecheck
+        run: pnpm typecheck
 
       - name: Test
         run: pnpm test

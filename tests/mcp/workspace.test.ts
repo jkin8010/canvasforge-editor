@@ -49,6 +49,21 @@ describe('createWorkspaceGuard', () => {
     expect(() => guard.resolve('escape-link/secret.json')).toThrow(WorkspaceEscapeError)
   })
 
+  it('rejects a symlinked file that points outside the workspace', () => {
+    const { base, root } = makeTree()
+    const outsideFile = join(base, 'outside', 'secret.json')
+    symlinkSync(outsideFile, join(root, 'linked-secret.json'))
+    const guard = createWorkspaceGuard(root)
+    expect(() => guard.resolve('linked-secret.json')).toThrow(WorkspaceEscapeError)
+  })
+
+  it('accepts a symlinked file that stays inside the workspace', () => {
+    const { root } = makeTree()
+    symlinkSync(join(root, 'project.json'), join(root, 'project-link.json'))
+    const guard = createWorkspaceGuard(root)
+    expect(guard.resolve('project-link.json')).toBe(join(guard.root, 'project.json'))
+  })
+
   it('rejects null bytes', () => {
     const { root } = makeTree()
     const guard = createWorkspaceGuard(root)

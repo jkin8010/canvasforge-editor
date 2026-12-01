@@ -118,6 +118,23 @@ describe('layer tree', () => {
     ])
   })
 
+  it('allows moving a layer back into its former ancestor group but not into a descendant', () => {
+    const document = createEmptyDocument({ id: 'tree', name: 'Tree', width: 100, height: 100 })
+    addLayerToTree(document, { ...layer('outer'), type: 'group', childIds: [] })
+    addLayerToTree(document, { ...layer('inner'), type: 'group', childIds: [] })
+    if (document.layers.outer?.type === 'group') document.layers.outer.childIds = ['inner']
+    if (document.layers.inner?.type === 'group') document.layers.inner.childIds = ['leaf']
+    const innerGroup = document.layers.inner
+    if (innerGroup) innerGroup.parentId = 'outer'
+    const leaf = layer('leaf', 'inner')
+    addLayerToTree(document, leaf)
+
+    // leaf 移回 outer：合法（outer 是祖先，不是后代）
+    expect(() => moveLayerInTree(document, 'leaf', 'outer', 0)).not.toThrow()
+    // 移到自己的后代 inner 里：非法
+    expect(() => moveLayerInTree(document, 'outer', 'inner', 0)).toThrow()
+  })
+
   it('creates a duplicate patch set with a unique name and sibling order', () => {
     const document = createEmptyDocument({ id: 'tree', name: 'Tree', width: 100, height: 100 })
     addLayerToTree(document, layer('first'))

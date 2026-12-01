@@ -374,7 +374,7 @@ export function moveLayerInTree(
 ): void {
   const layer = document.layers[layerId]
   if (!layer) throw new Error(`Unknown layer: ${layerId}`)
-  if (parentId === layerId || isDescendant(document, parentId, layerId)) {
+  if (parentId === layerId || (parentId !== null && isDescendant(document, layerId, parentId))) {
     throw new Error('Cannot move a layer into itself or its descendant')
   }
   detachFromParent(document, layer)
