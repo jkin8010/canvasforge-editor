@@ -24,6 +24,9 @@ The image above is a workspace UI example for showing layout and tool chrome. It
   WASM, with algorithms that can be reused outside the browser.
 - **Typed agent bridge.** A versioned wire contract, request validation, and a Capability Registry that
   only advertises operations the current document state actually supports.
+- **One definition per action.** Menus, shortcuts and host extensions read the same `ActionDescriptor`
+  table: a disabled entry must explain itself, duplicate registration fails atomically, and a host can
+  swap in its own registry or hide the menu bar.
 
 ## Install
 
