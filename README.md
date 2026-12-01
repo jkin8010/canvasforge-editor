@@ -7,6 +7,10 @@
 
 > English: [README.en.md](README.en.md)
 
+![Editor workspace example](docs/assets/editor-workspace-example.png)
+
+上图是工作台界面示例，用于说明组件布局和工具栏形态，不代表性能基准或具体宿主产品集成。
+
 ## 它提供什么
 
 - **Canonical document 是唯一事实来源。** `EditorDocument` 是持久化事实，渲染引擎只是它的投影。

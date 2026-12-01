@@ -8,6 +8,10 @@ touching engine objects or raw pixel bytes.
 
 > 中文: [README.md](README.md)
 
+![Editor workspace example](docs/assets/editor-workspace-example.png)
+
+The image above is a workspace UI example for showing layout and tool chrome. It is not a performance benchmark or proof of a specific host integration.
+
 ## What it gives you
 
 - **The canonical document is the single source of truth.** `EditorDocument` is the persisted fact;
