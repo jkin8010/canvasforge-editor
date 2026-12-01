@@ -10,6 +10,8 @@ export class TransactionManager {
   private sequence = 0
   private pendingInteractionPatches: DocumentPatch[] | null = null
   private interactionDrain: Promise<void> | null = null
+  /** 正在进行的 jumpTo；非空时拒绝新的跳转与事务，避免逐条倒带被并发操作打散。 */
+  private jumpInFlight: Promise<void> | null = null
 
   /**
    * @param history 可注入的 History 实例：测试用它控制时钟与合并窗口。
@@ -32,6 +34,7 @@ export class TransactionManager {
 
   beginTransaction(options: TransactionOptions): string {
     if (this.openTransaction) throw new Error('A transaction is already open')
+    if (this.jumpInFlight) throw new Error('Cannot start a transaction while a history jump is in progress')
     const id = options.id ?? `transaction-${++this.sequence}`
     const baseRevision = readRevision(this.context.getDocument())
     if (options.baseRevision !== undefined && options.baseRevision !== baseRevision) {
@@ -148,20 +151,40 @@ export class TransactionManager {
     }
   }
 
-  async undo(): Promise<void> {
-    const transaction = this.history.takeUndo()
-    if (!transaction) return
+  /**
+   * 走一步撤销：先应用反向补丁，成功后才移动 History 游标。
+   *
+   * 顺序不能反：applyPatches 会 await，中途失败时若游标已经移动，文档和 History 就永久
+   * 失步（下一次撤销会拿错补丁套在错版本上）。所以是 peek -> apply -> take。
+   *
+   * @returns 是否真的走了一步（栈空时为 false）。
+   */
+  private async applyUndoStep(): Promise<boolean> {
+    const transaction = this.history.peekUndo()
+    if (!transaction) return false
     if (transaction.reversePatches.length > 0) {
       await this.context.applyPatches(transaction.reversePatches)
     }
+    this.history.takeUndo()
+    return true
   }
 
-  async redo(): Promise<void> {
-    const transaction = this.history.takeRedo()
-    if (!transaction) return
+  private async applyRedoStep(): Promise<boolean> {
+    const transaction = this.history.peekRedo()
+    if (!transaction) return false
     if (transaction.forwardPatches.length > 0) {
       await this.context.applyPatches(transaction.forwardPatches)
     }
+    this.history.takeRedo()
+    return true
+  }
+
+  async undo(): Promise<void> {
+    await this.applyUndoStep()
+  }
+
+  async redo(): Promise<void> {
+    await this.applyRedoStep()
   }
 
   /**
@@ -174,25 +197,39 @@ export class TransactionManager {
   async jumpTo(index: number): Promise<void> {
     if (!Number.isInteger(index)) throw new TypeError('History index must be an integer')
     if (this.openTransaction) throw new Error('Cannot jump through history while a transaction is open')
+    if (this.jumpInFlight) throw new Error('Cannot jump through history while another jump is in progress')
     const state = this.history.getState()
     if (index < -1 || index >= state.entries.length) {
       throw new RangeError(`History index ${index} is out of range (-1..${state.entries.length - 1})`)
     }
 
-    let cursor = state.currentIndex
+    /*
+     * 逐条倒带/重放之间有 await：没有 in-flight 标记时，第二次 jumpTo（History Panel
+     * 每点一行就发一次）会和第一次的 take/apply 交错，把两条 entry 弹两次、补丁套错版本。
+     * 标记在第一个 await 之前同步落下，因此并发调用必然被拒绝而不是排队。
+     */
+    const jump = this.performJump(state.currentIndex, index)
+    this.jumpInFlight = jump
+    try {
+      await jump
+    } finally {
+      this.jumpInFlight = null
+    }
+  }
+
+  private async performJump(from: number, index: number): Promise<void> {
+    let cursor = from
     while (cursor > index) {
-      const transaction = this.history.takeUndo()
-      if (!transaction) break
-      if (transaction.reversePatches.length > 0) {
-        await this.context.applyPatches(transaction.reversePatches)
+      // 栈在 await 之间被并发改动（record 清空 redo 栈等）时必须报错，
+      // 不能 break 后当作到达了——调用方会以为文档回到了请求的那一步。
+      if (!(await this.applyUndoStep())) {
+        throw new Error('History changed during jump; the requested index was not reached')
       }
       cursor -= 1
     }
     while (cursor < index) {
-      const transaction = this.history.takeRedo()
-      if (!transaction) break
-      if (transaction.forwardPatches.length > 0) {
-        await this.context.applyPatches(transaction.forwardPatches)
+      if (!(await this.applyRedoStep())) {
+        throw new Error('History changed during jump; the requested index was not reached')
       }
       cursor += 1
     }

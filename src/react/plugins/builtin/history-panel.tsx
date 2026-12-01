@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from 'react'
+import { useRef, useState, type ComponentType, type ReactNode } from 'react'
 
 import { useI18n } from '../../../i18n/index.js'
 import { useEditor } from '../../editor/editor-context.js'
@@ -20,19 +20,49 @@ function HistoryPanelInternal(_props: PanelProps): ReactNode {
   const editor = useEditor()
   const { t } = useI18n()
   const { entries, currentIndex } = editor.history
+  const jumpingRef = useRef(false)
+  const pendingJumpRef = useRef<number | null>(null)
+  const [jumpFailed, setJumpFailed] = useState(false)
+
+  const runJump = (target: number): void => {
+    jumpingRef.current = true
+    setJumpFailed(false)
+    void editor
+      .jumpToHistory(target)
+      .catch(() => {
+        setJumpFailed(true)
+      })
+      .finally(() => {
+        jumpingRef.current = false
+        /*
+         * 逐条倒带中间有 await，按钮在这段时间里仍然可点。合并成「只跳最后一次点击的下标」，
+         * 而不是把第二次请求并发塞进同一个序列——那会让两次 take/apply 交错，
+         * History 与文档永久失步。丢掉最后一次点击同样不行：用户看到的仍是旧位置。
+         */
+        const next = pendingJumpRef.current
+        pendingJumpRef.current = null
+        if (next !== null) runJump(next)
+      })
+  }
 
   const select = (index: number): void => {
     if (index === currentIndex) return
-    void editor.jumpToHistory(index)
+    if (jumpingRef.current) {
+      pendingJumpRef.current = index
+      return
+    }
+    runJump(index)
   }
-
-  const label = (key: string, value: string, placeholder: string): string =>
-    t(key).replace(placeholder, value)
 
   return (
     <div className="canvasforge-panel canvasforge-history-panel" data-canvasforge-region="history-panel">
       {entries.length === 0 ? (
         <p className="canvasforge-placeholder-text">{t('panel.canvasforge.builtin.history.empty')}</p>
+      ) : null}
+      {jumpFailed ? (
+        <p className="canvasforge-history-error" role="alert">
+          {t('panel.canvasforge.builtin.history.jumpFailed')}
+        </p>
       ) : null}
       <ul className="canvasforge-history-list" aria-label={t('panel.canvasforge.builtin.history.title')}>
         <li className="canvasforge-history-item">
@@ -50,24 +80,32 @@ function HistoryPanelInternal(_props: PanelProps): ReactNode {
         {entries.map((entry, index) => {
           const active = index === currentIndex
           const undone = index > currentIndex
+          /*
+           * 已撤销与合并次数同时写进 aria-label：行内的灰色和角标对读屏不可见，
+           * 只靠 title 的话键盘/读屏用户拿不到这两个状态。
+           */
+          const parts = [t('panel.canvasforge.builtin.history.jumpTo', { label: entry.label })]
+          if (entry.mergeCount > 1) {
+            parts.push(t('panel.canvasforge.builtin.history.merged', { count: entry.mergeCount }))
+          }
+          if (undone) parts.push(t('panel.canvasforge.builtin.history.undone'))
+          const ariaLabel = parts.join(' · ')
           return (
-            <li key={`${entry.id}-${index}`} className="canvasforge-history-item">
+            <li key={entry.id + '-' + index} className="canvasforge-history-item">
               <button
                 type="button"
-                className={`canvasforge-history-entry${undone ? ' is-undone' : ''}`}
+                className={'canvasforge-history-entry' + (undone ? ' is-undone' : '')}
                 data-canvasforge-history-index={index}
                 data-active={active ? 'true' : 'false'}
                 data-undone={undone ? 'true' : 'false'}
                 aria-current={active ? 'true' : undefined}
-                aria-label={label('panel.canvasforge.builtin.history.jumpTo', entry.label, '{label}')}
+                aria-label={ariaLabel}
+                title={ariaLabel}
                 onClick={() => select(index)}
               >
                 <span className="canvasforge-history-label">{entry.label}</span>
                 {entry.mergeCount > 1 ? (
-                  <span
-                    className="canvasforge-history-merge"
-                    title={label('panel.canvasforge.builtin.history.merged', String(entry.mergeCount), '{count}')}
-                  >
+                  <span className="canvasforge-history-merge" aria-hidden="true">
                     {entry.mergeCount}
                   </span>
                 ) : null}

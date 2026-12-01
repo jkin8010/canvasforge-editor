@@ -599,6 +599,8 @@ export function EditorProvider({
   const editorI18nRef = useRef(editorI18n)
   editorI18nRef.current = editorI18n
   const commandManagerRef = useRef<CommandManager | null>(null)
+  /** 正在进行的 jumpToHistory；非空时忽略新的跳转请求（面板按钮在被逐条倒带期间仍然可点）。 */
+  const jumpToHistoryRef = useRef<Promise<void> | null>(null)
   const interactionSessionRef = useRef(new InteractionSessionStore())
   const interactionQueueRef = useRef<InteractionPatchQueue>({
     pending: null,
@@ -771,12 +773,27 @@ export function EditorProvider({
     void manager.redo().then(refreshHistory)
   }, [refreshHistory])
 
+  /**
+   * 跳到某一历史状态。
+   *
+   * 两件事必须在这里兜住：
+   * 1. 冲入的重复点击直接忽略——逐条倒带中间有 await，两次并发 jumpTo 会交错弹栈；
+   * 2. 失败也要 refreshHistory()——jumpTo 可能已经走了一半，面板不能继续显示旧的
+   *    currentIndex。错误继续抛给调用方，由面板决定怎么提示，不在这里吞掉。
+   */
   const jumpToHistory = useCallback(
     async (index: number) => {
       const manager = commandManagerRef.current
       if (!manager) return
-      await manager.jumpTo(index)
-      refreshHistory()
+      if (jumpToHistoryRef.current !== null) return
+      const jump = manager.jumpTo(index)
+      jumpToHistoryRef.current = jump
+      try {
+        await jump
+      } finally {
+        jumpToHistoryRef.current = null
+        refreshHistory()
+      }
     },
     [refreshHistory],
   )
@@ -1986,7 +2003,7 @@ export function EditorProvider({
     [runtimeDocument, getCurrentDocument, engine, engineFactory, resizeMode, scopedProcessor, history, interactionSession, selection, setSelection, pixelSelection, selectionDraft, selectionDraftActions, marqueeShape, selectionMode, objectSelectionProviders, objectSelection, objectSelectionActions, wandOptions, backgroundPreview, backgroundPreviewOptions, cropFrame, cropAspectRatio, cropNoticeKey, applyCrop, cancelCrop, trimEditing, trimNoticeKey, applyTrim, clearTrim, convertTrim, selectionCommands, editTarget, selectionNoticeKey, confirmedSelection, selectionRefineSession, beginSelectionRefine, closeSelectionRefine, applySelectionCoverage, translateSelection, warpState, warpControlId, dispatchWarp, beginWarp, cancelWarp, applyWarp, proposeWarpCandidate, setWarpCandidateProvider, warpCandidateBusy, textureState, texturePreviewImage, warpSourceImage, textureMaskOptions, texturePickerOpen, openTexturePicker, closeTexturePicker, dispatchTexture, beginTexture, cancelTexture, applyTexture, activeToolId, drawingStyle, setDrawingStyle, maskBrushSettings, setMaskBrushSettings, applyPatches,
       applyProcessorResult, channelPreview, setChannelPreview, clearChannelPreview,
       beginInteraction, appendInteractionPatches, commitInteraction, cancelInteraction, hasOpenInteraction,
-      undo, redo],
+      undo, redo, jumpToHistory],
   )
 
   return (

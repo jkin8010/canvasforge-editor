@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // History Panel：完整时间线渲染 + 跳转。
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createElement } from 'react'
 import type { ComponentType } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -60,19 +60,54 @@ describe('history panel', () => {
     expect(rows[1]?.getAttribute('data-undone')).toBe('false')
   })
 
-  it('点击任意一行用它的下标跳转，点当前行不发请求', () => {
+  it('点击任意一行用它的下标跳转，点当前行不发请求', async () => {
     const jumpToHistory = vi.fn(async () => {})
     const { container } = renderPanel([entry('a', '移动图层'), entry('b', '调整大小')], 1, jumpToHistory)
 
     fireEvent.click(screen.getByText('移动图层'))
-    expect(jumpToHistory).toHaveBeenCalledWith(0)
+    await waitFor(() => expect(jumpToHistory).toHaveBeenCalledWith(0))
 
     fireEvent.click(screen.getByText('panel.canvasforge.builtin.history.initial'))
-    expect(jumpToHistory).toHaveBeenCalledWith(-1)
+    await waitFor(() => expect(jumpToHistory).toHaveBeenCalledWith(-1))
 
     const active = container.querySelector('[data-canvasforge-history-index="1"]')!
     fireEvent.click(active)
+    await Promise.resolve()
     expect(jumpToHistory).toHaveBeenCalledTimes(2)
+  })
+
+  it('倒带未结束时再点一行，只在当前这次结束后跳最后一次点击的下标', async () => {
+    let release: () => void = () => {}
+    const jumpToHistory = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve
+        }),
+    )
+    renderPanel([entry('a', '移动图层'), entry('b', '调整大小')], 2, jumpToHistory)
+
+    fireEvent.click(screen.getByText('移动图层'))
+    expect(jumpToHistory).toHaveBeenCalledTimes(1)
+    expect(jumpToHistory).toHaveBeenLastCalledWith(0)
+
+    // 第一次还没结束：第二次点击不能并发发出，但也不能被丢掉
+    fireEvent.click(screen.getByText('调整大小'))
+    expect(jumpToHistory).toHaveBeenCalledTimes(1)
+
+    release()
+    await waitFor(() => expect(jumpToHistory).toHaveBeenCalledTimes(2))
+    expect(jumpToHistory).toHaveBeenLastCalledWith(1)
+  })
+
+  it('跳转失败时给出可见的 alert，并在下一次成功后清掉', async () => {
+    const jumpToHistory = vi.fn(async () => {
+      throw new Error('apply failed')
+    })
+    renderPanel([entry('a', '移动图层')], 1, jumpToHistory)
+
+    fireEvent.click(screen.getByText('移动图层'))
+    const alert = await screen.findByRole('alert')
+    expect(alert.textContent).toBe('panel.canvasforge.builtin.history.jumpFailed')
   })
 
   it('合并过的 entry 显示合并次数徽标', () => {

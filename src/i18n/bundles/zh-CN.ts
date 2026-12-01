@@ -965,6 +965,8 @@ cacheManage: {
           initial: '初始状态',
           jumpTo: '跳转到“{label}”',
           merged: '已合并 {count} 次编辑',
+          undone: '已撤销',
+          jumpFailed: '跳转到该步骤失败，历史与画布可能不同步，请重试或刷新。',
         },
         layers: {
           title: '图层',

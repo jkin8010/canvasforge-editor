@@ -974,6 +974,8 @@ cacheManage: {
           initial: 'Initial state',
           jumpTo: 'Jump to "{label}"',
           merged: '{count} edits merged',
+          undone: 'undone',
+          jumpFailed: 'Jumping to that step failed. History and canvas may be out of sync; retry or reload.',
         },
         layers: {
           title: 'Layers',

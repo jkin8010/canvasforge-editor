@@ -10,6 +10,15 @@ import type { HistoryTransaction } from './history-types.js'
  */
 export const DEFAULT_HISTORY_MERGE_WINDOW_MS = 800
 
+/**
+ * 单条 entry 允许合并到的补丁条数上限。
+ *
+ * 合并窗口是滚动的（每次合并都刷新 committedAt），一次长按/长笔刷会话可以一直并进同一条
+ * entry；而每次合并都要重建整份补丁数组与 affectedLayerIds 的 Set，成本随 entry 增长呈
+ * 平方上升。到点另起一条 entry，给单条 entry 的内存与合并成本一个上界。
+ */
+export const MAX_MERGED_PATCHES = 2000
+
 export interface HistoryManagerOptions {
   /** 时钟注入点：测试用它模拟「连击」与「隔一会儿再操作」。 */
   now?: () => number
@@ -45,7 +54,9 @@ export class HistoryManager {
 
   record(transaction: HistoryTransaction, options: HistoryRecordOptions = {}): void {
     const mergeKey = options.mergeKey ?? transaction.mergeKey
-    const at = this.now()
+    // 调用方给了时间就用它：合并窗口与写入时间必须基于同一个时间戳，
+    // 否则同一份输入会因「是否发生合并」而得到不同的时间语义。
+    const at = transaction.committedAt ?? this.now()
     if (this.tryMerge(transaction, mergeKey, at)) return
     this.undoStack.push({
       ...transaction,
@@ -80,19 +91,45 @@ export class HistoryManager {
     if (top.mergeKey !== mergeKey) return false
     if (top.kind !== transaction.kind || top.source !== transaction.source) return false
     if (top.committedRevision !== transaction.baseRevision) return false
-    if (at - (top.committedAt ?? at) > this.mergeWindowMs) return false
+    /*
+     * 缺 committedRevision 时无法确认线性连续（栈顶的提交版本与本次的 base 恰好相等只说明
+     * 起点相同）。猜成栈顶版本会让 entry 记下一个"补丁还没应用前"的版本号，之后整段
+     * 连击都会因为版本对不上而静默失去合并能力——所以这里直接不合并。
+     */
+    if (transaction.committedRevision === undefined) return false
+    // 嵌套子事务没有合并语义：合并只会丢掉 children，宁可另起一条 entry。
+    if ((top.children?.length ?? 0) > 0 || (transaction.children?.length ?? 0) > 0) return false
+    if (top.committedAt === undefined) return false
+    const elapsed = at - top.committedAt
+    // 负值 = 时钟回拨；不能当成"刚发生"把两次无关提交粘起来。
+    if (elapsed < 0 || elapsed > this.mergeWindowMs) return false
+    if (top.forwardPatches.length + transaction.forwardPatches.length > MAX_MERGED_PATCHES) return false
 
     this.undoStack[this.undoStack.length - 1] = {
       ...top,
       // 正序追加、逆序前置：重放 = 旧→新，撤销 = 新→旧。
       forwardPatches: [...top.forwardPatches, ...transaction.forwardPatches],
       reversePatches: [...transaction.reversePatches, ...top.reversePatches],
-      committedRevision: transaction.committedRevision ?? top.committedRevision,
+      committedRevision: transaction.committedRevision,
       affectedLayerIds: [...new Set([...top.affectedLayerIds, ...transaction.affectedLayerIds])],
       committedAt: at,
       mergeCount: (top.mergeCount ?? 1) + (transaction.mergeCount ?? 1),
     }
     return true
+  }
+
+  /**
+   * 只读栈顶，不移动游标。
+   *
+   * 为什么需要：撤销/重放要"先应用补丁、成功后才移动游标"，否则补丁应用失败时
+   * History 已经前进、文档却停在原地，两者永久失步。先 peek 再 take 让每一步原子。
+   */
+  peekUndo(): HistoryTransaction | undefined {
+    return this.undoStack[this.undoStack.length - 1]
+  }
+
+  peekRedo(): HistoryTransaction | undefined {
+    return this.redoStack[this.redoStack.length - 1]
   }
 
   takeUndo(): HistoryTransaction | undefined {

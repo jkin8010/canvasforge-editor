@@ -887,7 +887,8 @@
 .canvasforge-channels-panel,
 /* FIX-PANEL-SCROLL：独立面板同样必须是自身滚动容器，否则内容被泊位裁掉。 */
 .canvasforge-png-metadata,
-.canvasforge-apng-panel {
+.canvasforge-apng-panel,
+.canvasforge-history-panel {
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -1556,13 +1557,28 @@
   min-height: 0;
 }
 
-/* 空态单独撑开，避免被列表挤压（与图层面板一致）。 */
+/*
+ * 空态说明与「初始状态」行会同时出现：说明本身不抢高度，否则会把唯一可点的那一行
+ * 顶到面板底部，看起来像布局错位（面板根已经是滚动容器，列表自己再滚一层）。
+ */
 .canvasforge-history-panel > .canvasforge-placeholder-text {
-  flex: 1;
+  flex: none;
+  margin: 0;
+}
+
+.canvasforge-history-error {
+  flex: none;
+  margin: 0 4px 4px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--canvasforge-surface-1);
+  color: var(--canvasforge-danger, var(--canvasforge-accent));
+  font-size: 11px;
 }
 
 .canvasforge-history-list {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   margin: 0;
   padding: 4px;
