@@ -94,7 +94,7 @@ describe('history jump atomicity', () => {
     expect(manager.getHistoryState().currentIndex).toBe(0)
   })
 
-  it('refuses to advance the cursor when the stack top changed during the await', async () => {
+  it('rejects writes and overlapping steps while a single undo is in flight', async () => {
     const { context, control, read } = createContext()
     const manager = new TransactionManager(context)
     for (const value of ['A', 'B']) await manager.run({ kind: 'command', label: 'Rename' }, [rename(value)])
@@ -105,14 +105,37 @@ describe('history jump atomicity', () => {
     })
     const undo = manager.undo()
 
-    // 被撤销的那一步还在 await 里时又提交了一次：栈顶换成了 D。
-    await manager.run({ kind: 'command', label: 'Rename' }, [rename('D')])
-    release()
+    /*
+     * 单步撤销也是 peek -> apply(await) -> take：期间放行一次提交或第二次撤销，就会把同一条
+     * entry 的反向补丁应用两次。身份检查只能事后发现，那时文档已经改坏，所以必须在入口拒绝。
+     */
+    await expect(manager.run({ kind: 'command', label: 'Rename' }, [rename('D')])).rejects.toThrow(
+      'Cannot start a transaction while an undo is in progress',
+    )
+    await expect(manager.undo()).rejects.toThrow('Cannot undo while another undo is in progress')
+    await expect(manager.redo()).rejects.toThrow('Cannot redo while an undo is in progress')
+    await expect(manager.jumpTo(-1)).rejects.toThrow('Cannot jump through history while an undo is in progress')
 
-    // 反向补丁对着 B 应用（文档回到 A），但栈顶已经是 D：游标不能推，必须报错。
-    await expect(undo).rejects.toThrow('History changed during undo')
+    release()
+    await undo
+    // 只有被放行的那一次生效：补丁应用一次、游标退一格。
     expect(read().metadata.name).toBe('A')
-    expect(manager.getHistoryState().currentIndex).toBe(2)
+    expect(manager.getHistoryState().currentIndex).toBe(0)
+  })
+
+  it('rejects undo while an interaction transaction is open', async () => {
+    const { context, read } = createContext()
+    const manager = new TransactionManager(context)
+    await manager.run({ kind: 'command', label: 'Rename' }, [rename('A')])
+
+    manager.beginTransaction({ kind: 'interaction', label: 'Move layer' })
+    await expect(manager.undo()).rejects.toThrow('Cannot undo while a transaction is open')
+    await expect(manager.redo()).rejects.toThrow('Cannot redo while a transaction is open')
+
+    // 事务照常收尾，历史和文档仍然一致。
+    await manager.commitTransaction()
+    expect(read().metadata.name).toBe('A')
+    expect(manager.getHistoryState().currentIndex).toBe(0)
   })
 
   it('stops mid-jump on a failed step and keeps the cursor where the patches actually landed', async () => {

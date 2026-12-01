@@ -49,14 +49,25 @@ export class HistoryManager {
 
   constructor(options: HistoryManagerOptions = {}) {
     this.now = options.now ?? (() => Date.now())
-    this.mergeWindowMs = options.mergeWindowMs ?? DEFAULT_HISTORY_MERGE_WINDOW_MS
+    const mergeWindowMs = options.mergeWindowMs ?? DEFAULT_HISTORY_MERGE_WINDOW_MS
+    /*
+     * NaN 会静默放宽合并：`elapsed > NaN` 恒为 false，时间窗判断形同不存在，
+     * 两次无关操作会被粘成一条。负数则相反，静默关掉所有合并。两者都是配置错误，直接报错。
+     */
+    if (!Number.isFinite(mergeWindowMs) || mergeWindowMs < 0) {
+      throw new RangeError(`mergeWindowMs must be a finite, non-negative number, got ${mergeWindowMs}`)
+    }
+    this.mergeWindowMs = mergeWindowMs
   }
 
   record(transaction: HistoryTransaction, options: HistoryRecordOptions = {}): void {
     const mergeKey = options.mergeKey ?? transaction.mergeKey
     // 调用方给了时间就用它：合并窗口与写入时间必须基于同一个时间戳，
     // 否则同一份输入会因「是否发生合并」而得到不同的时间语义。
-    const at = transaction.committedAt ?? this.now()
+    // 非有限值（`new Date(x).getTime()` 得到 NaN）会让后续 elapsed 恒为 NaN，
+    // 时间窗判断静默失效——退回到时钟，宁可整条 entry 不参与合并。
+    const provided = transaction.committedAt
+    const at = provided !== undefined && Number.isFinite(provided) ? provided : this.now()
     if (this.tryMerge(transaction, mergeKey, at)) return
     this.undoStack.push({
       ...transaction,

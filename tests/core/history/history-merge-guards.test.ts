@@ -30,6 +30,26 @@ function clocked() {
 }
 
 describe('history merge guards', () => {
+  it('rejects a merge window that cannot gate merging', () => {
+    // NaN 让 `elapsed > window` 恒为 false：时间窗静默失效，两次无关操作被粘成一条。
+    expect(() => new HistoryManager({ mergeWindowMs: Number.NaN })).toThrow(
+      'mergeWindowMs must be a finite, non-negative number, got NaN',
+    )
+    expect(() => new HistoryManager({ mergeWindowMs: -1 })).toThrow(RangeError)
+    expect(() => new HistoryManager({ mergeWindowMs: Number.POSITIVE_INFINITY })).toThrow(RangeError)
+  })
+
+  it('falls back to the clock when the transaction timestamp is not finite', () => {
+    const { clock, history } = clocked()
+    clock.value = 1_000
+    history.record(transaction({ committedAt: Number.NaN }))
+    expect(history.peekUndo()?.committedAt).toBe(1_000)
+
+    // 退化之后时间窗仍然要能正常工作：第二次提交按真实时间差合并。
+    history.record(transaction({ id: 'transaction-2', baseRevision: 1, committedRevision: 2, committedAt: 1_100 }))
+    expect(history.getState().entries).toHaveLength(1)
+    expect(history.peekUndo()?.mergeCount).toBe(2)
+  })
   it('uses the transaction timestamp for both the merge window and the entry', () => {
     const { clock, history } = clocked()
     history.record(transaction({ committedAt: 5_000 }))

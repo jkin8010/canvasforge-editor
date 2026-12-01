@@ -27,7 +27,7 @@ function entry(id: string, label: string, mergeCount = 1): HistoryEntrySummary {
   return { id, label, kind: 'command', source: 'user', affectedLayerIds: ['layer-1'], mergeCount }
 }
 
-function renderPanel(
+function panelElement(
   entries: readonly HistoryEntrySummary[],
   currentIndex: number,
   jumpToHistory: (index: number) => Promise<void>,
@@ -37,7 +37,15 @@ function renderPanel(
     jumpToHistory,
   } as unknown as EditorContextValue
   const Panel = historyPanelDefinition.component as ComponentType<PanelProps>
-  return render(createElement(EditorContext.Provider, { value }, createElement(Panel)))
+  return createElement(EditorContext.Provider, { value }, createElement(Panel))
+}
+
+function renderPanel(
+  entries: readonly HistoryEntrySummary[],
+  currentIndex: number,
+  jumpToHistory: (index: number) => Promise<void>,
+) {
+  return render(panelElement(entries, currentIndex, jumpToHistory))
 }
 
 describe('history panel', () => {
@@ -129,6 +137,42 @@ describe('history panel', () => {
     fireEvent.click(screen.getByText('移动图层'))
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toBe('panel.canvasforge.builtin.history.jumpFailed')
+    // 人话之外还要留原始原因：面板窄放不下整串错误，排查时那句才是关键。
+    expect(alert.getAttribute('title')).toBe('apply failed')
+  })
+
+  it('历史被别处改动后清掉上一次跳转的失败横幅', async () => {
+    const jumpToHistory = vi.fn(async () => {
+      throw new Error('apply failed')
+    })
+    const { rerender } = renderPanel([entry('a', '移动图层')], 1, jumpToHistory)
+    fireEvent.click(screen.getByText('移动图层'))
+    expect(await screen.findByRole('alert')).toBeTruthy()
+
+    // Host 撤销了一步：历史变了，旧横幅描述的是过去，不能再挂在面板上。
+    rerender(panelElement([entry('a', '移动图层')], 0, jumpToHistory))
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
+  })
+
+  it('排队目标在等待期间被删掉时丢弃点击，而不是夹到最后一行', async () => {
+    let release: () => void = () => {}
+    const jumpToHistory = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve
+        }),
+    )
+    const { rerender } = renderPanel([entry('a', '移动图层'), entry('b', '调整大小')], 1, jumpToHistory)
+
+    fireEvent.click(screen.getByText('移动图层'))
+    expect(jumpToHistory).toHaveBeenLastCalledWith(0)
+    // 倒带途中排入下标 1，随后那一条被合并/外部提交删掉，只剩一行。
+    fireEvent.click(screen.getByText('调整大小'))
+    rerender(panelElement([entry('a', '移动图层')], 0, jumpToHistory))
+
+    release()
+    await waitFor(() => expect(jumpToHistory).toHaveBeenCalledTimes(1))
+    expect(jumpToHistory).toHaveBeenLastCalledWith(0)
   })
 
   it('合并过的 entry 显示合并次数徽标', () => {

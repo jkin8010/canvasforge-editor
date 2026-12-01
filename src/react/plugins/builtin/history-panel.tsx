@@ -23,7 +23,14 @@ function HistoryPanelInternal(_props: PanelProps): ReactNode {
   const jumpingRef = useRef(false)
   const pendingJumpRef = useRef<number | null>(null)
   const mountedRef = useRef(true)
-  const [jumpFailed, setJumpFailed] = useState(false)
+  const lastHistoryRef = useRef('')
+  /*
+   * 排队的那次点击是在旧一次 render 里排的，它的闭包看不到后续 props：越界校验必须读
+   * 每次 render 更新的 ref，否则等待期间被删掉的行仍然会被跳过去。
+   */
+  const historyRef = useRef(editor.history)
+  historyRef.current = editor.history
+  const [jumpError, setJumpError] = useState<string | null>(null)
 
   // 面板可能在倒带途中被关闭或卸载：之后不能再排下一次跳转，也不能往已卸载的组件写 state。
   useEffect(() => {
@@ -33,13 +40,25 @@ function HistoryPanelInternal(_props: PanelProps): ReactNode {
     }
   }, [])
 
+  /*
+   * 失败横幅只描述「上一次跳转」。历史一旦被别处改动（Host 撤销、新提交），旧横幅就
+   * 变成了错误信息——用户看到的是已经过期的告警。按 entries/currentIndex 的签名清掉它。
+   */
+  useEffect(() => {
+    const signature = entries.length + ':' + currentIndex
+    if (signature === lastHistoryRef.current) return
+    lastHistoryRef.current = signature
+    setJumpError(null)
+  }, [entries.length, currentIndex])
+
   const runJump = (target: number): void => {
     jumpingRef.current = true
-    setJumpFailed(false)
+    setJumpError(null)
     void editor
       .jumpToHistory(target)
-      .catch(() => {
-        if (mountedRef.current) setJumpFailed(true)
+      .catch((error: unknown) => {
+        // 只显示一句人话，具体原因放 title：面板空间小，但排查时那句报错才是关键。
+        if (mountedRef.current) setJumpError(error instanceof Error ? error.message : String(error))
       })
       .finally(() => {
         jumpingRef.current = false
@@ -50,7 +69,12 @@ function HistoryPanelInternal(_props: PanelProps): ReactNode {
          */
         const next = pendingJumpRef.current
         pendingJumpRef.current = null
-        if (next !== null && mountedRef.current) runJump(next)
+        /*
+         * 排队期间历史可能变短（合并或外部提交把行挪走了），原下标会越界。越界就丢弃这次
+         * 点击，而不是夹到末尾——夹过去等于替用户选了一个他没点过的状态。
+         */
+        const lastIndex = historyRef.current.entries.length - 1
+        if (next !== null && next <= lastIndex && mountedRef.current) runJump(next)
       })
   }
 
@@ -72,11 +96,11 @@ function HistoryPanelInternal(_props: PanelProps): ReactNode {
       {entries.length === 0 ? (
         <p className="canvasforge-placeholder-text">{t('panel.canvasforge.builtin.history.empty')}</p>
       ) : null}
-      {jumpFailed ? (
-        <p className="canvasforge-history-error" role="alert">
+      {jumpError === null ? null : (
+        <p className="canvasforge-history-error" role="alert" title={jumpError}>
           {t('panel.canvasforge.builtin.history.jumpFailed')}
         </p>
-      ) : null}
+      )}
       <ul className="canvasforge-history-list" aria-label={t('panel.canvasforge.builtin.history.title')}>
         <li className="canvasforge-history-item">
           <button

@@ -20,10 +20,6 @@ export interface Command {
   undo?(context: CommandContext): Promise<void>
 }
 
-export interface HistoryEntry {
-  command: Command
-  patches: readonly DocumentPatch[]
-}
 
 /**
  * History entry 的只读摘要。

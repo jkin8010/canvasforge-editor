@@ -1572,7 +1572,7 @@
   padding: 4px 6px;
   border-radius: 4px;
   background: var(--canvasforge-surface-1);
-  color: var(--canvasforge-danger, var(--canvasforge-accent));
+  color: var(--canvasforge-accent);
   font-size: 11px;
 }
 
@@ -1585,6 +1585,9 @@
   min-height: 0;
   overflow-y: auto;
   list-style: none;
+  /* 滚动条属性不继承：真正滚动的是这一层列表，样式必须写在这里，不能只给面板根。 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(153, 149, 141, 0.52) transparent;
 }
 
 .canvasforge-history-item {

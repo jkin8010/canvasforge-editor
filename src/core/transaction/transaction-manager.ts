@@ -12,6 +12,10 @@ export class TransactionManager {
   private interactionDrain: Promise<void> | null = null
   /** 正在进行的 jumpTo；非空时拒绝新的跳转与事务，避免逐条倒带被并发操作打散。 */
   private jumpInFlight: Promise<void> | null = null
+  /** 正在进行的单步 undo/redo；非空时拒绝并发的单步、跳转与事务。 */
+  private stepInFlight: HistoryOperation | null = null
+  /** abortTransaction 的回滚补丁还没落地：此时任何历史操作都会和它抢文档。 */
+  private rollbackInFlight = false
 
   /**
    * @param history 可注入的 History 实例：测试用它控制时钟与合并窗口。
@@ -35,6 +39,10 @@ export class TransactionManager {
   beginTransaction(options: TransactionOptions): string {
     if (this.openTransaction) throw new Error('A transaction is already open')
     if (this.jumpInFlight) throw new Error('Cannot start a transaction while a history jump is in progress')
+    if (this.stepInFlight) {
+      throw new Error(`Cannot start a transaction while ${OPERATION_NOUNS[this.stepInFlight]} is in progress`)
+    }
+    if (this.rollbackInFlight) throw new Error('Cannot start a transaction while a transaction rollback is in progress')
     const id = options.id ?? `transaction-${++this.sequence}`
     const baseRevision = readRevision(this.context.getDocument())
     if (options.baseRevision !== undefined && options.baseRevision !== baseRevision) {
@@ -136,7 +144,16 @@ export class TransactionManager {
     this.openTransaction = null
     this.pendingInteractionPatches = null
     if (transaction.reversePatches.length > 0) {
-      await this.context.applyPatches(transaction.reversePatches)
+      /*
+       * 回滚补丁落地前不能让历史操作插进来：此时 openTransaction 已经是 null，
+       * 只靠它挡不住 jumpTo/undo，回滚会和倒带同时改文档，最后谁也不知道停在哪。
+       */
+      this.rollbackInFlight = true
+      try {
+        await this.context.applyPatches(transaction.reversePatches)
+      } finally {
+        this.rollbackInFlight = false
+      }
     }
   }
 
@@ -186,15 +203,48 @@ export class TransactionManager {
   }
 
   async undo(): Promise<void> {
-    // 倒带期间单步撤销会和 jump 的 peek -> apply -> take 交错：同一条 entry 被反向应用两次、
-    // 又被弹两次。工具栏的 Undo 按钮在这段时间里仍然可点，所以守卫必须在这里而不是只在 UI。
-    if (this.jumpInFlight) throw new Error('Cannot undo while a history jump is in progress')
-    await this.applyUndoStep()
+    if (this.openTransaction) throw new Error('Cannot undo while a transaction is open')
+    this.assertNoConcurrentHistoryOperation('undo')
+    this.stepInFlight = 'undo'
+    try {
+      await this.applyUndoStep()
+    } finally {
+      this.stepInFlight = null
+    }
   }
 
   async redo(): Promise<void> {
-    if (this.jumpInFlight) throw new Error('Cannot redo while a history jump is in progress')
-    await this.applyRedoStep()
+    if (this.openTransaction) throw new Error('Cannot redo while a transaction is open')
+    this.assertNoConcurrentHistoryOperation('redo')
+    this.stepInFlight = 'redo'
+    try {
+      await this.applyRedoStep()
+    } finally {
+      this.stepInFlight = null
+    }
+  }
+
+  /**
+   * 单步撤销、重放与跳转共用一把操作锁。
+   *
+   * 三者都是 peek -> apply(await) -> take：没有互斥时，两次并发会 peek 到同一条 entry、
+   * 重复应用同一份补丁，之后再拿身份检查报错也已经把文档改坏了。工具栏按钮、快捷键与
+   * History Panel 是三个独立入口，所以互斥必须落在 core，而不是各 UI 各自记状态。
+   */
+  private assertNoConcurrentHistoryOperation(operation: HistoryOperation): void {
+    if (this.rollbackInFlight) {
+      throw new Error(`Cannot ${OPERATION_VERBS[operation]} while a transaction rollback is in progress`)
+    }
+    if (this.stepInFlight !== null) {
+      throw new Error(operation === this.stepInFlight
+        ? `Cannot ${OPERATION_VERBS[operation]} while another ${OPERATION_VERBS[operation]} is in progress`
+        : `Cannot ${OPERATION_VERBS[operation]} while ${OPERATION_NOUNS[this.stepInFlight]} is in progress`)
+    }
+    if (this.jumpInFlight !== null) {
+      throw new Error(operation === 'jump'
+        ? 'Cannot jump through history while another jump is in progress'
+        : `Cannot ${OPERATION_VERBS[operation]} while a history jump is in progress`)
+    }
   }
 
   /**
@@ -207,7 +257,7 @@ export class TransactionManager {
   async jumpTo(index: number): Promise<void> {
     if (!Number.isInteger(index)) throw new TypeError('History index must be an integer')
     if (this.openTransaction) throw new Error('Cannot jump through history while a transaction is open')
-    if (this.jumpInFlight) throw new Error('Cannot jump through history while another jump is in progress')
+    this.assertNoConcurrentHistoryOperation('jump')
     const state = this.history.getState()
     if (index < -1 || index >= state.entries.length) {
       throw new RangeError(`History index ${index} is out of range (-1..${state.entries.length - 1})`)
@@ -251,6 +301,20 @@ export class TransactionManager {
   getHistoryState() {
     return this.history.getState()
   }
+}
+
+type HistoryOperation = 'undo' | 'redo' | 'jump'
+
+const OPERATION_VERBS: Readonly<Record<HistoryOperation, string>> = {
+  undo: 'undo',
+  redo: 'redo',
+  jump: 'jump through history',
+}
+
+const OPERATION_NOUNS: Readonly<Record<HistoryOperation, string>> = {
+  undo: 'an undo',
+  redo: 'a redo',
+  jump: 'a history jump',
 }
 
 function readRevision(document: EditorDocument): number {

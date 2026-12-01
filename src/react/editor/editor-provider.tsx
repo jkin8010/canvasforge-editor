@@ -708,13 +708,23 @@ export function EditorProvider({
         return
       }
       const returnsToPointer = Boolean(payload.label?.startsWith('Draw ') && payload.label !== 'Draw text')
-      void manager.execute(
+      const commit = (): Promise<void> => manager.execute(
         { id: 'engine-interaction', label: payload.label ?? 'Edit', execute: async () => {} },
         payload.patches,
-      ).then(() => {
-        refreshHistory()
-        if (returnsToPointer) setActiveToolId('canvasforge.placeholder.pointer')
-      })
+      )
+      /*
+       * 手势在倒带中途提交时，beginTransaction 会拒绝（历史操作互斥），补丁就永远进不了
+       * History——文档改了、历史没有，这正是最难查的失步。等倒带落定后再提交，失败也不
+       * 留在无人 await 的 rejection 里。
+       */
+      const pendingJump = jumpToHistoryRef.current
+      const settle = pendingJump === null ? commit() : pendingJump.then(commit, commit)
+      void settle
+        .then(() => {
+          refreshHistory()
+          if (returnsToPointer) setActiveToolId('canvasforge.placeholder.pointer')
+        })
+        .catch(refreshHistory)
     })
   }, [engine, refreshHistory])
 
@@ -772,14 +782,15 @@ export function EditorProvider({
     if (!manager) return
     // 倒带期间 core 会拒绝单步撤销；这里先挡住，免得按钮点出一串未处理的 rejection。
     if (jumpToHistoryRef.current !== null) return
-    void manager.undo().then(refreshHistory)
+    // 失败也要刷新：撤销可能走了一半（补丁落地、游标没推），面板不能继续显示旧的 currentIndex。
+    void manager.undo().then(refreshHistory).catch(refreshHistory)
   }, [refreshHistory])
 
   const redo = useCallback(() => {
     const manager = commandManagerRef.current
     if (!manager) return
     if (jumpToHistoryRef.current !== null) return
-    void manager.redo().then(refreshHistory)
+    void manager.redo().then(refreshHistory).catch(refreshHistory)
   }, [refreshHistory])
 
   /**
