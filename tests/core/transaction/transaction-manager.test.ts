@@ -46,7 +46,8 @@ describe('TransactionManager', () => {
     await manager.commitTransaction()
 
     expect(read().metadata.name).toBe('B')
-    expect(manager.getHistoryState().entries).toEqual([{ label: 'Rename' }])
+    // entries 现在是 HistoryEntrySummary（含 id/kind/mergeCount），不只是 label。
+    expect(manager.getHistoryState().entries.map((entry) => entry.label)).toEqual(['Rename'])
 
     await manager.undo()
     expect(read().metadata.name).toBe('Test')

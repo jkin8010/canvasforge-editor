@@ -1,4 +1,4 @@
-export type { Command, CommandContext, HistoryEntry, HistoryState } from './types.js'
+export type { Command, CommandContext, HistoryEntrySummary, HistoryState } from './types.js'
 export { CommandManager } from './command-manager.js'
 export { acceptProposedPatch, ProposedPatchError, rejectProposedPatch, validatePatch } from './ai-result-command.js'
 export type { ProposedPatch, ProposedPatchOperation } from './ai-result-command.js'

@@ -4,6 +4,36 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [0.2.0-alpha] - 2026-12-01
+
+主题：编辑历史从"能撤销"变成"能看清、能跳转、能合并"。
+
+### Added
+
+- `Command.mergeKey` 与 `TransactionOptions.mergeKey`：同一合并键的连续编辑在
+  `DEFAULT_HISTORY_MERGE_WINDOW_MS`（800ms）窗口内合并为一条 History Entry。合并要求
+  kind/source 相同、revision 连续，且中间没有撤销或新分支，否则自动断开。
+- `HistoryState.entries` 改为携带 `HistoryEntrySummary`（`label`、`kind`、`source`、
+  `affectedLayerIds`、`mergeCount`），并包含已撤销项；`currentIndex` 之后的即已撤销。
+- `CommandManager.jumpTo(index)`、`TransactionManager.jumpTo(index)` 与 React
+  `jumpToHistory(index)`：跳到任意历史位置（`-1` 为初始状态），逐条倒带/重放；
+  越界、非整数或事务未提交时显式报错而不是静默失败。
+- History Panel（插件 `canvasforge.builtin.history-panel`，面板 `canvasforge.builtin.history`）：
+  完整时间线、当前项 `aria-current`、已撤销项降对比度但仍可点击回放、合并次数徽标。
+- 连续 Transform 手势自动合并：手势期间以 `transform:<mode>:<sortedLayerIds>` 作为合并键。
+- 文案：`panel.canvasforge.builtin.history.*` 中英双语。
+
+### Changed
+
+- `HistoryManager` 可注入 `{ now, mergeWindowMs }`；`TransactionManager` 与
+  `CommandManager` 接受外部 `HistoryManager`（测试用它钉住时钟与窗口）。默认行为不变。
+
+### Docs
+
+- 新增 `ROADMAP.md`，把文档里的「尚未实现」清单收敛成版本级计划。
+- 更新 `docs/04-editor-architecture/{command,react-workspace,overview}.md` 与
+  `docs/03-interaction/history.md` 的实现清单（History Panel、合并窗口、跳转语义）。
+
 ## [0.1.0-alpha] - 2026-12-01
 
 首个公开 alpha 基线。仓库从零建立独立 Git 历史，版本号自此重新编号。

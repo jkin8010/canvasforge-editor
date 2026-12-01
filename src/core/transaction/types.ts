@@ -8,6 +8,11 @@ export interface TransactionOptions {
   label: string
   id?: string
   baseRevision?: number
+  /**
+   * 连续合并键：同键且在线性连续、合并窗口内的下一次提交会并进同一条 entry。
+   * 典型用法见 `docs/04-editor-architecture/command.md`「Command Merge」。
+   */
+  mergeKey?: string
 }
 
 export interface TransactionContext extends CommandContext {}

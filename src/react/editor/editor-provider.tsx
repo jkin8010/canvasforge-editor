@@ -599,6 +599,8 @@ export function EditorProvider({
   const editorI18nRef = useRef(editorI18n)
   editorI18nRef.current = editorI18n
   const commandManagerRef = useRef<CommandManager | null>(null)
+  /** 正在进行的 jumpToHistory；非空时忽略新的跳转请求（面板按钮在被逐条倒带期间仍然可点）。 */
+  const jumpToHistoryRef = useRef<Promise<void> | null>(null)
   const interactionSessionRef = useRef(new InteractionSessionStore())
   const interactionQueueRef = useRef<InteractionPatchQueue>({
     pending: null,
@@ -706,13 +708,23 @@ export function EditorProvider({
         return
       }
       const returnsToPointer = Boolean(payload.label?.startsWith('Draw ') && payload.label !== 'Draw text')
-      void manager.execute(
+      const commit = (): Promise<void> => manager.execute(
         { id: 'engine-interaction', label: payload.label ?? 'Edit', execute: async () => {} },
         payload.patches,
-      ).then(() => {
-        refreshHistory()
-        if (returnsToPointer) setActiveToolId('canvasforge.placeholder.pointer')
-      })
+      )
+      /*
+       * 手势在倒带中途提交时，beginTransaction 会拒绝（历史操作互斥），补丁就永远进不了
+       * History——文档改了、历史没有，这正是最难查的失步。等倒带落定后再提交，失败也不
+       * 留在无人 await 的 rejection 里。
+       */
+      const pendingJump = jumpToHistoryRef.current
+      const settle = pendingJump === null ? commit() : pendingJump.then(commit, commit)
+      void settle
+        .then(() => {
+          refreshHistory()
+          if (returnsToPointer) setActiveToolId('canvasforge.placeholder.pointer')
+        })
+        .catch(refreshHistory)
     })
   }, [engine, refreshHistory])
 
@@ -722,6 +734,12 @@ export function EditorProvider({
       if (interactionSessionRef.current.current) return
       // 只有真正的指针手势才开交互事务：见 pointerGestureActiveRef 的注释。
       if (!pointerGestureActiveRef.current) return
+      /*
+       * 倒带期间 beginInteraction 会同步抛错（TransactionManager 的 in-flight 守卫）。
+       * 这里在引擎的 emit 循环内：异常会打断手势事件分发，后续 interactionCommitted 还会走
+       * 到一条注定被拒的 execute，留下一个永不进 History 的编辑。所以直接不开会话。
+       */
+      if (jumpToHistoryRef.current !== null) return
       const manager = commandManagerRef.current
       if (!manager) return
       const label = payload.mode === 'resize'
@@ -729,7 +747,12 @@ export function EditorProvider({
         : payload.mode === 'rotate'
           ? translateOptional(editorI18nRef.current, 'editor.history.rotateLayer', 'Rotate layer')
           : translateOptional(editorI18nRef.current, 'editor.history.moveLayer', 'Move layer')
-      const id = manager.beginInteraction({ label })
+      /*
+       * 连续 Transform 合并：同一模式 + 同一批图层在合并窗口内的下一次手势并进
+       * 同一条 History entry。窗口判断在 HistoryManager 里，UI 只负责给稳定的合并键。
+       */
+      const layerKey = payload.layerIds ? [...payload.layerIds].sort().join(',') : ''
+      const id = manager.beginInteraction({ label, mergeKey: `transform:${payload.mode}:${layerKey}` })
       setInteractionSession(interactionSessionRef.current.begin({
         id,
         label,
@@ -757,14 +780,45 @@ export function EditorProvider({
   const undo = useCallback(() => {
     const manager = commandManagerRef.current
     if (!manager) return
-    void manager.undo().then(refreshHistory)
+    // 倒带期间 core 会拒绝单步撤销；这里先挡住，免得按钮点出一串未处理的 rejection。
+    if (jumpToHistoryRef.current !== null) return
+    // 失败也要刷新：撤销可能走了一半（补丁落地、游标没推），面板不能继续显示旧的 currentIndex。
+    void manager.undo().then(refreshHistory).catch(refreshHistory)
   }, [refreshHistory])
 
   const redo = useCallback(() => {
     const manager = commandManagerRef.current
     if (!manager) return
-    void manager.redo().then(refreshHistory)
+    if (jumpToHistoryRef.current !== null) return
+    void manager.redo().then(refreshHistory).catch(refreshHistory)
   }, [refreshHistory])
+
+  /**
+   * 跳到某一历史状态。
+   *
+   * 两件事必须在这里兜住：
+   * 1. 冲入的重复点击直接忽略——逐条倒带中间有 await，两次并发 jumpTo 会交错弹栈；
+   * 2. 失败也要 refreshHistory()——jumpTo 可能已经走了一半，面板不能继续显示旧的
+   *    currentIndex。错误继续抛给调用方，由面板决定怎么提示，不在这里吞掉。
+   */
+  const jumpToHistory = useCallback(
+    async (index: number) => {
+      const manager = commandManagerRef.current
+      if (!manager) throw new Error('History is not available yet')
+      // 重复请求必须拒绝而不是静默返回：调用方（History Panel）把「已解决」当成跳转成功，
+      // 静默返回会让最后一次点击看起来完成了，实际文档停在别处。
+      if (jumpToHistoryRef.current !== null) throw new Error('A history jump is already in progress')
+      const jump = manager.jumpTo(index)
+      jumpToHistoryRef.current = jump
+      try {
+        await jump
+      } finally {
+        jumpToHistoryRef.current = null
+        refreshHistory()
+      }
+    },
+    [refreshHistory],
+  )
 
   const applyPatches = useCallback(
     async (patches: readonly DocumentPatch[], label = 'Edit') => {
@@ -1966,11 +2020,12 @@ export function EditorProvider({
       hasOpenInteraction,
       undo,
       redo,
+      jumpToHistory,
     }),
     [runtimeDocument, getCurrentDocument, engine, engineFactory, resizeMode, scopedProcessor, history, interactionSession, selection, setSelection, pixelSelection, selectionDraft, selectionDraftActions, marqueeShape, selectionMode, objectSelectionProviders, objectSelection, objectSelectionActions, wandOptions, backgroundPreview, backgroundPreviewOptions, cropFrame, cropAspectRatio, cropNoticeKey, applyCrop, cancelCrop, trimEditing, trimNoticeKey, applyTrim, clearTrim, convertTrim, selectionCommands, editTarget, selectionNoticeKey, confirmedSelection, selectionRefineSession, beginSelectionRefine, closeSelectionRefine, applySelectionCoverage, translateSelection, warpState, warpControlId, dispatchWarp, beginWarp, cancelWarp, applyWarp, proposeWarpCandidate, setWarpCandidateProvider, warpCandidateBusy, textureState, texturePreviewImage, warpSourceImage, textureMaskOptions, texturePickerOpen, openTexturePicker, closeTexturePicker, dispatchTexture, beginTexture, cancelTexture, applyTexture, activeToolId, drawingStyle, setDrawingStyle, maskBrushSettings, setMaskBrushSettings, applyPatches,
       applyProcessorResult, channelPreview, setChannelPreview, clearChannelPreview,
       beginInteraction, appendInteractionPatches, commitInteraction, cancelInteraction, hasOpenInteraction,
-      undo, redo],
+      undo, redo, jumpToHistory],
   )
 
   return (

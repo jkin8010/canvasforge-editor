@@ -44,3 +44,9 @@ export {
   masksPanelDefinition,
   MASKS_PANEL_PLUGIN_ID,
 } from './masks-panel.js'
+export {
+  createHistoryPanelPlugin,
+  historyPanelDefinition,
+  HISTORY_PANEL_ID,
+  HISTORY_PANEL_PLUGIN_ID,
+} from './history-panel.js'

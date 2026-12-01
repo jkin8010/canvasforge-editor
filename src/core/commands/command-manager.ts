@@ -1,25 +1,33 @@
 import type { Command, CommandContext, HistoryState } from './types.js'
 import type { DocumentPatch as EngineDocumentPatch } from '../../engine/types.js'
+import type { HistoryManager } from '../history/history-manager.js'
 import { TransactionManager } from '../transaction/transaction-manager.js'
 import type { TransactionOptions } from '../transaction/types.js'
 
 export class CommandManager {
   private readonly transactions: TransactionManager
 
-  constructor(private readonly context: CommandContext) {
-    this.transactions = new TransactionManager(context)
+  /**
+   * @param options.history 可注入的 History 实例（测试用它控制时钟与合并窗口）。
+   */
+  constructor(
+    private readonly context: CommandContext,
+    options: { history?: HistoryManager } = {},
+  ) {
+    this.transactions = new TransactionManager(context, options.history)
   }
 
   async execute(
     command: Command,
     patches: readonly EngineDocumentPatch[],
-    options: { baseRevision?: number } = {},
+    options: { baseRevision?: number; mergeKey?: string } = {},
   ): Promise<void> {
     await this.transactions.run({
       kind: 'command',
       label: command.label,
       id: command.id,
       baseRevision: options.baseRevision,
+      mergeKey: options.mergeKey ?? command.mergeKey,
     }, patches)
   }
 
@@ -30,6 +38,7 @@ export class CommandManager {
       kind?: 'workflow' | 'ai-result'
       source?: 'user' | 'editor-agent' | 'system'
       baseRevision?: number
+      mergeKey?: string
     } = {},
   ): Promise<void> {
     await this.transactions.run({
@@ -38,6 +47,7 @@ export class CommandManager {
       label: command.label,
       id: command.id,
       baseRevision: options.baseRevision,
+      mergeKey: options.mergeKey ?? command.mergeKey,
     }, patches)
   }
 
@@ -73,6 +83,15 @@ export class CommandManager {
 
   async redo(): Promise<void> {
     await this.transactions.redo()
+  }
+
+  /**
+   * 跳到 History 里的任意 entry（`-1` = 初始状态），逐条倒带/重放。
+   * 越界抛 `RangeError`、非整数抛 `TypeError`：History Panel 只发合法下标，
+   * 越界说明调用方算错了，静默夹取只会把错误藏起来。
+   */
+  async jumpTo(index: number): Promise<void> {
+    await this.transactions.jumpTo(index)
   }
 
   /** 只更新文档、不写入 History 的补丁（会话选区资产等）。 */

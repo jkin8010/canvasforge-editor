@@ -55,6 +55,7 @@
 .canvasforge-layers-panel,
 .canvasforge-adjustments-panel,
 .canvasforge-masks-panel,
+.canvasforge-history-panel,
 .canvasforge-png-metadata,
 .canvasforge-apng-panel {
   scrollbar-width: thin;
@@ -886,7 +887,8 @@
 .canvasforge-channels-panel,
 /* FIX-PANEL-SCROLL：独立面板同样必须是自身滚动容器，否则内容被泊位裁掉。 */
 .canvasforge-png-metadata,
-.canvasforge-apng-panel {
+.canvasforge-apng-panel,
+.canvasforge-history-panel {
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -1546,6 +1548,113 @@
 .canvasforge-undo-redo button:focus-visible {
   outline: 2px solid var(--canvasforge-accent);
   outline-offset: -2px;
+}
+
+/* History Panel */
+.canvasforge-history-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/*
+ * 空态说明与「初始状态」行会同时出现：说明本身不抢高度，否则会把唯一可点的那一行
+ * 顶到面板底部，看起来像布局错位（面板根已经是滚动容器，列表自己再滚一层）。
+ */
+.canvasforge-history-panel > .canvasforge-placeholder-text {
+  flex: none;
+  margin: 0;
+}
+
+.canvasforge-history-error {
+  flex: none;
+  margin: 0 4px 4px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--canvasforge-surface-1);
+  color: var(--canvasforge-accent);
+  font-size: 11px;
+}
+
+.canvasforge-history-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  /* 滚动条属性不继承：真正滚动的是这一层列表，样式必须写在这里，不能只给面板根。 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(153, 149, 141, 0.52) transparent;
+}
+
+.canvasforge-history-item {
+  display: flex;
+}
+
+.canvasforge-history-entry {
+  /*
+   * 一行 = 一个可跳转状态。整行可点而不是只点文字：
+   * History 面板的点击区域要够大，扫一眼就能回退到任意一步。
+   */
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--canvasforge-text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.canvasforge-history-entry:hover {
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-history-entry:focus-visible {
+  outline: 1px solid var(--canvasforge-accent);
+  outline-offset: -1px;
+}
+
+.canvasforge-history-entry[data-active='true'] {
+  background: var(--canvasforge-surface-3);
+  box-shadow: inset 2px 0 0 var(--canvasforge-accent);
+}
+
+/* 已撤销的 entry 仍然可点（重放），所以只降对比度，不禁用。 */
+.canvasforge-history-entry.is-undone {
+  color: var(--canvasforge-muted);
+}
+
+.canvasforge-history-entry.is-undone:hover {
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-history-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvasforge-history-merge {
+  flex: none;
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--canvasforge-surface-1);
+  color: var(--canvasforge-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
 }
 
 /* Properties Panel */

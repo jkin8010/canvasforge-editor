@@ -69,12 +69,13 @@ React Workspace ──────────► Plugin Registry
 - React 多文档管理/切换基础、Dock、布局持久化和主题变量
 - Selection、Move、Text、Shape、Layers、Properties
 - Mask/Channels/Brush 与部分 Rust/WASM Processor，参见代码
+- History 合并窗口（`mergeKey`）与 History Panel：完整时间线、任意一步跳转、合并徽标
 
 ### 尚未完成
 
 - 完整 Application Menu、裁切及其他产品流程
 - Mask/贴图独立子 History、文档级导出、异步任务一致性
-- History Panel 与完整 Action Registry；已有事务基础不等于全功能合并
+- 完整 Action Registry；Typing/Brush Stroke 的合并仍需按手势验收
 - 产品持久化、Asset、AI、Telemetry 插件
 
 详细目标见 [插件](ai-plugin-architecture.md)、[分层 History](scoped-history.md)、[Rust 复用](rust-wasm-reuse-architecture.md)。

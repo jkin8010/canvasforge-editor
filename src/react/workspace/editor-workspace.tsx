@@ -30,6 +30,7 @@ import { createApngPanelPlugin } from '../plugins/builtin/apng-panel.js'
 import { createAdjustmentsPanelPlugin } from '../plugins/builtin/adjustments-panel.js'
 import { createMasksPanelPlugin } from '../plugins/builtin/masks-panel.js'
 import { createChannelsPanelPlugin } from '../plugins/builtin/channels-panel.js'
+import { createHistoryPanelPlugin } from '../plugins/builtin/history-panel.js'
 import { EditorSessionProvider } from '../session/editor-session-provider.js'
 import { useEditor } from '../editor/editor-context.js'
 import { useEditorSession } from '../session/editor-session-context.js'
@@ -319,6 +320,7 @@ export function EditorWorkspace({
       createAdjustmentsPanelPlugin(),
       createMasksPanelPlugin(),
       createChannelsPanelPlugin(),
+      createHistoryPanelPlugin(),
     ]
     void h.start([...builtin, ...(plugins ?? [])])
     return () => {

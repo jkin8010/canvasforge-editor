@@ -1,7 +1,7 @@
 # Command 与 History
 
-- 状态：部分实现
-- 最后代码核对：2026-10-12
+- 状态：部分实现（History 合并与跳转已落地，统一 Action Registry 未做）
+- 最后代码核对：2026-12-01
 - 事实来源：`src/core/commands`、`src/react/editor`、`tests/core/command-manager.test.ts`
 - 关联：[History 交互规范](../03-interaction/history.md)、[Canonical Document Model](document-model.md)
 
@@ -15,12 +15,19 @@
 - React Editor Context 暴露 History State、`undo()` 与 `redo()`。
 - 支持 `Ctrl/Cmd+Z`、`Ctrl/Cmd+Shift+Z` 与 `Ctrl/Cmd+Y`。
 - 已有 TransactionManager、HistoryTransaction 与 ProposedPatch 基础；单 openTransaction/Undo 栈，不支持独立子 History。
+- Command Merge：`Command.mergeKey`/`TransactionOptions.mergeKey` 相同、kind/source 相同、revision 连续、
+  且落在 `DEFAULT_HISTORY_MERGE_WINDOW_MS`（800ms）内时合并成一条 Entry；`forwardPatches` 正序追加、
+  `reversePatches` 逆序前置，因此一次 Undo 回退整段合并。撤销或新分支会切断合并。
+- 连续 Transform 手势在 `editor-provider` 里给合并键 `transform:<mode>:<sortedLayerIds>`。
+- `HistoryState.entries` 是**完整时间线**（含已撤销项，带 `mergeCount`），`currentIndex` 是游标。
+- 任意位置跳转：`CommandManager.jumpTo(index)` → `TransactionManager.jumpTo(index)` → React `jumpToHistory(index)`；
+  `-1` 为初始状态。越界抛 `RangeError`、非整数抛 `TypeError`、有 openTransaction 时显式 reject。
+- History Panel（`canvasforge.builtin.history`）：可点行、当前项 `aria-current`、已撤销项可点回放、合并徽标。
 
 ## 尚未实现
 
 - 面向所有功能的统一 Action Registry
-- 连续 Transform、Typing 与 Brush Stroke 的 Command Merge
-- History Panel 与可视化 Entry Selection
+- Typing 与 Brush Stroke 的 Command Merge（Transform 已按合并键自动合并）
 - Persistence、协作或 Agent Patch 的 Conflict Policy
 - 独立 Mask/贴图/动画 HistoryScope、草稿确认与取消；完整跨文档操作和高级 Macro
 
