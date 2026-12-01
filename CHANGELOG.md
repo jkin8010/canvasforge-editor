@@ -4,6 +4,34 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [0.3.0-alpha] - 2026-12-02
+
+主题：动作只有一份定义——菜单、快捷键与宿主扩展都读同一张表。
+
+### Added
+
+- `ActionDescriptor` 契约（`id` / `labelKey` / `group` / `shortcut` / `disabledReasonKey` /
+  `isEnabled` / `isChecked` / `run`）与 `ActionRegistry`：重复 ID 注册原子失败（整个批次不落地），
+  未知 ID 取用直接抛错而不是返回 `undefined`。
+- 17 个内置动作（`src/react/actions/builtin.ts`）：撤销/重做、全选/反选/取消选择、裁切应用/取消、
+  变形开始/应用/取消、贴图开始/应用/取消、四种背景预览。禁用状态带理由键，宿主可解释置灰原因。
+- `MenuBar`：Edit / Select / Image / Layer / View 五个菜单，WAI-ARIA `menubar` 键盘模型
+  （左右切菜单、上下循环、Home/End、Esc 收起并回焦），禁用项与未注册动作都以可见的禁用行呈现。
+- 快捷键展示：`formatShortcut` 按平台输出 `⇧⌘Z` 或 `Ctrl+Shift+Z`；菜单项右侧显示，不参与按键捕获。
+- Host 覆盖：`WorkspaceShell` / `EditorWorkspace` 的 `showMenuBar` 与 `actionRegistry`。
+- 文案：`editor.action.*` 与 `editor.menu.*` 中英双语，禁用理由逐条可解释。
+
+### Changed
+
+- `runAction` 把动作的同步抛错转成 rejection：此前同步异常会绕过调用方的 `catch`，
+  菜单里表现为「点了没反应」。
+- 工作台默认渲染菜单栏；宿主不需要时显式传 `showMenuBar: false`。
+
+### Docs
+
+- `docs/02-information-architecture/menu.md` 从「待研究」改写为已实现状态，含动作语义、键盘模型与未实现清单。
+- `ROADMAP.md` 标记 0.2.0 已发布、新增 0.3.0 能力表，并把剩余缺口排到 0.4.0。
+
 ## [0.2.0-alpha] - 2026-12-01
 
 主题：编辑历史从"能撤销"变成"能看清、能跳转、能合并"。
@@ -59,4 +87,6 @@
 
 - alpha 阶段 API 仍可能按 semver 预发布规则调整；破坏性变更只会在 minor 提级时发生。
 
+[0.3.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.0-alpha
+[0.2.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.2.0-alpha
 [0.1.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.0-alpha
