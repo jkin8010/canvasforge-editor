@@ -53,7 +53,7 @@ beforeAll(() => {
 })
 
 describe('.mopng project container contract', () => {
-  it('packs manifest.format = mopng and declares the mopng media type', () => {
+  it('packs the .mopng container format and its media type', () => {
     expect(PROJECT_MEDIA_TYPE).toBe('application/x-mopng')
 
     const document = createDocument()
