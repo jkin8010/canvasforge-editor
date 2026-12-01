@@ -222,6 +222,113 @@
   height: 100%;
 }
 
+/*
+ * 顶部应用菜单。
+ *
+ * 菜单条与参数栏是两层工具栏，靠底色与一条分隔线区分；菜单浮层必须能盖住
+ * 画布与 dock，所以 z-index 高于参数栏的 4。
+ */
+.canvasforge-menu-bar {
+  position: relative;
+  z-index: 5;
+  flex: 0 0 auto;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  background: var(--canvasforge-surface-1);
+  border-bottom: 1px solid var(--canvasforge-line);
+  font-size: 11px;
+}
+
+.canvasforge-menu {
+  position: relative;
+  display: flex;
+}
+
+.canvasforge-menu-button {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--canvasforge-text);
+  font: inherit;
+  cursor: default;
+}
+
+.canvasforge-menu-button:hover,
+.canvasforge-menu-button[aria-expanded='true'] {
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-menu-button:focus-visible,
+.canvasforge-menu-item:focus-visible {
+  outline: 2px solid var(--canvasforge-accent);
+  outline-offset: -1px;
+}
+
+.canvasforge-menu-popover {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 20;
+  min-width: 208px;
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--canvasforge-surface-0);
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+}
+
+.canvasforge-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--canvasforge-text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.canvasforge-menu-item:not(:disabled):hover {
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-menu-item:disabled {
+  color: var(--canvasforge-muted);
+  opacity: 0.7;
+}
+
+.canvasforge-menu-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.canvasforge-menu-item-shortcut {
+  flex: 0 0 auto;
+  color: var(--canvasforge-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.canvasforge-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--canvasforge-line);
+}
 .canvasforge-context-options {
   height: var(--canvasforge-options-height);
   min-width: 0;

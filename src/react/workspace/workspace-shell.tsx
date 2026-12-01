@@ -8,6 +8,8 @@ import type { EditorDiagnostic } from '../types.js'
 import { useEditor } from '../editor/editor-context.js'
 import { CanvasViewport } from './canvas-viewport.js'
 import { ContextOptionsBar } from './context-options-bar.js'
+import { MenuBar } from './menu-bar.js'
+import type { ActionRegistry } from '../actions/index.js'
 import { DockArea } from './dock-area.js'
 import { DocumentTabs } from './document-tabs.js'
 import { StatusBar } from './status-bar.js'
@@ -27,6 +29,10 @@ interface WorkspaceShellProps {
   onViewportChange(viewport: ViewportState): void
   /** 传 `false` 时隐藏参数栏里的内置导出控件（Host 自建导出面板）。 */
   showExportControls?: boolean
+  /** 传 `false` 时隐藏顶部 Application Menu（Host 自建全局菜单）。 */
+  showMenuBar?: boolean
+  /** 菜单读取的动作注册表；缺省是内置注册表。 */
+  actionRegistry?: ActionRegistry
   /** 画布右键菜单裁剪配置，与图层面板共用同一份白名单。 */
   layerMenu?: import('../plugins/builtin/layer-actions-menu.js').LayerActionsMenuConfig
 }
@@ -43,6 +49,8 @@ export function WorkspaceShell({
   initialViewport,
   onViewportChange,
   showExportControls,
+  showMenuBar,
+  actionRegistry,
   layerMenu,
 }: WorkspaceShellProps): React.ReactNode {
   // 跟踪当前画布缩放，供状态栏显示。`CanvasViewport` 是唯一事实源，
@@ -62,6 +70,9 @@ export function WorkspaceShell({
 
   return (
     <div className="canvasforge-workspace-shell">
+      {showMenuBar === false ? null : (
+        <MenuBar {...(actionRegistry === undefined ? {} : { registry: actionRegistry })} />
+      )}
       <ContextOptionsBar
         activeTool={activeTool}
         {...(showExportControls === undefined ? {} : { showExportControls })}

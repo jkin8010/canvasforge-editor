@@ -10,6 +10,7 @@ import { useWorkspaceLayout } from '../layout/use-workspace-layout.js'
 import { MemoryLayoutStorage } from '../layout/memory-layout-storage.js'
 import { LocalStorageLayoutStorage, resolveLocalStorage } from '../layout/local-storage-layout-storage.js'
 import type { LayerActionsMenuConfig } from '../plugins/builtin/layer-actions-menu.js'
+import type { ActionRegistry } from '../actions/index.js'
 import { ReactPluginHost } from '../plugins/react-plugin-host.js'
 import type { PanelDefinition, ReactEditorPlugin, ToolPresentationDefinition } from '../plugins/types.js'
 import { createMoveToolPlugin } from '../plugins/builtin/move-tool.js'
@@ -73,6 +74,15 @@ export interface EditorWorkspaceProps {
    * 用户无法判断哪个才是"正确"的那个。
    */
   showExportControls?: boolean
+  /**
+   * 是否显示顶部 Application Menu，默认显示。
+   *
+   * 与 `showExportControls` 同一条纪律：Host 若自建全局菜单就传 `false`，
+   * 否则同一个动作会出现两个入口。
+   */
+  showMenuBar?: boolean
+  /** 菜单读取的动作注册表；缺省是内置注册表（Host 可注入自己的动作）。 */
+  actionRegistry?: ActionRegistry
   layoutStorage?: LayoutStorage
   className?: string
   theme?: 'dark' | 'light'
@@ -127,6 +137,8 @@ function ShellConnector({
   onActiveToolChange,
   hiddenPanelIds,
   showExportControls,
+  showMenuBar,
+  actionRegistry,
   layerMenu,
 }: {
   host: ReactPluginHost
@@ -148,6 +160,10 @@ function ShellConnector({
   onActiveToolChange?(toolId: string | null): void
   hiddenPanelIds?: readonly string[]
   showExportControls?: boolean
+  /** 是否显示顶部 Application Menu（缺省显示）。 */
+  showMenuBar?: boolean
+  /** 菜单动作注册表（缺省内置）。 */
+  actionRegistry?: ActionRegistry
   /**
    * 画布右键菜单的裁剪配置。
    *
@@ -195,6 +211,8 @@ function ShellConnector({
       initialViewport={initialViewport}
       onViewportChange={onViewportChange}
       {...(showExportControls === undefined ? {} : { showExportControls })}
+      {...(showMenuBar === undefined ? {} : { showMenuBar })}
+      {...(actionRegistry === undefined ? {} : { actionRegistry })}
       {...(layerMenu === undefined ? {} : { layerMenu })}
     />
   )
@@ -206,6 +224,8 @@ export function EditorWorkspace({
   plugins,
   builtinPluginOptions,
   showExportControls,
+  showMenuBar,
+  actionRegistry,
   layoutStorage,
   className,
   theme,
@@ -377,6 +397,8 @@ export function EditorWorkspace({
                 initialViewport={viewportSessions[activeDocument.id]}
                 onViewportChange={rememberViewport}
                 {...(showExportControls === undefined ? {} : { showExportControls })}
+                {...(showMenuBar === undefined ? {} : { showMenuBar })}
+                {...(actionRegistry === undefined ? {} : { actionRegistry })}
                 {...(layersMenu === undefined ? {} : { layerMenu: layersMenu })}
                 onEngineReady={onEngineReady}
                 onActiveToolChange={onActiveToolChange}

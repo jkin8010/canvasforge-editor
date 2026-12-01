@@ -1,0 +1,94 @@
+import type { EditorContextValue } from '../editor/editor-context.js'
+import type { ActionDescriptor, ActionGroup } from './types.js'
+
+export type ActionRegistryListener = (registry: ActionRegistry) => void
+
+/**
+ * Action Registry：动作的唯一注册表。
+ *
+ * 设计取舍：
+ * - **重复 ID 直接抛错**。静默覆盖会让「菜单点了另一个动作」这种 bug 无法定位；
+ *   注册发生在启动期，抛错是能立刻看到代价最小的方案。
+ * - **批量注册是原子的**。先整批校验再写入，避免"注册到一半失败、注册表停在半成品"。
+ * - **get 未知 ID 抛错**。调用方要么事先 has()，要么就该看到明确失败。
+ */
+export class ActionRegistry {
+  readonly #actions = new Map<string, ActionDescriptor>()
+  readonly #listeners = new Set<ActionRegistryListener>()
+
+  register(action: ActionDescriptor): this {
+    return this.registerAll([action])
+  }
+
+  registerAll(actions: readonly ActionDescriptor[]): this {
+    const incoming = new Set<string>()
+    for (const action of actions) {
+      if (this.#actions.has(action.id) || incoming.has(action.id)) {
+        throw new Error('Action "' + action.id + '" is already registered')
+      }
+      incoming.add(action.id)
+    }
+    for (const action of actions) this.#actions.set(action.id, action)
+    if (actions.length > 0) this.#emit()
+    return this
+  }
+
+  unregister(id: string): boolean {
+    const removed = this.#actions.delete(id)
+    if (removed) this.#emit()
+    return removed
+  }
+
+  has(id: string): boolean {
+    return this.#actions.has(id)
+  }
+
+  get(id: string): ActionDescriptor {
+    const action = this.#actions.get(id)
+    if (!action) throw new Error('Unknown action "' + id + '"')
+    return action
+  }
+
+  /** 注册顺序即菜单内的自然顺序（菜单再按显式列表覆盖）。 */
+  list(): readonly ActionDescriptor[] {
+    return [...this.#actions.values()]
+  }
+
+  listByGroup(group: ActionGroup): readonly ActionDescriptor[] {
+    return this.list().filter((action) => action.group === group)
+  }
+
+  subscribe(listener: ActionRegistryListener): () => void {
+    this.#listeners.add(listener)
+    return () => {
+      this.#listeners.delete(listener)
+    }
+  }
+
+  #emit(): void {
+    for (const listener of this.#listeners) listener(this)
+  }
+}
+
+export function createActionRegistry(actions: readonly ActionDescriptor[] = []): ActionRegistry {
+  return new ActionRegistry().registerAll(actions)
+}
+
+/** 缺省视为可用：只有显式声明 isEnabled 的动作才可能禁用。 */
+export function isActionEnabled(action: ActionDescriptor, context: EditorContextValue): boolean {
+  return action.isEnabled ? action.isEnabled(context) : true
+}
+
+export function isActionChecked(action: ActionDescriptor, context: EditorContextValue): boolean {
+  return action.isChecked ? action.isChecked(context) : false
+}
+
+/**
+ * 执行动作并把同步/异步结果统一成 Promise。
+ *
+ * 返回 Promise 而不是 void：调用方（菜单、命令面板）必须能挂错误处理，
+ * 动作内部失败不许变成未处理的 rejection。
+ */
+export function runAction(action: ActionDescriptor, context: EditorContextValue): Promise<void> {
+  return Promise.resolve(action.run(context))
+}
