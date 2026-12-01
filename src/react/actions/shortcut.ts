@@ -72,3 +72,29 @@ export function formatShortcut(shortcut: ActionShortcut, platform: ShortcutPlatf
   parts.push(textual)
   return parts.join('+')
 }
+/**
+ * 键盘事件是否命中这条快捷键。
+ *
+ * 匹配规则必须与 formatShortcut 的渲染一致，否则「菜单上写着 ⌘Z、按下去没反应」。
+ * - mod 在 mac 上是 ⌘(metaKey)，其他平台是 Ctrl(ctrlKey)；对面平台的那个键不算命中，
+ *   这样 Ctrl+Z 与 Cmd+Z 不会在同一个平台重复触发同一条动作。
+ * - 单字符按键不分大小写（Shift+z 的 event.key 是 'Z'），命名键（Enter/ArrowDown）逐字比较。
+ * - 描述符没有 shift/alt 时，事件也不能带这两个修饰键：否则 ⌘⇧Z（重做）会先命中 ⌘Z（撤销）。
+ */
+export function matchesShortcut(
+  shortcut: ActionShortcut,
+  event: { readonly key: string; readonly metaKey: boolean; readonly ctrlKey: boolean; readonly shiftKey: boolean; readonly altKey: boolean },
+  platform: ShortcutPlatform,
+): boolean {
+  const modPressed = platform === 'mac' ? event.metaKey : event.ctrlKey
+  if (shortcut.mod === true) {
+    if (!modPressed) return false
+  } else if (event.metaKey || event.ctrlKey) {
+    return false
+  }
+  if ((shortcut.shift === true) !== event.shiftKey) return false
+  if ((shortcut.alt === true) !== event.altKey) return false
+  const expected = shortcut.key
+  if (expected.length === 1) return event.key.toLowerCase() === expected.toLowerCase()
+  return event.key === expected
+}

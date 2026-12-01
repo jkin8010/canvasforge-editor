@@ -6,6 +6,8 @@
   --canvasforge-line: #3a3d40;
   --canvasforge-text: #e8e5df;
   --canvasforge-muted: #99958d;
+  /* 菜单里的快捷键提示：浅色主题下比 muted 更深，保证 11px 文本过 AA。 */
+  --canvasforge-hint: #8a867e;
   --canvasforge-accent: #e0523d;
   --canvasforge-tool-rail: 48px;
   --canvasforge-options-height: 42px;
@@ -227,7 +229,9 @@
  *
  * 菜单条与参数栏是两层工具栏，靠底色与一条分隔线区分；菜单浮层必须能盖住
  * 画布与 dock。画布里的浮层（裁切框 6、蒙版笔刷预览 8）不是菜单条的子节点，
- * 它们和菜单条在同一层叠上下文里比较，所以 9 才是"盖住画布、又低于确认遮罩 10"。
+ * 它们和菜单条在同一层叠上下文里比较，所以 9 能盖住画布；而确认遮罩自身 z-index 是 10，
+ * 却嵌在 fixed、z-index 1000 的蒙版编辑弹窗里（自成层叠上下文）——菜单条低于它是
+ * 靠 9 < 1000，不是 9 < 10。
  */
 .canvasforge-menu-bar {
   position: relative;
@@ -248,7 +252,12 @@
   display: flex;
 }
 
-.canvasforge-menu-button {
+/*
+ * 前缀 .canvasforge-editor-workspace 不能省：工作台通用的
+ * `.canvasforge-editor-workspace button` 是 (0,1,1)，裸类选择器 (0,1,0) 赢不了——
+ * 菜单按钮会带着通用按钮的边框和底色出现，菜单条看上去像一排方框。
+ */
+.canvasforge-editor-workspace .canvasforge-menu-button {
   height: 22px;
   padding: 0 8px;
   border: 0;
@@ -259,13 +268,17 @@
   cursor: default;
 }
 
-.canvasforge-menu-button:hover,
-.canvasforge-menu-button[aria-expanded='true'] {
+.canvasforge-editor-workspace .canvasforge-menu-button:hover,
+.canvasforge-editor-workspace .canvasforge-menu-button[aria-expanded='true'] {
   background: var(--canvasforge-surface-2);
 }
 
-.canvasforge-menu-button:focus-visible,
-.canvasforge-menu-item:focus-visible {
+/*
+ * 焦点环同理要赢过 (0,2,1) 的通用 :focus-visible：否则 outline-offset 取全局的 +1px，
+ * 在 overflow-y:auto 的浮层里首/末项的环会被滚动边缘裁掉一半。
+ */
+.canvasforge-editor-workspace .canvasforge-menu-button:focus-visible,
+.canvasforge-menu-popover .canvasforge-menu-item:focus-visible {
   outline: 2px solid var(--canvasforge-accent);
   outline-offset: -1px;
 }
@@ -321,7 +334,11 @@
 
 .canvasforge-menu-popover .canvasforge-menu-item-shortcut {
   flex: 0 0 auto;
-  color: var(--canvasforge-muted);
+  /*
+   * 快捷键提示是 11px 的可见文本（不是纯装饰），要过 WCAG AA 4.5:1。
+   * 深色主题的 muted 够用，浅色主题里 #888 配白底只有 ~3.5:1，所以单独给一个提示色。
+   */
+  color: var(--canvasforge-hint);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2210,6 +2227,7 @@ button.canvasforge-property-input {
   --canvasforge-line: #d0d0d0;
   --canvasforge-text: #1a1a1a;
   --canvasforge-muted: #888888;
+  --canvasforge-hint: #666666;
   --canvasforge-accent: #e0523d;
 }
 

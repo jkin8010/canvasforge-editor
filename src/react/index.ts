@@ -32,12 +32,12 @@ export type {
 } from './session/index.js'
 
 export { EditorProvider, useEditor } from './editor/index.js'
+export type { EditorContextValue } from './editor/index.js'
 
 /**
  * 统一 Action 层：菜单、未来的命令面板与快捷键分发共用同一份动作定义。
  */
 export * from './actions/index.js'
-export type { EditorContextValue } from './editor/index.js'
 
 export { EditorWorkspace, type EditorWorkspaceProps, type EditorBuiltinPluginOptions } from './workspace/index.js'
 /**

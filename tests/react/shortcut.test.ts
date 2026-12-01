@@ -1,7 +1,12 @@
 // 0.3.0-alpha：快捷键文本格式化与平台探测。
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { detectShortcutPlatform, formatShortcut } from '../../src/react/actions/shortcut.js'
+import { detectShortcutPlatform, formatShortcut, matchesShortcut } from '../../src/react/actions/shortcut.js'
+
+/** 只给 matchesShortcut 需要的字段，其余按"没按"处理。 */
+function key(overrides: Partial<{ key: string; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }> = {}) {
+  return { key: 'z', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, ...overrides }
+}
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -64,5 +69,40 @@ describe('detectShortcutPlatform', () => {
     expect(detectShortcutPlatform()).toBe('other')
     vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' })
     expect(detectShortcutPlatform()).toBe('other')
+  })
+})
+
+describe('matchesShortcut', () => {
+  it('maps mod to Command on mac and Control elsewhere', () => {
+    expect(matchesShortcut({ key: 'z', mod: true }, key({ metaKey: true }), 'mac')).toBe(true)
+    // mac 上按 Ctrl+Z 不该命中 ⌘Z：那是另一套系统手势。
+    expect(matchesShortcut({ key: 'z', mod: true }, key({ ctrlKey: true }), 'mac')).toBe(false)
+    expect(matchesShortcut({ key: 'z', mod: true }, key({ ctrlKey: true }), 'other')).toBe(true)
+    expect(matchesShortcut({ key: 'z', mod: true }, key({ metaKey: true }), 'other')).toBe(false)
+  })
+
+  it('requires modifiers to match exactly', () => {
+    const redo = { key: 'z', mod: true, shift: true }
+    expect(matchesShortcut(redo, key({ metaKey: true, shiftKey: true }), 'mac')).toBe(true)
+    // 少了 shift：⌘Z 是撤销，不能被当成重做。
+    expect(matchesShortcut(redo, key({ metaKey: true }), 'mac')).toBe(false)
+    expect(matchesShortcut({ key: 'z', mod: true }, key({ metaKey: true, shiftKey: true }), 'mac')).toBe(false)
+    expect(matchesShortcut({ key: 'i', alt: true }, key({ key: 'i', altKey: true }), 'other')).toBe(true)
+    expect(matchesShortcut({ key: 'i', alt: true }, key({ key: 'i', altKey: true, ctrlKey: true }), 'other')).toBe(false)
+  })
+
+  it('never matches a bare key pressed with an undeclared modifier', () => {
+    // 没有 mod 的快捷键（如 Delete）不能在 ⌘Delete 上触发：那是另一条通路。
+    expect(matchesShortcut({ key: 'Delete' }, key({ key: 'Delete' }), 'other')).toBe(true)
+    expect(matchesShortcut({ key: 'Delete' }, key({ key: 'Delete', metaKey: true }), 'other')).toBe(false)
+    expect(matchesShortcut({ key: 'Delete' }, key({ key: 'Delete', ctrlKey: true }), 'other')).toBe(false)
+  })
+
+  it('compares single characters case-insensitively and named keys verbatim', () => {
+    expect(matchesShortcut({ key: 'Z', mod: true }, key({ metaKey: true }), 'mac')).toBe(true)
+    expect(matchesShortcut({ key: 'z', mod: true }, key({ key: 'Z', metaKey: true }), 'mac')).toBe(true)
+    expect(matchesShortcut({ key: 'Enter' }, key({ key: 'Enter' }), 'other')).toBe(true)
+    expect(matchesShortcut({ key: 'Enter' }, key({ key: 'enter' }), 'other')).toBe(false)
+    expect(matchesShortcut({ key: ' ' }, key({ key: ' ' }), 'other')).toBe(true)
   })
 })

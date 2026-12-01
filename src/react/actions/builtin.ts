@@ -3,8 +3,9 @@ import { createActionRegistry } from './registry.js'
 import type { EditorContextValue } from '../editor/editor-context.js'
 import { resolveSelectionScope } from '../editor/selection-scope.js'
 import { createCropPatches } from '../crop/crop-document.js'
-import { canApplyWarp } from '../warp/warp-session.js'
-import { hasTextureChange } from '../texture/texture-session.js'
+import { canApplyWarp, type WarpSessionStatus } from '../warp/warp-session.js'
+import { hasTextureChange, type TextureSessionStatus } from '../texture/texture-session.js'
+import { warpEntryGate, textureEntryGate, type LayerEntryFailure } from './layer-entry.js'
 
 const NO_UNDO_HISTORY = 'editor.menu.reason.noUndoHistory'
 const NO_REDO_HISTORY = 'editor.menu.reason.noRedoHistory'
@@ -13,6 +14,9 @@ const NO_CROP_FRAME = 'editor.menu.reason.noCropFrame'
 const NO_WARP_CHANGE = 'editor.menu.reason.noWarpChange'
 const NO_TEXTURE_CHANGE = 'editor.menu.reason.noTextureChange'
 const NO_IMAGE_LAYER = 'editor.menu.reason.noImageLayer'
+const LAYER_LOCKED = 'editor.menu.reason.layerLocked'
+const CROP_IN_PLACE = 'tool.canvasforge.builtin.crop.inPlace'
+const CROP_INVALID = 'tool.canvasforge.builtin.crop.invalid'
 const WARP_UNAVAILABLE = 'editor.menu.reason.warpUnavailable'
 const TEXTURE_UNAVAILABLE = 'editor.menu.reason.textureUnavailable'
 const WARP_ACTIVE = 'editor.menu.reason.warpActive'
@@ -32,19 +36,54 @@ function selectionAvailable(context: EditorContextValue): boolean {
 }
 
 /**
- * 变形/贴图的入口目标：编辑目标图层或选区里必须有一个图片图层。
+ * 入口失败原因 → 禁用理由 key。
  *
- * 与 beginWarp() / beginTexture() 的解析顺序一致（编辑目标优先，再看选区），
- * 否则菜单会亮着、点了却只弹一句「请先选中图层」。
+ * 「先选中图层」与「图层锁了」「源是 SVG」是三种不同的处境，用一句话糊过去会让用户
+ * 反复点同一项。只有确实没有图片图层时才说"选图层"。
  */
-function hasImageTarget(context: EditorContextValue): boolean {
-  const candidateIds = [context.editTarget?.layerId, ...context.selection]
-  return candidateIds.some((id) => typeof id === 'string' && context.document.layers[id]?.type === 'image')
+function entryReasonKey(failure: LayerEntryFailure | undefined, unsupportedKey: string): string {
+  if (failure === 'noImageLayer') return NO_IMAGE_LAYER
+  if (failure === 'layerLocked') return LAYER_LOCKED
+  return unsupportedKey
 }
 
 /** 会话里是否已有进行中的草稿（editing/applying）；applied 允许重新进入。 */
-function draftOpen(status: string): boolean {
+function draftOpen(status: WarpSessionStatus | TextureSessionStatus): boolean {
   return status === 'editing' || status === 'applying'
+}
+
+/** 裁切补丁的失败原因 → 参数栏用的同一批文案。 */
+function cropReasonKey(reason: string | undefined): string {
+  return reason === 'in-place' ? CROP_IN_PLACE : CROP_INVALID
+}
+
+/**
+ * 「为什么现在不能应用裁切」——参数栏与菜单共用这一个判定。
+ *
+ * 注意不能用 `cropNoticeKey` 当理由：它只在 applyCrop() 失败时才写，草稿还没尝试过应用
+ * 的时候是 null，于是禁用提示会说「没有裁切草稿」——可草稿明明在，只是原地裁切/矩形非法。
+ * 这里直接从 createCropPatches 的 reason 派生，和参数栏的 notice 用的是同一批 key。
+ */
+function cropRejectionReason(context: EditorContextValue): string | undefined {
+  if (context.trimEditing) return TRIM_EDITING
+  if (context.cropFrame === null) return NO_CROP_FRAME
+  const patch = createCropPatches(context.document, context.cropFrame)
+  if (patch.applied) return undefined
+  return cropReasonKey(patch.reason)
+}
+
+/** 变形入口不可用的理由；与 beginWarp() 的实际判定同源。 */
+function warpRejectionReason(context: EditorContextValue): string | undefined {
+  if (draftOpen(context.warpSession.status)) return WARP_ACTIVE
+  const gate = warpEntryGate(context)
+  return gate.enabled ? undefined : entryReasonKey(gate.failure, WARP_UNAVAILABLE)
+}
+
+/** 贴图入口不可用的理由；与 beginTexture() 的实际判定同源。 */
+function textureRejectionReason(context: EditorContextValue): string | undefined {
+  if (draftOpen(context.textureSession.status)) return TEXTURE_ACTIVE
+  const gate = textureEntryGate(context)
+  return gate.enabled ? undefined : entryReasonKey(gate.failure, TEXTURE_UNAVAILABLE)
 }
 
 /**
@@ -127,15 +166,8 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
        * 原地裁切（矩形 == 整幅画布）与非法矩形都返回 applied: false，
        * 这里必须与参数栏的 canApply 用同一个判定，否则菜单亮着、点了只写一条提示。
        */
-      isEnabled: (context) => {
-        if (context.cropFrame === null || context.trimEditing) return false
-        return createCropPatches(context.document, context.cropFrame).applied
-      },
-      disabledReason: (context) => {
-        if (context.trimEditing) return TRIM_EDITING
-        if (context.cropFrame === null) return undefined
-        return context.cropNoticeKey ?? NO_CROP_FRAME
-      },
+      isEnabled: (context) => cropRejectionReason(context) === undefined,
+      disabledReason: cropRejectionReason,
       run: async (context) => {
         const applied = await context.applyCrop()
         if (!applied) throw new Error(context.cropNoticeKey ?? NO_CROP_FRAME)
@@ -155,20 +187,12 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       group: 'layer',
       disabledReasonKey: WARP_ACTIVE,
       /*
-       * 与图层右键菜单同一套前置条件：图片图层 + processor 具备 local-warp + 没有进行中的草稿。
-       * applied 允许重新进入——成功应用后没有别的动作会把会话拉回 idle。
+       * 与 beginWarp() 和图层右键菜单同一套前置条件：可重采样的目标图层 + 后端实现并声明
+       * local-warp + 没有进行中的草稿。applied 允许重新进入——成功应用后没有别的动作会
+       * 把会话拉回 idle。
        */
-      isEnabled: (context) => (
-        hasImageTarget(context)
-        && context.processor?.capabilities.has('local-warp') === true
-        && !draftOpen(context.warpSession.status)
-      ),
-      disabledReason: (context) => {
-        if (!hasImageTarget(context)) return NO_IMAGE_LAYER
-        if (context.processor?.capabilities.has('local-warp') !== true) return WARP_UNAVAILABLE
-        if (draftOpen(context.warpSession.status)) return WARP_ACTIVE
-        return undefined
-      },
+      isEnabled: (context) => warpRejectionReason(context) === undefined,
+      disabledReason: warpRejectionReason,
       run: (context) => {
         if (!context.beginWarp()) {
           throw new Error(context.warpSession.noticeKey ?? WARP_UNAVAILABLE)
@@ -204,17 +228,8 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       labelKey: 'editor.action.beginTexture',
       group: 'layer',
       disabledReasonKey: TEXTURE_ACTIVE,
-      isEnabled: (context) => (
-        hasImageTarget(context)
-        && context.processor?.capabilities.has('texture-composite') === true
-        && !draftOpen(context.textureSession.status)
-      ),
-      disabledReason: (context) => {
-        if (!hasImageTarget(context)) return NO_IMAGE_LAYER
-        if (context.processor?.capabilities.has('texture-composite') !== true) return TEXTURE_UNAVAILABLE
-        if (draftOpen(context.textureSession.status)) return TEXTURE_ACTIVE
-        return undefined
-      },
+      isEnabled: (context) => textureRejectionReason(context) === undefined,
+      disabledReason: textureRejectionReason,
       run: (context) => context.openTexturePicker(),
     },
     {

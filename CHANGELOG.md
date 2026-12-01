@@ -17,13 +17,18 @@
   变形开始/应用/取消、贴图开始/应用/取消、四种背景预览。禁用状态带理由键，宿主可解释置灰原因。
 - `MenuBar`：Edit / Select / Image / Layer / View 五个菜单，WAI-ARIA `menubar` 键盘模型
   （左右切菜单、上下循环、Home/End、Esc 收起并回焦），禁用项与未注册动作都以可见的禁用行呈现。
-- 快捷键展示：`formatShortcut` 按平台输出 `⇧⌘Z` 或 `Ctrl+Shift+Z`；菜单项右侧显示，不参与按键捕获。
+- 快捷键展示与分发：`formatShortcut` 按平台输出 `⇧⌘Z` 或 `Ctrl+Shift+Z`，菜单项右侧显示；`matchesShortcut`
+  让菜单栏按同一份 `ActionDescriptor.shortcut` 真正接住按键（只处理没人认领的组合，见下）。
 - Host 覆盖：`WorkspaceShell` / `EditorWorkspace` 的 `showMenuBar` 与 `actionRegistry`。
 - 文案：`editor.action.*` 与 `editor.menu.*` 中英双语，禁用理由逐条可解释。
 - `ActionDescriptor.disabledReason`：同一动作按状态给不同理由（例如应用裁切在 Trim 编辑中提示"用错入口"、
   无草稿时提示"没草稿"），优先于静态 `disabledReasonKey`。
 - `MenuBar` 的 `onActionError`：动作失败由宿主接管上报，缺省写 `console.error`；
   `MenuBar` / `APPLICATION_MENUS` / `collectMenuActionIds` 从包入口导出，宿主自建顶栏可复用同一份菜单模型。
+- `src/react/actions/layer-entry.ts`：变形/贴图入口判定（`warpEntryGate` / `textureEntryGate` /
+  `checkLayerEntry` / `resolveEntryLayerId`），菜单、动作注册表与图层右键菜单共用同一份，
+  同时校验 capability 与可选方法，且在 render 期间不抛错。
+- `MenuBar` 的快捷键分发器：Host 注入的动作只要写了 `shortcut` 就能被按到，不再只有菜单可点。
 
 ### Changed
 
@@ -46,7 +51,8 @@
 - 变形/贴图入口的门禁与图层右键菜单对齐：需要图片图层、processor 具备对应能力、且没有进行中的草稿；
   `applied` 之后允许重新进入；`apply` 改用参数栏同一个「有没有净变化」判定；`beginWarp()` 失败时抛错而不是静默。
 - `image.crop.apply` 改用 `createCropPatches(...).applied` 判定（原地裁切/非法矩形不再亮着），
-  禁用理由直接复用 `cropNoticeKey`，并且不再把 Enter 声明成全局快捷键。
+  禁用理由改为从补丁的 `reason` 派生（`crop.inPlace` / `crop.invalid`），不再复用 `cropNoticeKey`——
+  后者只在 `applyCrop()` 失败后才写，草稿还在时会说「没有裁切草稿」；并且不再把 Enter 声明成全局快捷键。
 - `select.deselect` 取消门禁（幂等操作），`select.all/invert` 改用与 `selectionCommands` 同一份
   `resolveSelectionScope` 解析（新增模块），不再自己维护一份更弱的拷贝。
 - 参数栏入口提示不再"粘住"：变形/贴图的失败提示只在两边都没有进行中的草稿时占用参数栏，
@@ -57,7 +63,20 @@
 - 菜单缺省注册表改为每个工作台自建一份（`builtinActionRegistry` 仍是可显式共享的单例），
   `listByGroup()` 也按 revision 缓存，可以被安全地当作 `useSyncExternalStore` 快照。
 - 菜单样式选择器加上 `.canvasforge-menu-bar` / `.canvasforge-menu-popover` 前缀：
-  否则会被工作台通用的 `button` 规则（0,1,1）压过，菜单项变回带边框的按钮、禁用态透明度也不对。
+  否则会被工作台通用的 `button` 规则（0,1,1）压过，菜单项变回带边框的按钮、禁用态透明度也不对；
+  菜单按钮本身的 `:hover` / `[aria-expanded]` / `:focus-visible` 同样需要前缀。
+- `runAction` 先校验 `isEnabled`：动作被禁用时 reject（带理由）而不是执行。它是包入口的公开 API，
+  缺这一道时任何调用方都能绕过门禁触发 `image.crop.apply` 这类破坏性动作。
+- 变形/贴图入口不再只看 `capabilities`：processor 声明了 `local-warp` 却没实现 `localWarp()` 时
+  草稿开得出来、应用时才失败，现在在入口就拒绝；图层右键菜单与动作注册表不再各自维护判定。
+- 快捷键分发不会执行两遍：内建组合由 provider 在捕获阶段 `preventDefault`，菜单栏的冒泡监听因此让开；
+  文本录入控件、长按重复、禁用动作都不抢按键；嵌套工作台（Mask 弹窗）有自己的作用域，外层不越界。
+- `crop-options` 的捕获阶段监听只让开菜单栏里的回车/空格，Esc 继续落到「取消裁切/退出 Trim」——
+  此前菜单收起、焦点回到菜单按钮后按 Esc 完全没有反应。
+- 参数栏入口提示互斥：`applied` 也算空闲，`beginWarp` / `beginTexture` 失败时先清掉另一侧的 `noticeKey`，
+  两条提示不会再互相压住或永久占住参数栏。
+- 快捷键提示文字改用 CSS 变量 `--canvasforge-hint`（暗色 `#8a867e`、浅色 `#666666`）：
+  原 `#888` 在白底约 3.5:1，不到 WCAG AA。
 
 ### Docs
 
@@ -67,6 +86,9 @@
 ## [0.2.0-alpha] - 2026-12-01
 
 主题：编辑历史从"能撤销"变成"能看清、能跳转、能合并"。
+
+> 发布说明：0.2.0-alpha 合入 `dev` 后未单独发布到 npm，与 0.3.0-alpha 一并发布；
+> npm 上的版本序列是 `0.1.2-alpha → 0.3.0-alpha`，本条目保留其变更记录。
 
 ### Added
 

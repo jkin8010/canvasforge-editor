@@ -118,6 +118,31 @@ describe('ActionRegistry', () => {
     await expect(runAction(failing, context)).rejects.toThrow('boom')
   })
 
+  it('refuses to run a disabled action through the public helper', async () => {
+    // runAction 是公开 API：绕过 isEnabled 就等于绕过菜单/参数栏的全部门禁，
+    // 其中 image.crop.apply 是破坏性的。禁用时必须 reject，且不能碰 run。
+    const run = vi.fn()
+    const guarded = action('image.crop.apply', {
+      isEnabled: () => false,
+      disabledReasonKey: 'editor.menu.reason.cropUnavailable',
+      run,
+    })
+    await expect(runAction(guarded, context)).rejects.toThrow('editor.menu.reason.cropUnavailable')
+    expect(run).not.toHaveBeenCalled()
+
+    // disabledReason 是状态相关的，优先于静态 key（菜单标题用的就是这个理由）。
+    const dynamic = action('layer.warp.begin', {
+      isEnabled: () => false,
+      disabledReasonKey: 'editor.menu.reason.warpActive',
+      disabledReason: () => 'editor.menu.reason.layerLocked',
+    })
+    await expect(runAction(dynamic, context)).rejects.toThrow('editor.menu.reason.layerLocked')
+
+    // 没有理由可说时给一句可读的兜底，而不是空 message。
+    await expect(runAction(action('edit.undo', { isEnabled: () => false }), context))
+      .rejects.toThrow('Action "edit.undo" is disabled')
+  })
+
   it('caches listByGroup so it can be used as a store snapshot', () => {
     const registry = createActionRegistry(createBuiltinActions())
     // 调用方常把 () => registry.listByGroup(g) 直接交给 useSyncExternalStore：

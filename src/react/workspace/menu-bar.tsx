@@ -9,6 +9,7 @@ import {
   formatShortcut,
   isActionChecked,
   isActionEnabled,
+  matchesShortcut,
   runAction,
   type ActionDescriptor,
   type ActionRegistry,
@@ -75,10 +76,24 @@ export function MenuBar({
   const registryRevision = useSyncExternalStore(
     useCallback((listener: () => void) => registry.subscribe(listener), [registry]),
     () => registry.revision,
+    /* getServerSnapshot：SSR/水合时没有订阅，也没有 revision 变化，返回同一个数就够。 */
+    () => registry.revision,
   )
 
   const focusMenuButton = useCallback((menuId: string) => {
     buttonRefs.current.get(menuId)?.focus()
+  }, [])
+
+  /** 把焦点送进某个菜单的首/末个可用项；没有可聚焦项时返回 false。 */
+  const focusPopoverItem = useCallback((menuId: string, which: 'first' | 'last'): boolean => {
+    const popover = barRef.current?.querySelector<HTMLElement>(
+      '[data-canvasforge-menu-popover="' + menuId + '"]',
+    )
+    const items = popover?.querySelectorAll<HTMLButtonElement>(MENU_ITEM_SELECTOR)
+    if (items === undefined || items.length === 0) return false
+    const target = which === 'last' ? items[items.length - 1] : items[0]
+    target?.focus()
+    return target !== undefined
   }, [])
 
   const closeMenu = useCallback((restoreFocusTo?: string) => {
@@ -117,20 +132,14 @@ export function MenuBar({
      * 只有"从关闭状态打开"才把焦点送进列表。否则左右切换会被列表抢走焦点。
      */
     if (previous !== null && openFocusRef.current === 'first') return
-    const popover = barRef.current?.querySelector<HTMLElement>(
-      '[data-canvasforge-menu-popover="' + openMenuId + '"]',
-    )
-    const items = popover?.querySelectorAll<HTMLButtonElement>(MENU_ITEM_SELECTOR)
-    const target = items === undefined || items.length === 0
-      ? undefined
-      : (openFocusRef.current === 'last' ? items[items.length - 1] : items[0])
     /*
      * 无论有没有可聚焦项都要复位：整菜单全禁用（例如没有裁切草稿时的 Image 菜单）
      * 若把 'last' 留到下一次展开，之后的左右切换会把焦点拽进新菜单的最后一项。
      */
+    const which = openFocusRef.current
     openFocusRef.current = 'first'
-    target?.focus()
-  }, [openMenuId])
+    focusPopoverItem(openMenuId, which)
+  }, [focusPopoverItem, openMenuId])
 
   const activate = useCallback((menuId: string, descriptor: ActionDescriptor) => {
     setOpenMenuId(null)
@@ -143,6 +152,55 @@ export function MenuBar({
       console.error('[canvasforge] action "' + descriptor.id + '" failed', error)
     })
   }, [editor, focusMenuButton, onActionError])
+
+
+  /*
+   * 快捷键分发：菜单右侧画出来的 ⌘Z 必须真的能按。
+   *
+   * 只给"没人认领"的组合兜底。EditorProvider 的全局快捷键监听装在 window 的捕获阶段，
+   * 并且会 preventDefault 掉 undo/redo/选区/删除这些内建组合；捕获先于冒泡，所以这些组合
+   * 到本监听时已被标成 defaultPrevented，不会再执行第二遍。Host 注入的动作（快捷键是菜单
+   * 唯一入口的那种）才会落到这里——正是"菜单写着快捷键、按下去没反应"的那一类。
+   *
+   * 作用域判定：菜单条只对自己所在的工作台负责。嵌套的蒙版编辑弹窗是另一个
+   * data-canvasforge-workspace-scope，焦点在那边时本监听必须让开，否则会去改外层文档。
+   */
+  useEffect(() => {
+    const isTextEntry = (target: EventTarget | null): boolean => {
+      if (!(target instanceof HTMLElement)) return false
+      if (target.isContentEditable || target.tagName === 'TEXTAREA') return true
+      if (target.tagName !== 'INPUT') return false
+      const type = (target as HTMLInputElement).type
+      return type === '' || /^(text|search|email|url|tel)$/.test(type)
+    }
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.defaultPrevented || event.repeat) return
+      if (!event.metaKey && !event.ctrlKey && !event.altKey) return
+      if (isTextEntry(event.target)) return
+      const ownScope = barRef.current?.closest('[data-canvasforge-workspace-scope]') ?? null
+      const active = document.activeElement
+      if (ownScope !== null && active instanceof Element) {
+        const activeScope = active.closest('[data-canvasforge-workspace-scope]')
+        if (activeScope !== null && activeScope !== ownScope) return
+      }
+      const descriptor = registry.list().find((action) => (
+        action.shortcut !== undefined && matchesShortcut(action.shortcut, event, shortcutPlatform)
+      ))
+      if (descriptor === undefined) return
+      /* 禁用时不抢按键：浏览器/系统该有的行为（比如 ⌘A 全选文本）仍然可用。 */
+      if (!isActionEnabled(descriptor, editor)) return
+      event.preventDefault()
+      void runAction(descriptor, editor).catch((error: unknown) => {
+        if (onActionError) {
+          onActionError(error, descriptor.id)
+          return
+        }
+        console.error('[canvasforge] action "' + descriptor.id + '" failed', error)
+      })
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [editor, onActionError, registry, registryRevision, shortcutPlatform])
 
   const handleBarKeyDown = useCallback((event: ReactKeyboardEvent<HTMLDivElement>) => {
     const ids = APPLICATION_MENUS.map((menu) => menu.id)
@@ -168,17 +226,14 @@ export function MenuBar({
        * 也不会重跑——键盘用户就卡在按钮上。这种情况直接手动把焦点送进列表。
        */
       if (openMenuId === focused) {
-        const popover = barRef.current?.querySelector<HTMLElement>(
-          '[data-canvasforge-menu-popover="' + focused + '"]',
-        )
-        const items = popover?.querySelectorAll<HTMLButtonElement>(MENU_ITEM_SELECTOR)
-        const target = items === undefined || items.length === 0
-          ? undefined
-          : (entering === 'last' ? items[items.length - 1] : items[0])
-        if (target !== undefined) {
-          target.focus()
-          return
-        }
+        /*
+         * 这里必须无条件 return：菜单已经展开时 setOpenMenuId 是同一个值，React 会 bail out，
+         * 展开后的焦点 effect 不会重跑。若菜单此刻全禁用（没有可聚焦项）还往下走，
+         * 就会把 openFocusRef 留成 'last' 且没人消费它——下一次左右切换时焦点会莫名其妙
+         * 跳进新菜单的最后一项。没有可聚焦项时什么都不做，也不改 ref。
+         */
+        focusPopoverItem(focused, entering)
+        return
       }
       openFocusRef.current = entering
       setFocusMenuId(focused)
@@ -199,7 +254,7 @@ export function MenuBar({
     if (openMenuId !== null) setOpenMenuId(nextId)
     setFocusMenuId(nextId)
     focusMenuButton(nextId)
-  }, [closeMenu, focusMenuButton, openMenuId])
+  }, [closeMenu, focusMenuButton, focusPopoverItem, openMenuId])
 
   const handlePopoverKeyDown = useCallback((menu: ApplicationMenu) => (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const enabledItems = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(MENU_ITEM_SELECTOR))

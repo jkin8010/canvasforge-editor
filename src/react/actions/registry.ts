@@ -138,6 +138,16 @@ export function isActionChecked(action: ActionDescriptor, context: EditorContext
  * 否则它会从 click handler 里直接冒出去，绕过调用方的 catch。
  */
 export function runAction(action: ActionDescriptor, context: EditorContextValue): Promise<void> {
+  /*
+   * 门禁在这里再查一次：MenuBar 已经查过，但 runAction 是公开 API，命令面板与
+   * 快捷键分发器都会走它。少了这一步，新的调用路径就能绕过 isEnabled 直接执行
+   * 被禁用的动作——最危险的是 image.crop.apply，它的门禁存在的意义就是防止
+   * Trim 期间或原地矩形上执行破坏性裁切。
+   */
+  if (!isActionEnabled(action, context)) {
+    const reasonKey = action.disabledReason?.(context) ?? action.disabledReasonKey
+    return Promise.reject(new Error(reasonKey ?? 'Action "' + action.id + '" is disabled'))
+  }
   try {
     return Promise.resolve(action.run(context))
   } catch (error) {

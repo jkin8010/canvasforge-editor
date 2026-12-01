@@ -248,18 +248,23 @@ cacheManage: {
       reason: {
         noUndoHistory: 'Nothing to undo.',
         noRedoHistory: 'Nothing to redo.',
-        /* 唯一会禁用的情形是「蒙版作用域 + 该图层还没有蒙版资产」，别叫用户去选图层。 */
-        noSelectionTarget: 'This layer has no mask to select on yet — add a mask or switch editing scope.',
+        /*
+         * 这里能出现的两种情形都跟"选图层"无关：图层还没有蒙版资产，或者有蒙版但资产缺宽高
+         * （resolveSelectionScope 需要尺寸才能建蒙版作用域）。所以文案指向"蒙版"而不是"选区"。
+         */
+        noSelectionTarget: 'No mask selection is available on this layer yet — add a mask, or switch the editing scope.',
         noCropFrame: 'No crop draft is active.',
         trimEditing: 'Trim editing is active — use the Trim apply or clear action instead.',
         noImageLayer: 'Select an image layer first.',
+        layerLocked: 'This layer is locked — unlock it before editing pixels.',
         warpUnavailable: 'Local warp is unavailable in this build (the processor lacks the local-warp capability).',
         warpActive: 'A local warp draft is already open.',
-        noWarpDraft: 'No local warp draft to apply.',
+        /* 这个 key 也用在「取消变形」上（含 applying 期间），所以不能说"没有草稿可应用"。 */
+        noWarpDraft: 'No local warp draft is open.',
         noWarpChange: 'Drag at least one grid point before applying the warp.',
         textureUnavailable: 'Texture is unavailable in this build (the processor lacks the texture-composite capability).',
         textureActive: 'A texture draft is already open.',
-        noTextureDraft: 'No texture draft to apply.',
+        noTextureDraft: 'No texture draft is open.',
         noTextureChange: 'Change the texture before applying it.',
         unregistered: 'Action "{action}" is not registered in this workspace.',
       },

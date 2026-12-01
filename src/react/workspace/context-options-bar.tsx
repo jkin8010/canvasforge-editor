@@ -1253,15 +1253,15 @@ export function ContextOptionsBar({
             但提示会一直留着（reducer 只在 begin/cancel/applied 清它），所以这里必须要求
             两个会话都没有进行中的草稿：否则一次旧失败会永久压住贴图/变形的参数栏。
           */}
-          {isSessionIdle(editor.warpSession.status) && editor.textureSession.status === 'idle' && editor.warpSession.noticeKey ? (
+          {isSessionIdle(editor.warpSession.status) && isSessionIdle(editor.textureSession.status) && editor.warpSession.noticeKey ? (
             <span className="canvasforge-selection-options-error" role="alert" data-canvasforge-warp-entry-error>
               {t(editor.warpSession.noticeKey)}
             </span>
-          ) : editor.textureSession.status === 'idle' && isSessionIdle(editor.warpSession.status) && editor.textureSession.noticeKey ? (
+          ) : isSessionIdle(editor.textureSession.status) && isSessionIdle(editor.warpSession.status) && editor.textureSession.noticeKey ? (
             <span className="canvasforge-selection-options-error" role="alert" data-canvasforge-texture-entry-error>
               {t(editor.textureSession.noticeKey)}
             </span>
-          ) : editor.textureSession.status !== 'idle' && editor.textureSession.status !== 'applied' ? (
+          ) : !isSessionIdle(editor.textureSession.status) ? (
             <TextureOptionsBar
               state={editor.textureSession}
               onChangeProjection={(projection) => editor.dispatchTexture({ type: 'setProjection', projection })}
@@ -1285,7 +1285,7 @@ export function ContextOptionsBar({
               onApply={() => { void editor.applyTexture() }}
               onCancel={() => editor.cancelTexture()}
             />
-          ) : editor.warpSession.status !== 'idle' && editor.warpSession.status !== 'applied' ? (
+          ) : !isSessionIdle(editor.warpSession.status) ? (
             <WarpOptionsBar
               state={editor.warpSession}
               selectedControlId={editor.warpControlId}

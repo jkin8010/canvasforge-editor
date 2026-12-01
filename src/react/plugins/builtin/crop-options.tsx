@@ -4,6 +4,19 @@ import { useEditor } from '../../editor/editor-context.js'
 import { constrainCropRectToAspect, createCropPatches, type CropRect } from '../../crop/crop-document.js'
 import { createTrimPatches, readTrim } from '../../crop/trim-document.js'
 
+/**
+ * 这个按键是否属于菜单栏自己的激活语义（回车/空格）。
+ *
+ * 本组件的监听在 window 捕获阶段，会先于菜单项的 click 跑：菜单里按回车若不在这里让开，
+ * 执行的就是破坏性的『应用裁切』，而不是被聚焦的那一项。
+ * 只让开回车与空格——Esc 必须继续落到取消裁切/退出 Trim，因为菜单收起后焦点还在菜单按钮上。
+ */
+export function defersToMenuBar(event: Pick<KeyboardEvent, 'key' | 'target'>): boolean {
+  if (event.key !== 'Enter' && event.key !== ' ') return false
+  const target = event.target
+  return target instanceof Element && target.closest('.canvasforge-menu-bar') !== null
+}
+
 /** CUT-07：裁切参数栏（X/Y/宽/高、比例锁定、应用/取消、Enter/Esc）。 */
 export function CropToolOptions(): React.ReactNode {
   const { t } = useI18n()
@@ -40,9 +53,12 @@ export function CropToolOptions(): React.ReactNode {
        * 菜单栏里的回车/空格属于「激活菜单项」，不是「应用裁切」。
        * 这里是 window 捕获阶段，会先于菜单项的 click 跑，所以必须自己让开——
        * 否则键盘用户打开 Edit 菜单按回车，执行的是破坏性的裁切而不是 Undo。
+       *
+       * 只让开这两个键：菜单收起后 MenuBar 会把焦点还给菜单按钮，此时焦点仍在
+       * .canvasforge-menu-bar 里，Escape 必须继续落到下面的「取消裁切/退出 Trim」，
+       * 否则键盘用户关掉菜单后再按 Esc 就彻底没反应了。
        */
-      const target = event.target
-      if (target instanceof Element && target.closest('.canvasforge-menu-bar') !== null) return
+      if (defersToMenuBar(event)) return
       if (trimEditing) {
         if (event.key === 'Enter') {
           event.preventDefault()

@@ -87,16 +87,35 @@ describe('builtin action guards', () => {
   })
 
   it('gates warp and texture entry the way the layer context menu does', () => {
+    // createWarpEntry 需要 id 与 metadata.revision 建草稿基线。
     const imageLayer = {
+      id: 'doc',
+      metadata: { revision: 1 },
       canvas: { width: 8, height: 8 },
       layers: { a: { type: 'image', assetId: 'src' } },
       assets: { src: { width: 8, height: 8 } },
     }
-    const capable = { capabilities: new Set(['local-warp', 'texture-composite']) }
+    // capability 与可选方法是分开声明的：入口判定两者都要查（后端可能声明了能力却没实现方法）。
+    const capable = {
+      capabilities: new Set(['local-warp', 'texture-composite']),
+      localWarp: () => undefined,
+      textureComposite: () => undefined,
+    }
     // 没有选中图片图层：菜单不能亮（beginWarp 只会弹一句提示）。
     expect(enabled('layer.warp.begin', context({ processor: capable }))).toBe(false)
     // 没有能力：workspaces 里这些入口本来就不该出现。
     expect(enabled('layer.warp.begin', context({ document: imageLayer, processor: { capabilities: new Set() }, selection: ['a'] }))).toBe(false)
+    // 声明了 capability 但没实现方法：草稿开得出来、应用时才失败，必须在入口就拦住。
+    expect(enabled('layer.warp.begin', context({
+      document: imageLayer,
+      processor: { capabilities: new Set(['local-warp']) },
+      selection: ['a'],
+    }))).toBe(false)
+    expect(enabled('layer.texture.begin', context({
+      document: imageLayer,
+      processor: { capabilities: new Set(['texture-composite']) },
+      selection: ['a'],
+    }))).toBe(false)
     expect(enabled('layer.warp.begin', context({ document: imageLayer, processor: capable, selection: ['a'] }))).toBe(true)
     expect(enabled('layer.texture.begin', context({ document: imageLayer, processor: capable, selection: ['a'] }))).toBe(true)
     // applying 期间不能开新草稿；applied 之后必须能重新进入（否则一次成功就永久禁用）。

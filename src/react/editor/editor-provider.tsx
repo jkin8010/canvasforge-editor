@@ -1216,6 +1216,12 @@ export function EditorProvider({
         noDimension: 'editor.warp.notice.failed',
         svgSource: 'editor.warp.notice.failed',
       }
+      /*
+       * 两个会话的入口提示都渲染在同一条参数栏里，旧提示不会被 reducer 自动清。
+       * 新失败必须先清掉另一侧的提示，否则「最新一次失败」可能被一条更老的提示盖住，
+       * 用户看到的理由与刚才点的菜单项对不上。
+       */
+      setTextureState((state) => textureSessionReducer(state, { type: 'notice', noticeKey: null }))
       setWarpState((state) => warpSessionReducer(state, {
         type: 'notice',
         noticeKey: reasonKey[entry.reason] ?? 'editor.warp.notice.failed',
@@ -1300,6 +1306,7 @@ export function EditorProvider({
     const candidateIds = [editTarget?.layerId, ...selection].filter((id): id is string => typeof id === 'string')
     const layerId = candidateIds.find((id) => current.layers[id]?.type === 'image')
     if (!layerId) {
+      setWarpState((state) => warpSessionReducer(state, { type: 'notice', noticeKey: null }))
       setTextureState((state) => textureSessionReducer(state, { type: 'notice', noticeKey: 'editor.texture.notice.noLayer' }))
       return false
     }
@@ -1307,6 +1314,7 @@ export function EditorProvider({
     const width = asset?.width ?? 0
     const height = asset?.height ?? 0
     if (!(width > 0 && height > 0)) {
+      setWarpState((state) => warpSessionReducer(state, { type: 'notice', noticeKey: null }))
       setTextureState((state) => textureSessionReducer(state, { type: 'notice', noticeKey: 'editor.texture.notice.failed' }))
       return false
     }
@@ -1325,6 +1333,7 @@ export function EditorProvider({
         svgSource: 'editor.texture.notice.svgSource',
         missingDimension: 'editor.texture.notice.failed',
       }
+      setWarpState((state) => warpSessionReducer(state, { type: 'notice', noticeKey: null }))
       setTextureState((state) => textureSessionReducer(state, {
         type: 'notice',
         noticeKey: reasonKey[entry.reason] ?? 'editor.texture.notice.failed',

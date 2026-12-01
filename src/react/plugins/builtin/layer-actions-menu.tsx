@@ -22,6 +22,7 @@ import { ContextMenu, type ContextMenuItem } from '../../components/context-menu
 import { AssetResolver } from '../../../core/index.js'
 import { createTrimLayerPatches } from '../../layers/trim-png-layer.js'
 import { ensureBuiltinTextureAsset } from '../../texture/builtin-texture.js'
+import { textureEntryGate, warpEntryGate } from '../../actions/layer-entry.js'
 import { useI18n } from '../../../i18n/index.js'
 
 /** 图层右键菜单的 i18n key（归属 Layers 面板命名空间）。 */
@@ -85,6 +86,7 @@ export function LayerActionsMenu({
   config?: LayerActionsMenuConfig
 }): React.ReactNode {
   const { t } = useI18n()
+  const editor = useEditor()
   const { document, getCurrentDocument, selection, setSelection, pixelSelection, setPixelSelection, selectionDraft, applyPatches, applyProcessorResult, processor, engine, channelPreview, setChannelPreview, clearChannelPreview, selectionCommands, setActiveTool, beginWarp, warpSession, beginTexture, textureSession } = useEditor()
   const [processing, setProcessing] = useState(false)
   const [closed, setClosed] = useState(false)
@@ -397,8 +399,13 @@ export function LayerActionsMenu({
       id: 'local-warp',
       label: t(`${MENU_KEY}.localWarp`),
       dataAction: 'local-warp',
-      disabled: !processor?.localWarp || !processor.capabilities.has('local-warp') || processing || warpSession.status === 'editing',
-      title: !processor?.localWarp || !processor.capabilities.has('local-warp')
+      /*
+       * 门禁与 builtin.ts 的 layer.warp.begin、以及 beginWarp() 本身同源（warpEntryGate）：
+       * 三处各写一份的话，"右键菜单能点、Application Menu 灰着"这种分叉迟早会出现。
+       * processing 是右键菜单自己的并发保护（有任务在跑时不许开新草稿），不在 gate 里。
+       */
+      disabled: !warpEntryGate(editor, selectedLayer.id).enabled || processing || warpSession.status === 'editing',
+      title: !warpEntryGate(editor, selectedLayer.id).enabled
         ? t(`${MENU_KEY}.localWarpUnavailableHint`)
         : t(`${MENU_KEY}.localWarpHint`),
       onSelect: () => {
@@ -412,8 +419,8 @@ export function LayerActionsMenu({
       id: 'apply-texture',
       label: t(`${MENU_KEY}.applyTexture`),
       dataAction: 'apply-texture',
-      disabled: !processor?.textureComposite || !processor.capabilities.has('texture-composite') || processing || textureSession.status === 'editing',
-      title: !processor?.textureComposite || !processor.capabilities.has('texture-composite')
+      disabled: !textureEntryGate(editor, selectedLayer.id).enabled || processing || textureSession.status === 'editing',
+      title: !textureEntryGate(editor, selectedLayer.id).enabled
         ? t(`${MENU_KEY}.localWarpUnavailableHint`)
         : t(`${MENU_KEY}.applyTextureHint`),
       onSelect: () => {

@@ -250,18 +250,20 @@ cacheManage: {
       reason: {
         noUndoHistory: '没有可撤销的操作。',
         noRedoHistory: '没有可重做的操作。',
-        /* 唯一会禁用的情形是「蒙版作用域 + 该图层还没有蒙版资产」，别叫用户去选图层。 */
-        noSelectionTarget: '这个图层还没有蒙版可选——请先添加蒙版，或切换编辑作用域。',
+        /* 与 en-US 同步：要么没有蒙版资产，要么蒙版资产缺宽高，都不该叫用户去"选图层"。 */
+        noSelectionTarget: '这个图层暂时没有可选的蒙版——请先添加蒙版，或切换编辑作用域。',
         noCropFrame: '当前没有裁切草稿。',
         trimEditing: '正在编辑 Trim：请改用 Trim 的「应用」或「清除」。',
         noImageLayer: '请先选中一个图片图层。',
+        layerLocked: '图层已锁定——请先解锁再改像素。',
         warpUnavailable: '当前构建不支持局部变形（processor 缺少 local-warp 能力）。',
         warpActive: '已经有一个局部变形草稿在进行中。',
-        noWarpDraft: '没有可应用的局部变形草稿。',
+        /* 同样用于「取消变形」（含 applying 期间），不能写成"没有草稿可应用"。 */
+        noWarpDraft: '当前没有进行中的局部变形草稿。',
         noWarpChange: '先拖动至少一个网格点，再应用变形。',
         textureUnavailable: '当前构建不支持贴图（processor 缺少 texture-composite 能力）。',
         textureActive: '已经有一个贴图草稿在进行中。',
-        noTextureDraft: '没有可应用的贴图草稿。',
+        noTextureDraft: '当前没有进行中的贴图草稿。',
         noTextureChange: '先修改贴图内容，再应用。',
         unregistered: '动作 "{action}" 没有在当前工作区注册。',
       },

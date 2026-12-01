@@ -339,4 +339,101 @@ describe('MenuBar', () => {
     fireEvent.keyDown(redo, { key: ' ' })
     await vi.waitFor(() => expect(editor.redo).toHaveBeenCalledTimes(1))
   })
+
+  /*
+   * 快捷键分发：菜单右侧画出来的组合必须真的能按。
+   * 内建组合由 EditorProvider 的捕获阶段处理并 preventDefault，所以这里只测
+   * "没人认领"的 Host 注入动作——那正是"菜单写着 ⌘J、按下去没反应"的一类。
+   */
+  it('runs an injected action from its shortcut', async () => {
+    const run = vi.fn()
+    const registry = createActionRegistry([
+      { id: 'host.export', labelKey: 'editor.action.export', group: 'edit', shortcut: { key: 'j', mod: true }, run },
+    ])
+    renderBar({ registry })
+
+    const event = fireEvent.keyDown(window, { key: 'j', metaKey: true })
+    await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1))
+    // 命中后必须 preventDefault：否则浏览器会继续处理这个组合（比如打开下载面板）。
+    expect(event).toBe(false)
+  })
+
+  it('leaves the key alone when the action is disabled', () => {
+    const run = vi.fn()
+    const registry = createActionRegistry([
+      {
+        id: 'host.export',
+        labelKey: 'editor.action.export',
+        group: 'edit',
+        shortcut: { key: 'j', mod: true },
+        disabledReasonKey: 'editor.menu.reason.noImageLayer',
+        isEnabled: () => false,
+        run,
+      },
+    ])
+    renderBar({ registry })
+    // 禁用时不抢按键：事件保持可传播，浏览器的默认行为仍然是用户的。
+    expect(fireEvent.keyDown(window, { key: 'j', metaKey: true })).toBe(true)
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('does not double-handle a combination someone already claimed', () => {
+    const run = vi.fn()
+    const registry = createActionRegistry([
+      { id: 'host.export', labelKey: 'editor.action.export', group: 'edit', shortcut: { key: 'j', mod: true }, run },
+    ])
+    renderBar({ registry })
+
+    // EditorProvider（或其他宿主监听器）已经 preventDefault 过：说明有人认领了。
+    const claimed = new KeyboardEvent('keydown', { key: 'j', metaKey: true, bubbles: true, cancelable: true })
+    claimed.preventDefault()
+    window.dispatchEvent(claimed)
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('ignores plain keys, repeats, and text entry', () => {
+    const run = vi.fn()
+    const registry = createActionRegistry([
+      { id: 'host.export', labelKey: 'editor.action.export', group: 'edit', shortcut: { key: 'j', mod: true }, run },
+    ])
+    const { view } = renderBar({ registry })
+
+    // 没有修饰键：不该当作快捷键。
+    fireEvent.keyDown(window, { key: 'j' })
+    // 长按重复触发：只认第一次。
+    fireEvent.keyDown(window, { key: 'j', metaKey: true, repeat: true })
+    // 文本录入：⌘J 在输入框里是系统行为（mac 上是"跳到最后一条通知"），不能抢。
+    const input = document.createElement('input')
+    input.type = 'text'
+    view.container.appendChild(input)
+    fireEvent.keyDown(input, { key: 'j', metaKey: true })
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('stays out of a nested workspace scope', () => {
+    const run = vi.fn()
+    const registry = createActionRegistry([
+      { id: 'host.export', labelKey: 'editor.action.export', group: 'edit', shortcut: { key: 'j', mod: true }, run },
+    ])
+    const { view } = renderBar({ registry })
+    // 外层工作台作用域：菜单条属于它。
+    view.container.setAttribute('data-canvasforge-workspace-scope', 'outer')
+    // 内嵌的蒙版弹窗是另一个作用域：焦点在那边时，外层菜单条必须让开。
+    const inner = document.createElement('div')
+    inner.setAttribute('data-canvasforge-workspace-scope', 'inner')
+    // div 默认可聚焦性为 false：不设 tabindex 时 .focus() 不生效，activeElement 还是 body。
+    inner.tabIndex = -1
+    view.container.appendChild(inner)
+    view.container.tabIndex = -1
+
+    inner.focus()
+    expect(document.activeElement).toBe(inner)
+    fireEvent.keyDown(window, { key: 'j', metaKey: true })
+    expect(run).not.toHaveBeenCalled()
+
+    // 焦点回到外层作用域后，同一个组合才归本菜单条管。
+    view.container.focus()
+    fireEvent.keyDown(window, { key: 'j', metaKey: true })
+    expect(run).toHaveBeenCalledTimes(1)
+  })
 });
