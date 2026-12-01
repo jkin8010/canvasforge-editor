@@ -1,8 +1,8 @@
 /**
  * 字体目录：文本图层可选字体清单。
  *
- * 来源：宿主应用旧版 layout 里注释掉的 fonts.font.im 引用（Google Fonts 国内镜像）。
- * 把那份 CSS 清单结构化成数据，避免「字体名靠用户手打」。
+ * 来源：一套 Google Fonts 的 CSS 清单（经 fonts.font.im 镜像下发），这里把它结构化成数据，
+ * 避免「字体名靠用户手打」。
  *
  * 两点约定：
  * 1. **CSS family 名就是这里的 key**：写入 TextLayer.fontFamily 的字符串必须能被

@@ -1,8 +1,8 @@
 /**
  * 字体加载：按需注入 Web Font 样式表。
  *
- * 与宿主应用旧版 layout 的做法保持一致（fonts.font.im 是 Google Fonts 的国内镜像，
- * 直连 fonts.googleapis.com 在部分网络下不可用），但改成**按需注入**而不是写死在 layout：
+ * fonts.font.im 是 Google Fonts 的公共镜像，直连 fonts.googleapis.com 在部分网络下不可用；
+ * 但这里改成**按需注入**而不是写死在页面里：
  * 编辑器组件可能被嵌进任意宿主页面，不应该假设宿主已经加载了字体。
  *
  * 三条约束：
@@ -24,11 +24,11 @@ export interface FontLoaderOptions {
   readonly container?: HTMLElement
 }
 
-/** 旧版 layout 里用的中文清单（css2 接口，支持可变字重）。 */
+/** 中文字体清单（css2 接口，支持可变字重）。 */
 export const FONT_IM_CJK_URL =
   'https://fonts.font.im/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@100..900&family=Noto+Serif+SC:wght@200..900&family=ZCOOL+KuaiLe&family=ZCOOL+XiaoWei&family=Zhi+Mang+Xing&display=swap'
 
-/** 旧版 layout 里用的拉丁清单。 */
+/** 拉丁字体清单（旧 css 接口，兼容老浏览器）。 */
 export const FONT_IM_LATIN_URL =
   'https://fonts.font.im/css?family=Open+Sans:400,300,300italic,400italic,600,600italic,700,700italic|Roboto:400,300,300italic,400italic,500,500italic,700,700italic|Lato:400,300italic,300,400italic,700|Oswald:400,300,700|Lora:400,400italic,700,700italic|Montserrat:400,700|Ubuntu:400,300,300italic,400italic,500,500italic,700,700italic|Droid+Serif:400,400italic,700,700italic|Indie+Flower|Poiret+One|Dosis:400,300,500,600,700|Lobster|Hind:400,300,500,600|Pacifico&display=swap'
 
@@ -37,8 +37,8 @@ const INJECTED = new Set<string>()
 /**
  * 自托管字体的基路径。
  *
- * 宿主必须设置它：字体产物跟 wasm 一样进 .next/static/，URL 会带 CDN 前缀，
- * 硬编码 /fonts 在生产环境会 404——而 404 的表现是字体没加载上、悄悄回退。
+ * 宿主必须设置它：字体产物通常跟 wasm 一样落在宿主的静态资源目录，URL 会带 CDN 前缀，
+ * 硬编码 /fonts 在部署后可能 404——而 404 的表现是字体没加载上、悄悄回退。
  */
 let fontBasePath = '/fonts'
 
