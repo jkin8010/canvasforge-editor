@@ -2,6 +2,9 @@
 name = "canvasforge-rust-wasm-image-processor"
 version = "0.1.0"
 edition = "2024"
+# 上游图片管线 crate 声明了 rust-version = 1.95；这里显式抬到同一门槛，
+# 让旧工具链在 `cargo build` 时直接报「需要 1.95」而不是在依赖解析里给出一长串报错。
+rust-version = "1.95"
 publish = false
 
 [lib]

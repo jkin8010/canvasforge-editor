@@ -118,6 +118,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f1fe948ff07f4bd06c30984e69f5b4899c516a3ef74f34df92a2df2ab535495"
 
 [[package]]
+name = "canvasforge-rust-wasm-image-processor"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "base64",
+ "flate2",
+ "image",
+ "photocraft-color",
+ "photocraft-compose",
+ "photocraft-doc",
+ "photocraft-engine",
+ "photocraft-geom",
+ "photocraft-io",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "wasm-bindgen",
+ "zip",
+]
+
+[[package]]
 name = "cc"
 version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1023,28 +1045,6 @@ name = "pxfm"
 version = "0.1.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
-
-[[package]]
-name = "canvasforge-rust-wasm-image-processor"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "base64",
- "flate2",
- "image",
- "photocraft-color",
- "photocraft-compose",
- "photocraft-doc",
- "photocraft-engine",
- "photocraft-geom",
- "photocraft-io",
- "serde",
- "serde_json",
- "sha2",
- "thiserror",
- "wasm-bindgen",
- "zip",
-]
 
 [[package]]
 name = "qoi"

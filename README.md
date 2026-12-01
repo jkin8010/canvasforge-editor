@@ -112,7 +112,8 @@ pnpm playground:dev
 pnpm test:e2e
 ```
 
-开发环境需要 Node.js 20.19+ 与 pnpm。Rust/WASM 产物生成在
+开发环境需要 Node.js 20.19+ 与 pnpm；重建 Rust/WASM 处理器另需 Rust 1.95+ 与 `wasm-bindgen-cli`
+（版本与 `Cargo.lock` 中 `wasm-bindgen` 一致）。Rust/WASM 产物生成在
 `experiments/rust-wasm-image-processor/generated/`（`pnpm wasm:build`）；处理器测试**直接 import** 这些产物，
 所以在干净 checkout 上必须先 `pnpm wasm:build` 再 `pnpm test`（CI 与本仓库脚本都按这个顺序执行），
 打包前同样必须存在。

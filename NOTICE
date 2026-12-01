@@ -45,14 +45,18 @@ Rust / WebAssembly
 
 The WASM pixel processor is compiled from `experiments/rust-wasm-image-processor`.
 Its Rust dependencies are declared in `Cargo.lock`; each crate's license is taken
-from its crates.io metadata (predominantly MIT or Apache-2.0), including but not
-limited to:
+from its own metadata (predominantly MIT or Apache-2.0):
 
   image, zip, flate2, sha2, base64, serde, serde_json, thiserror, ab_glyph,
-  wasm-bindgen  (MIT and/or Apache-2.0)
+  wasm-bindgen, parley  (MIT and/or Apache-2.0)
 
-It also depends on the upstream `photo*` crates published from a public Git
-repository, pinned to a fixed revision in `Cargo.toml`.
+It also depends on the upstream PhotoCraft Rust crates
+(<https://github.com/storytold/photocraft>, Apache-2.0), consumed as path-free git
+dependencies pinned to revision `1ea96cb2883811256ba4dc19d15bcb5cca1551a8` in
+`experiments/rust-wasm-image-processor/rust-processor/Cargo.toml`. Their license
+text and NOTICE obligations are those of that upstream repository; this project
+does not modify them. Building the processor requires Rust 1.95 or newer (the
+upstream crates declare `rust-version = 1.95`).
 
 --------------------------------------------------------------------------------
 Fonts and model assets (not redistributed in this repository)
