@@ -54,10 +54,15 @@ describe('published package identity', () => {
     }
   })
 
-  it('ships a lockfile whose imported packages are all registry-resolvable', () => {
+  it('ships a lockfile with no local or source-hosted resolutions', () => {
     const lockfile = read('pnpm-lock.yaml')
+    // 公共仓不得通过 workspace/link/file 依赖内部仓，也不得从源码宿主直连拉包。
     expect(lockfile).not.toMatch(/\blink:\.\.?\//)
-    expect(lockfile).not.toContain('gitee.com')
+    expect(lockfile).not.toMatch(/\b(?:git\+ssh|git\+https|ssh):\/\//)
+    // 若将来出现 tarball 解析，必须全部来自公开 npm registry。
+    for (const match of lockfile.matchAll(/tarball:\s*"?https?:\/\/([^/"']+)/g)) {
+      expect(match[1]).toBe('registry.npmjs.org')
+    }
   })
 })
 
