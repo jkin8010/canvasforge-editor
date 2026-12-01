@@ -12,8 +12,9 @@
  *   node scripts/publiccheck.mjs --config <p>   # 指定配置文件
  *
  * Allowlist：`allow` 每条规则由 `label` +（`pattern` 正则 | `match` 子串）+ 可选 `path` 前缀组成。
- * 命中允许规则时**逐条打印** `allow [label] file:line`，绝不静默通过；只有未命中任何
- * 允许规则的命中才算 finding。
+ * 允许规则只放行**它自己匹配到的那一段文本**：命中区间必须完整包住禁止项命中区间，同一行
+ * 其余文字仍照常扫描（避免「行里出现扩展名就把整行放行」）。命中允许规则时**逐条打印**
+ * `allow [label] file:line`，绝不静默通过；只有未命中任何允许区间的命中才算 finding。
  *
  * 退出码：0 = 通过；1 = 命中禁止项；2 = 配置缺失/损坏/扫描器自身错误。
  */
@@ -85,7 +86,8 @@ const allow = (Array.isArray(config.allow) ? config.allow : []).map((entry) => {
   }
   if (hasPattern) {
     try {
-      spec.regex = new RegExp(entry.pattern, entry.flags ?? '')
+      const gflags = entry.flags ?? ''
+      spec.globalRegex = new RegExp(entry.pattern, gflags.includes('g') ? gflags : gflags + 'g')
     } catch (error) {
       fail('allow 正则非法 ' + entry.label + '：' + error.message + '（fail closed）')
     }
@@ -147,18 +149,34 @@ function lineLocator(text) {
     }
     const start = starts[low]
     const end = text.indexOf('\n', start)
-    return { line: low + 1, text: text.slice(start, end === -1 ? text.length : end) }
+    return { line: low + 1, start, text: text.slice(start, end === -1 ? text.length : end) }
   }
 }
 
-function matchAllow(rel, lineText) {
+/**
+ * 只放行允许规则自己匹配到的那一段：禁止项命中区间必须完整落在某个允许区间内。
+ * 行内其余文字照常判定，避免「一行里出现 `.mopng` 就把整行（含姓名/内部标识）放行」。
+ */
+function matchAllow(rel, lineText, offset, length) {
   for (const entry of allow) {
     if (entry.path && !(rel === entry.path || rel.startsWith(entry.path + '/'))) continue
-    if (entry.regex) {
-      entry.regex.lastIndex = 0
-      if (entry.regex.test(lineText)) return entry
-    } else if (lineText.toLowerCase().includes(entry.match)) {
-      return entry
+    if (entry.globalRegex) {
+      entry.globalRegex.lastIndex = 0
+      let span = entry.globalRegex.exec(lineText)
+      while (span) {
+        if (span[0].length > 0 && offset >= span.index && offset + length <= span.index + span[0].length) {
+          return entry
+        }
+        if (span[0].length === 0) entry.globalRegex.lastIndex += 1
+        span = entry.globalRegex.exec(lineText)
+      }
+    } else if (entry.match) {
+      const lowerLine = lineText.toLowerCase()
+      let at = lowerLine.indexOf(entry.match)
+      while (at !== -1) {
+        if (offset >= at && offset + length <= at + entry.match.length) return entry
+        at = lowerLine.indexOf(entry.match, at + entry.match.length)
+      }
     }
   }
   return undefined
@@ -186,8 +204,8 @@ for (const rel of files) {
   scanned.push(rel)
 
   const record = (index, label, matched) => {
-    const { line, text: lineText } = locate(index)
-    const allowEntry = matchAllow(rel, lineText)
+    const { line, start: lineStart, text: lineText } = locate(index)
+    const allowEntry = matchAllow(rel, lineText, index - lineStart, matched.length)
     if (allowEntry) {
       const key = rel + ':' + line + ':' + allowEntry.label
       if (!allowedSeen.has(key)) {

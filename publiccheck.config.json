@@ -85,7 +85,7 @@
   "allow": [
     {
       "label": "project-file-extension",
-      "pattern": "\\.mopng(?![\\w-])"
+      "pattern": "\\.mopng(?![\\w.-])"
     },
     {
       "label": "project-media-type",
