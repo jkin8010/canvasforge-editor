@@ -1,0 +1,97 @@
+// 0.3.0-alpha：Action Registry 的注册语义（唯一 ID、原子批量、订阅、执行）。
+import { describe, expect, it, vi } from 'vitest'
+
+import {
+  ActionRegistry,
+  createActionRegistry,
+  isActionChecked,
+  isActionEnabled,
+  runAction,
+} from '../../src/react/actions/registry.js'
+import type { ActionDescriptor } from '../../src/react/actions/types.js'
+import type { EditorContextValue } from '../../src/react/editor/editor-context.js'
+import { createBuiltinActions } from '../../src/react/actions/builtin.js'
+
+function action(id: string, overrides: Partial<ActionDescriptor> = {}): ActionDescriptor {
+  return { id, labelKey: 'editor.action.' + id, group: 'edit', run: () => {}, ...overrides }
+}
+
+const context = {} as EditorContextValue
+
+describe('ActionRegistry', () => {
+  it('rejects duplicate ids instead of silently overwriting', () => {
+    const registry = createActionRegistry([action('edit.undo')])
+    expect(() => registry.register(action('edit.undo'))).toThrow('Action "edit.undo" is already registered')
+    // 批量注册是原子的：整批校验失败时一条都不写进去。
+    expect(() => registry.registerAll([action('edit.redo'), action('edit.undo')])).toThrow()
+    expect(registry.has('edit.redo')).toBe(false)
+  })
+
+  it('throws on an unknown id rather than returning undefined', () => {
+    const registry = new ActionRegistry()
+    expect(() => registry.get('missing.action')).toThrow('Unknown action "missing.action"')
+    expect(registry.has('missing.action')).toBe(false)
+  })
+
+  it('lists by group in registration order and supports unregister', () => {
+    const registry = createActionRegistry([
+      action('edit.undo'),
+      action('select.all', { group: 'select' }),
+      action('edit.redo'),
+    ])
+
+    expect(registry.listByGroup('edit').map((entry) => entry.id)).toEqual(['edit.undo', 'edit.redo'])
+    expect(registry.listByGroup('view')).toEqual([])
+
+    expect(registry.unregister('edit.undo')).toBe(true)
+    expect(registry.unregister('edit.undo')).toBe(false)
+    expect(registry.list().map((entry) => entry.id)).toEqual(['select.all', 'edit.redo'])
+  })
+
+  it('notifies subscribers on change and stops after unsubscribe', () => {
+    const registry = new ActionRegistry()
+    const listener = vi.fn()
+    const unsubscribe = registry.subscribe(listener)
+
+    registry.register(action('edit.undo'))
+    expect(listener).toHaveBeenCalledTimes(1)
+
+    unsubscribe()
+    registry.register(action('edit.redo'))
+    expect(listener).toHaveBeenCalledTimes(1)
+  })
+
+  it('treats missing predicates as enabled and unchecked', () => {
+    expect(isActionEnabled(action('edit.undo'), context)).toBe(true)
+    expect(isActionChecked(action('edit.undo'), context)).toBe(false)
+
+    const guarded = action('edit.undo', {
+      isEnabled: () => false,
+      isChecked: () => true,
+    })
+    expect(isActionEnabled(guarded, context)).toBe(false)
+    expect(isActionChecked(guarded, context)).toBe(true)
+  })
+
+  it('runs sync and async actions uniformly and propagates failures', async () => {
+    const sync = action('edit.undo', { run: vi.fn() })
+    await expect(runAction(sync, context)).resolves.toBeUndefined()
+
+    const failing = action('edit.redo', {
+      run: () => {
+        throw new Error('boom')
+      },
+    })
+    await expect(runAction(failing, context)).rejects.toThrow('boom')
+  })
+
+  it('ships every builtin action under a unique id and a known group', () => {
+    const builtins = createBuiltinActions()
+    const ids = builtins.map((entry) => entry.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const entry of builtins) {
+      expect(entry.id.startsWith(entry.group + '.')).toBe(true)
+      expect(entry.labelKey.startsWith('editor.action.')).toBe(true)
+    }
+  })
+})

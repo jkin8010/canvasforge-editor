@@ -87,8 +87,13 @@ export function isActionChecked(action: ActionDescriptor, context: EditorContext
  * 执行动作并把同步/异步结果统一成 Promise。
  *
  * 返回 Promise 而不是 void：调用方（菜单、命令面板）必须能挂错误处理，
- * 动作内部失败不许变成未处理的 rejection。
+ * 动作内部失败不许变成未处理的 rejection。同步 throw 也要转成 rejected promise ——
+ * 否则它会从 click handler 里直接冒出去，绕过调用方的 catch。
  */
 export function runAction(action: ActionDescriptor, context: EditorContextValue): Promise<void> {
-  return Promise.resolve(action.run(context))
+  try {
+    return Promise.resolve(action.run(context))
+  } catch (error) {
+    return Promise.reject(error)
+  }
 }

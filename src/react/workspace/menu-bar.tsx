@@ -102,6 +102,19 @@ export function MenuBar({
       closeMenu(openMenuId)
       return
     }
+    /*
+     * 上下箭头在按钮上必须能进菜单：menubar 里按 Down 打开是 WAI-ARIA 的既定行为，
+     * 只认回车/空格会让键盘用户以为菜单坏了。
+     */
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const source = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-canvasforge-menu-button]')
+      const focused = source?.dataset.canvasforgeMenuButton
+        ?? ids.find((id) => buttonRefs.current.get(id) === document.activeElement)
+      if (focused === undefined) return
+      event.preventDefault()
+      setOpenMenuId(focused)
+      return
+    }
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') return
     event.preventDefault()
     const focusedIndex = ids.findIndex((id) => buttonRefs.current.get(id) === document.activeElement)
@@ -174,13 +187,16 @@ export function MenuBar({
         const open = openMenuId === menu.id
         const label = t(menu.labelKey)
         return (
-          <div key={menu.id} className="canvasforge-menu" data-canvasforge-menu={menu.id}>
+          // 包裹层只负责定位：role="none" 让它不打断 menubar > menuitem 的归属关系。
+          <div key={menu.id} className="canvasforge-menu" role="none" data-canvasforge-menu={menu.id}>
             <button
               type="button"
               role="menuitem"
+              id={'canvasforge-menu-button-' + menu.id}
               className="canvasforge-menu-button"
               data-canvasforge-menu-button={menu.id}
               aria-haspopup="menu"
+              aria-controls={'canvasforge-menu-popover-' + menu.id}
               aria-expanded={open}
               ref={(node) => {
                 if (node) buttonRefs.current.set(menu.id, node)
@@ -194,7 +210,8 @@ export function MenuBar({
               <div
                 className="canvasforge-menu-popover"
                 role="menu"
-                aria-label={label}
+                id={'canvasforge-menu-popover-' + menu.id}
+                aria-labelledby={'canvasforge-menu-button-' + menu.id}
                 data-canvasforge-menu-popover={menu.id}
                 onKeyDown={handlePopoverKeyDown(menu)}
                 onPointerDown={(event) => event.stopPropagation()}
