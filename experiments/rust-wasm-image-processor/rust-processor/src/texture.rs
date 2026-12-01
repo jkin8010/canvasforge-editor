@@ -649,6 +649,16 @@ pub fn compose_texture_with_depth(
             ));
         }
     }
+    // depth_map 与 coverage 同尺寸；缺这条校验时下面的索引会在越界输入上 panic（WASM 里是整段
+    // 内存陷阱，宿主只看到一次无信息的 abort）。宁可先返回可读错误。
+    if let Some(map) = depth_map {
+        if map.len() != (width as usize) * (height as usize) {
+            return Err(TextureError::new(
+                TextureCode::InvalidDocument,
+                "Depth map length must equal the subject pixel count.",
+            ));
+        }
+    }
 
     let inverse = InverseMap::from_request(request)?;
     // 输出必须是独立 buffer（调用方可能继续持有源字节），这次整图拷贝在大图上本身就是
@@ -1043,6 +1053,29 @@ mod tests {
         let caps: serde_json::Value = serde_json::from_str(&texture_capabilities_json()).unwrap();
         assert_eq!(caps["algorithmVersion"], 1);
         assert_eq!(caps["projections"][1], "quad");
+    }
+
+    #[test]
+    fn a_short_depth_map_is_rejected_instead_of_panicking() {
+        // 修复前：depth_map 少一个像素 ⇒ 下面的 `map[y*width + x]` 越界 panic，
+        // 在 wasm32 里表现为整段内存 abort，调用方拿不到任何可读原因。
+        let request = plane_request(4, 4, 1.0);
+        let subject = red_subject(4, 4);
+        let texture = white_texture(4, 4);
+        let short_depth = vec![128u8; 4 * 4 - 1];
+        let error = compose_texture_with_depth(&request, &subject, 4, 4, &texture, None, Some(&short_depth))
+            .expect_err("short depth map must be rejected");
+        assert_eq!(error.code, TextureCode::InvalidDocument);
+        assert!(error.message.contains("Depth map length"));
+    }
+
+    #[test]
+    fn a_matching_depth_map_is_accepted() {
+        let request = plane_request(4, 4, 1.0);
+        let depth = vec![128u8; 4 * 4];
+        let output = compose_texture_with_depth(&request, &red_subject(4, 4), 4, 4, &white_texture(4, 4), None, Some(&depth))
+            .expect("compose with depth");
+        assert_eq!(output.pixels.len(), 64);
     }
 
     #[test]

@@ -201,7 +201,9 @@ export function buildRenderRequest(
     request: {
       width: document.canvas.width,
       height: document.canvas.height,
-      background: parseRenderColor(document.canvas.background),
+      // `canvas.background` 是 Paint 对象（solid/gradient/…），不是 CSS 字符串：
+      // 直接交给 parseRenderColor 会永远得到透明，导出的 PNG 背景就丢了。
+      background: paintToRgba(document.canvas.background) ?? [0, 0, 0, 0],
       layers,
     },
     unsupported: [],
@@ -244,6 +246,10 @@ export async function buildRenderRequestAsync(
         kind: (shapeLayer as { shape?: string }).shape ?? 'rectangle',
         x: layer.transform.x, y: layer.transform.y,
         width: layer.size.width, height: layer.size.height,
+        // 与同步版 buildRenderRequest 保持一致：多边形顶点与线段宽度必须一起传，
+        // 否则同一份文档在两个 builder 下渲染结果不同（多边形丢顶点、线段丢线宽）。
+        ...(shapeLayer.shape === 'polygon' ? { points: polygonPoints(shapeLayer) } : {}),
+        ...(shapeLayer.shape === 'line' ? { strokeWidth: Math.max(1, shapeLayer.strokeWidth ?? 1) } : {}),
         fill, opacity: layer.opacity, visible: layer.visible,
       })
       continue
@@ -294,7 +300,9 @@ export async function buildRenderRequestAsync(
     request: {
       width: document.canvas.width,
       height: document.canvas.height,
-      background: parseRenderColor(document.canvas.background),
+      // `canvas.background` 是 Paint 对象（solid/gradient/…），不是 CSS 字符串：
+      // 直接交给 parseRenderColor 会永远得到透明，导出的 PNG 背景就丢了。
+      background: paintToRgba(document.canvas.background) ?? [0, 0, 0, 0],
       layers,
     },
     unsupported: [],
