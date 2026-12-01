@@ -1,0 +1,11 @@
+{
+  "name": "@canvasforge/editor-rust-wasm-processor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "../../node_modules/.bin/vitest run --config vitest.config.ts",
+    "typecheck": "../../node_modules/.bin/tsc --noEmit -p tsconfig.json",
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "build": "../../node_modules/.bin/vite build --config vite.config.ts"
+  }
+}

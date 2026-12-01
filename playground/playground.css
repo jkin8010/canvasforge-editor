@@ -1,0 +1,257 @@
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.canvasforge-playground-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+/* The lab is docked below the editor instead of floating above the canvas, so
+   the canvas keeps its full hit area (the previous fixed overlay swallowed
+   pointer events in the bottom-left corner of the viewport). */
+.canvasforge-playground-shell > .canvasforge-editor-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* F1：横幅**不再**是 `position: fixed` 覆盖层。
+   旧定位（`fixed; top:8px; left:100px; z-index:20`）让它压在编辑器
+   `[data-canvasforge-region="context-options"]`（整行 `y 0–42`）上 —— 实测横幅占
+   `x 100–585, y 8–30`，与 context bar 相交面积 10 680 px²，顶栏左侧文字因此互相压字
+   （首屏读成 `No LeaferAdapterabort /WASM Image Processor`）。
+   现在它作为 shell 的第一个在流子项，**占自己的横向一条**（编辑器整体下移），
+   与编辑器任何 region 几何上都不可能相交；语言下拉的 `pointer-events: auto` 保持不变。 */
+.canvasforge-playground-engine-banner {
+  position: static;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  /* 固定整数高度：编辑器视口高度保持整数，引擎按 clientHeight 居中不受影响。 */
+  height: 28px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+  background: #1c2127;
+  color: #d9dde2;
+  font: 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  pointer-events: none;
+}
+
+.canvasforge-playground-engine-banner small {
+  color: #89919a;
+}
+
+/* 语言切换入口：横幅本身 `pointer-events: none`（只读信息层），这里只给该入口打开命中测试。 */
+.canvasforge-playground-locale {
+  flex: 0 0 auto;
+  gap: 6px;
+}
+
+.canvasforge-playground-locale select {
+  pointer-events: auto;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px 4px;
+  border: 1px solid #3c444e;
+  border-radius: 4px;
+  background: #1c2127;
+  color: #d9dde2;
+  font: inherit;
+}
+
+.canvasforge-playground-lab {
+  /* In-flow docked strip (no longer `position: fixed`): it still owns every
+     acceptance control, but it no longer covers the canvas or intercepts
+     pointer events aimed at the editor. */
+  position: static;
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  box-sizing: border-box;
+  width: 100%;
+  /* Fixed integral dock height keeps the editor viewport height integral, which
+     the engine's clientHeight-based document centring relies on. */
+  height: 130px;
+  overflow: auto;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  background: #161a20;
+  color: #e8edf2;
+  font: 12px/1.4 ui-sans-serif, system-ui, sans-serif;
+}
+
+.canvasforge-playground-lab-heading,
+.canvasforge-playground-field,
+.canvasforge-playground-comparison {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.canvasforge-playground-lab-heading {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.canvasforge-playground-lab-heading div,
+.canvasforge-playground-field {
+  flex: 1;
+}
+
+.canvasforge-playground-lab-heading span {
+  display: block;
+  margin-top: 2px;
+  color: #9da7b2;
+  font-size: 11px;
+}
+
+.canvasforge-playground-lab button,
+.canvasforge-playground-lab select {
+  border: 1px solid #46515d;
+  border-radius: 5px;
+  background: #2b333d;
+  color: inherit;
+  padding: 4px 7px;
+  font: inherit;
+}
+
+.canvasforge-playground-lab button[aria-pressed="true"] {
+  border-color: #6aa9ff;
+  color: #b9d7ff;
+}
+
+.canvasforge-playground-field {
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.canvasforge-playground-field select {
+  min-width: 148px;
+}
+
+.canvasforge-playground-comparison {
+  margin-bottom: 9px;
+}
+
+.canvasforge-playground-preview {
+  overflow: hidden;
+  height: 136px;
+  border-radius: 6px;
+  background: repeating-conic-gradient(#c7cdd3 0% 25%, #f1f3f5 0% 50%) 50% / 16px 16px;
+}
+
+.canvasforge-playground-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.canvasforge-playground-runtime,
+.canvasforge-playground-error {
+  margin-top: 9px;
+  color: #9da7b2;
+}
+
+.canvasforge-playground-runtime-unavailable,
+.canvasforge-playground-error {
+  color: #ffb2a6;
+}
+
+.canvasforge-playground-runtime-wasm {
+  color: #f2d58a;
+}
+
+/* F3：处理器已被真实操作证实可用 —— 与"已请求、未确认"的黄、与"不可用"的红都要区分开。 */
+.canvasforge-playground-runtime-wasmReady {
+  color: #9ad8a8;
+}
+
+/* Docked-strip layout: the lab now lives in the flex flow below the editor
+   instead of floating over the canvas, so its blocks are laid out in a
+   wrapping row and the fixture preview is kept compact. */
+.canvasforge-playground-lab-heading {
+  margin-bottom: 0;
+  min-width: 240px;
+}
+
+.canvasforge-playground-lab-heading div {
+  flex: 0 1 auto;
+}
+
+.canvasforge-playground-field {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+
+.canvasforge-playground-comparison {
+  margin-bottom: 0;
+}
+
+.canvasforge-playground-preview {
+  flex: 0 0 168px;
+  height: 84px;
+}
+
+.canvasforge-playground-runtime,
+.canvasforge-playground-error {
+  margin-top: 0;
+}
+
+/* E4-CANVASFORGE-02：工程 Save / Save As / Open 工具栏（嵌在引擎横幅同一行，避免挤压画布）。 */
+.canvasforge-playground-project-bar {
+  display: flex;
+  pointer-events: auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.canvasforge-playground-project-bar button {
+  pointer-events: auto;
+  font: inherit;
+  padding: 1px 7px;
+  border: 1px solid var(--canvasforge-border-subtle, rgba(255, 255, 255, 0.25));
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.canvasforge-playground-project-bar button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.canvasforge-playground-project-status,
+.canvasforge-playground-project-notice,
+.canvasforge-playground-project-error {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.canvasforge-playground-project-error {
+  color: #ff8a73;
+}
+.canvasforge-playground-project-preview {
+  width: 28px;
+  height: 20px;
+  object-fit: cover;
+  border: 1px solid var(--canvasforge-border-subtle, rgba(255, 255, 255, 0.25));
+}
+
+.canvasforge-playground-asset-cache { margin-left: 8px; font-size: 11px; opacity: 0.8; }
+
+/* SERVER-ASSET-02：上传结果/复制按钮位于固定高度横幅内，需高于下方 Context 工具栏。 */
+.canvasforge-server-upload {
+  position: relative;
+  z-index: 30;
+}

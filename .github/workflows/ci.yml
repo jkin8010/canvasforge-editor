@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Public boundary check
+        run: pnpm publiccheck
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Test
+        run: pnpm test
+      - name: Build
+        run: pnpm build
+
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust wasm target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install wasm-bindgen-cli (locked version)
+        run: |
+          LOCK=$(find . -name Cargo.lock -not -path "*/node_modules/*" -not -path "*/target/*" | head -1)
+          VER=$(grep -A1 '^name = "wasm-bindgen"$' "$LOCK" | grep '^version' | head -1 | sed 's/.*"\(.*\)".*/\1/')
+          echo "wasm-bindgen $VER"
+          cargo install wasm-bindgen-cli --version "$VER" --locked
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build Rust/WASM processor
+        run: pnpm wasm:build
+      - name: Assert artifacts exist
+        run: |
+          for f in experiments/rust-wasm-image-processor/generated/rust_wasm_processor.js \
+                   experiments/rust-wasm-image-processor/generated/rust_wasm_processor_bg.wasm; do
+            test -s "$f" || { echo "missing artifact: $f"; exit 1; }
+          done
+      - name: Test with WASM
+        run: pnpm test
+      - name: Build package
+        run: pnpm build

@@ -1,0 +1,56 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # npm trusted publishing (OIDC) 需要
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust wasm target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-bindgen-cli (locked version)
+        run: |
+          LOCK=$(find . -name Cargo.lock -not -path "*/node_modules/*" -not -path "*/target/*" | head -1)
+          VER=$(grep -A1 '^name = "wasm-bindgen"$' "$LOCK" | grep '^version' | head -1 | sed 's/.*"\(.*\)".*/\1/')
+          echo "wasm-bindgen $VER"
+          cargo install wasm-bindgen-cli --version "$VER" --locked
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Upgrade npm (trusted publishing needs >= 11.5)
+        run: npm install -g npm@latest
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Build Rust/WASM processor
+        run: node experiments/rust-wasm-image-processor/scripts/build-wasm.mjs
+
+      - run: pnpm build
+
+      - name: Publish
+        # 走 OIDC trusted publishing 时不需要任何 token。
+        # 若改用长期 token：在仓库 Secrets 配置 NPM_TOKEN，并取消下一行注释。
+        # env: { NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} }
+        run: npm publish --access public --provenance

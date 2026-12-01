@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "exclude": [
+    ".git/",
+    "node_modules/",
+    "dist/",
+    "playground/dist/",
+    "test-results/",
+    "playwright-report/",
+    "experiments/rust-wasm-image-processor/rust-processor/target/"
+  ],
+  "denyTermsB64": [
+    "cWlzZQ==",
+    "bW9wbmc=",
+    "bW9jZG4=",
+    "bW90dQ==",
+    "cGljd2lzaA==",
+    "ZXJuaXU=",
+    "b3BzLWhhcm5lc3M=",
+    "YWktd29ya2Zsb3c=",
+    "Y2xvdWR5aGFyYm9y",
+    "cHVycGxlbHlueA==",
+    "cnVieXdhdGVyZmFsbA==",
+    "bWlzdHlnb3JnZQ==",
+    "d2lsZG94",
+    "YXp1cmVnbGFjaWVy",
+    "aW5kaWdvZ3VsbA==",
+    "6YeR5YmR",
+    "dXNlZS1hcnQ=",
+    "dXNlZS5hcnQ=",
+    "dGFzay0yMDI2",
+    "Ym9hcmQubWQ="
+  ],
+  "denyPatterns": [
+    {
+      "label": "abs-home-path",
+      "pattern": "/(?:Users|home)/[A-Za-z0-9._-]+/"
+    },
+    {
+      "label": "private-ip",
+      "pattern": "\\b(?:10\\.\\d{1,3}|192\\.168|172\\.(?:1[6-9]|2\\d|3[01]))\\.\\d{1,3}\\.\\d{1,3}\\b"
+    },
+    {
+      "label": "openai-key",
+      "pattern": "\\bsk-[A-Za-z0-9_-]{20,}"
+    },
+    {
+      "label": "github-token",
+      "pattern": "\\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]{20,}"
+    },
+    {
+      "label": "aws-key",
+      "pattern": "\\bAKIA[0-9A-Z]{16}\\b"
+    },
+    {
+      "label": "private-key",
+      "pattern": "-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    },
+    {
+      "label": "slack-token",
+      "pattern": "\\bxox[baprs]-[A-Za-z0-9-]{10,}"
+    },
+    {
+      "label": "npm-token",
+      "pattern": "\\bnpm_[A-Za-z0-9]{30,}"
+    },
+    {
+      "label": "jwt",
+      "pattern": "\\beyJ[A-Za-z0-9_-]{16,}\\.[A-Za-z0-9_-]{16,}\\."
+    },
+    {
+      "label": "legacy-hosting",
+      "pattern": "gitee\\.com"
+    }
+  ],
+  "allow": []
+}

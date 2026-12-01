@@ -1,0 +1,33 @@
+name: 功能建议
+description: 提出新能力或改进
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决什么问题
+      description: 描述使用场景与当前受阻的地方，而不是先给方案
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+  - type: dropdown
+    id: layer
+    attributes:
+      label: 所属层
+      description: 本项目对层边界敏感，请选择最贴近的一层
+      options:
+        - core（文档模型 / 命令 / 插件契约）
+        - engine（渲染适配器契约）
+        - react（工作台与面板）
+        - processor（Rust/WASM）
+        - agent bridge（类型化 wire 契约）
+        - 文档
+    validations:
+      required: true

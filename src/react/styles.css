@@ -1,0 +1,5123 @@
+.canvasforge-editor-workspace {
+  --canvasforge-surface-0: #171819;
+  --canvasforge-surface-1: #202224;
+  --canvasforge-surface-2: #292c2f;
+  --canvasforge-surface-3: #34383c;
+  --canvasforge-line: #3a3d40;
+  --canvasforge-text: #e8e5df;
+  --canvasforge-muted: #99958d;
+  --canvasforge-accent: #e0523d;
+  --canvasforge-tool-rail: 48px;
+  --canvasforge-options-height: 42px;
+  --canvasforge-tabs-height: 36px;
+  --canvasforge-status-height: 28px;
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--canvasforge-surface-0);
+  color: var(--canvasforge-text);
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 12px;
+  overflow: hidden;
+}
+
+.canvasforge-editor-workspace * {
+  box-sizing: border-box;
+}
+
+/* Overlay-style scrollbars, matching the quiet iOS panel treatment. */
+.canvasforge-editor-workspace ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.canvasforge-editor-workspace ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.canvasforge-editor-workspace ::-webkit-scrollbar-thumb {
+  min-height: 28px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(153, 149, 141, 0.52);
+  background-clip: padding-box;
+}
+
+.canvasforge-editor-workspace ::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 229, 223, 0.68);
+  background-clip: padding-box;
+}
+
+.canvasforge-editor-workspace,
+.canvasforge-properties-panel,
+.canvasforge-layers-panel,
+.canvasforge-adjustments-panel,
+.canvasforge-masks-panel,
+.canvasforge-png-metadata,
+.canvasforge-apng-panel {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(153, 149, 141, 0.52) transparent;
+}
+
+.canvasforge-channel-row {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 0;
+}
+
+.canvasforge-channel-row.is-active {
+  background: color-mix(in srgb, var(--canvasforge-accent) 12%, transparent);
+}
+
+.canvasforge-channel-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.canvasforge-channel-segments {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  margin-bottom: 8px;
+  border: 1px solid var(--canvasforge-border);
+  border-radius: 6px;
+  background: var(--canvasforge-surface);
+}
+
+.canvasforge-channel-segment {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 3px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--canvasforge-muted);
+  background: transparent;
+  font-size: 11px;
+}
+
+.canvasforge-channel-segment.is-active {
+  color: var(--canvasforge-text);
+  background: var(--canvasforge-accent);
+}
+
+.canvasforge-channel-segment.is-origin.is-active {
+  background: var(--canvasforge-muted);
+}
+
+.canvasforge-channel-tab {
+  min-width: 0;
+  padding: 6px 4px;
+  border: 1px solid var(--canvasforge-border);
+  border-radius: 5px;
+  color: var(--canvasforge-muted);
+  background: var(--canvasforge-surface);
+  font-size: 11px;
+}
+
+.canvasforge-channel-tab.is-active {
+  color: var(--canvasforge-text);
+  border-color: var(--canvasforge-accent);
+}
+
+.canvasforge-channel-tab.has-preview::after {
+  content: ' •';
+  color: var(--canvasforge-accent);
+}
+
+.canvasforge-channel-tab-panel {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  overflow: hidden;
+  border: 1px solid var(--canvasforge-border);
+  border-radius: 5px;
+  background: repeating-conic-gradient(#2d3033 0 25%, #202225 0 50%) 0 / 12px 12px;
+}
+
+.canvasforge-channel-tab-panel img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+}
+
+.canvasforge-channel-actions {
+  justify-content: flex-end;
+}
+
+.canvasforge-mask-refinement-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.canvasforge-mask-refinement-control input[type='range'] {
+  width: 100%;
+  accent-color: var(--canvasforge-accent);
+}
+
+.canvasforge-mask-refinement-control output {
+  min-width: 34px;
+  color: var(--canvasforge-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.canvasforge-channel-swatch {
+  width: 8px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--canvasforge-muted);
+}
+
+.canvasforge-channel-swatch.is-red { background: #e05252; }
+.canvasforge-channel-swatch.is-green { background: #55b86a; }
+.canvasforge-channel-swatch.is-blue { background: #5687dc; }
+.canvasforge-channel-swatch.is-alpha { background: repeating-conic-gradient(#aaa 0 25%, #555 0 50%) 0 / 8px 8px; }
+
+.canvasforge-channel-name {
+  min-width: 0;
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-editor-workspace button {
+  font: inherit;
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 5px;
+  background: var(--canvasforge-surface-2);
+  color: var(--canvasforge-text);
+  cursor: pointer;
+}
+
+.canvasforge-editor-workspace button:hover:not(:disabled) {
+  border-color: var(--canvasforge-muted);
+  background: #34383c;
+}
+
+.canvasforge-editor-workspace button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.canvasforge-editor-workspace button:focus-visible {
+  outline: 2px solid var(--canvasforge-accent);
+  outline-offset: 1px;
+}
+
+.canvasforge-workspace-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.canvasforge-context-options {
+  height: var(--canvasforge-options-height);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  /*
+   * 必须完全可见：导出背景是挂在按钮下方的浮层，而 CSS 规定一个轴设 hidden
+   * 会让另一个轴的 visible 计算成 auto——那仍然会裁剪。
+   * 横向溢出由 `.canvasforge-context-options-content` 自己的 `overflow: auto hidden` 负责，
+   * 这里不需要再裁一次。
+   */
+  overflow: visible;
+  padding: 0 8px;
+  background: var(--canvasforge-surface-1);
+  border-bottom: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-context-options-content,
+.canvasforge-quick-properties {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* FIX-SCROLL：参数栏横向滚动改为**隐藏式浮层指示条**（原生滚动条不占垂直空间）。 */
+.canvasforge-context-options-scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.canvasforge-context-options-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* 供 Selection 选项栏的 `@container` 降级查询使用（见 `.canvasforge-selection-options`）。 */
+  container-type: inline-size;
+  padding: 0 10px;
+  border-left: 1px solid var(--canvasforge-line);
+  overflow: auto hidden;
+  scrollbar-width: none; /* Firefox：彻底隐藏原生横向滚动条 */
+  -ms-overflow-style: none;
+}
+
+.canvasforge-context-options-content::-webkit-scrollbar {
+  height: 0;
+  width: 0;
+}
+
+.canvasforge-context-options-scrollbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px; /* 命中区（方便拖拽），视觉滑块 4px */
+  z-index: 2;
+  cursor: grab;
+  opacity: 0;
+  /* FIX-SCROLL：指示条可拖拽/可点击轨道——不再只是视觉，用户可用鼠标直接滚动。 */
+  pointer-events: auto;
+  transition: opacity 120ms ease;
+}
+
+.canvasforge-context-options-scrollbar.is-visible {
+  opacity: 1;
+}
+
+.canvasforge-context-options-scrollbar.is-dragging {
+  cursor: grabbing;
+}
+
+.canvasforge-context-options-scrollbar span {
+  position: absolute;
+  top: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(17, 24, 39, 0.42);
+}
+
+.canvasforge-context-options-scrollbar.is-visible span {
+  background: rgba(17, 24, 39, 0.55);
+}
+
+.canvasforge-quick-properties {
+  flex: 1;
+  overflow: auto hidden;
+  color: var(--canvasforge-text);
+  font-size: 11px;
+}
+
+.canvasforge-quick-properties-title {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--canvasforge-muted);
+}
+
+.canvasforge-quick-size,
+.canvasforge-quick-paint,
+.canvasforge-quick-stroke-width {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.canvasforge-quick-size .canvasforge-number-input,
+.canvasforge-quick-stroke-width .canvasforge-number-input {
+  width: 68px;
+}
+
+.canvasforge-quick-paint > span,
+.canvasforge-quick-size > span,
+.canvasforge-quick-stroke-width > span {
+  color: var(--canvasforge-muted);
+}
+
+.canvasforge-context-options-text {
+  color: var(--canvasforge-muted);
+}
+
+.canvasforge-mask-brush-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--canvasforge-text);
+  font-size: 12px;
+}
+
+.canvasforge-mask-brush-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.canvasforge-mask-brush-options select,
+.canvasforge-mask-brush-options input[type='range'] {
+  accent-color: var(--canvasforge-accent);
+}
+
+.canvasforge-mask-brush-options input[type='range'] {
+  width: 90px;
+}
+
+.canvasforge-mask-brush-options output {
+  min-width: 32px;
+  color: var(--canvasforge-muted);
+  text-align: right;
+}
+
+.canvasforge-workspace-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.canvasforge-tool-rail {
+  width: var(--canvasforge-tool-rail);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+  gap: 2px;
+  background: var(--canvasforge-surface-1);
+  border-right: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-tool-button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--canvasforge-text);
+  cursor: pointer;
+  padding: 0;
+}
+
+.canvasforge-tool-button:hover:not([disabled]) {
+  background: var(--canvasforge-surface-2);
+  border-color: var(--canvasforge-line);
+}
+
+.canvasforge-tool-button[data-active="true"] {
+  background: var(--canvasforge-surface-2);
+  color: var(--canvasforge-accent);
+}
+
+.canvasforge-tool-button[data-disabled="true"] {
+  color: var(--canvasforge-muted);
+  cursor: not-allowed;
+}
+
+.canvasforge-tool-button:focus-visible {
+  outline: 2px solid var(--canvasforge-accent);
+  outline-offset: -2px;
+}
+
+.canvasforge-canvas-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.canvasforge-document-tabs {
+  height: var(--canvasforge-tabs-height);
+  display: flex;
+  align-items: center;
+  background: var(--canvasforge-surface-1);
+  border-bottom: 1px solid var(--canvasforge-line);
+  padding: 0 4px;
+}
+
+.canvasforge-document-tab {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px 0 12px;
+  border-right: 1px solid var(--canvasforge-line);
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-document-tab[data-active='true'] {
+  background: var(--canvasforge-surface-2);
+  color: var(--canvasforge-accent);
+}
+
+/* 页签本体：文字区域，点它切换文档。 */
+.canvasforge-document-tab-label {
+  height: 100%;
+  padding: 0 4px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/*
+ * 关闭键：平时只在当前页签上显示。
+ *
+ * 每个页签都挂一个 × 会让标签栏像一排按钮；只给激活项显示，
+ * 想关哪个先选中它，和多数编辑器一致。
+ */
+.canvasforge-document-tab-close {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--canvasforge-muted);
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  line-height: 1;
+  visibility: hidden;
+  cursor: pointer;
+}
+
+.canvasforge-document-tab[data-active='true'] .canvasforge-document-tab-close,
+.canvasforge-document-tab:hover .canvasforge-document-tab-close {
+  visibility: visible;
+}
+
+.canvasforge-document-tab-close:hover {
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-canvas-viewport {
+  flex: 1;
+  position: relative;
+  background: var(--canvasforge-surface-0);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+
+/* CUT-07-EYEDROPPER-CURSOR：取色器光标使用 react-icons LuPipette 图标（32×32 PNG，
+   热点在滴头）；用 !important 覆盖画布内所有元素（含 Leafer canvas 的 move/grab 等本地光标）。 */
+.canvasforge-canvas-viewport[data-canvasforge-active-tool="canvasforge.builtin.eyedropper"],
+.canvasforge-canvas-viewport[data-canvasforge-active-tool="canvasforge.builtin.eyedropper"] * {
+  cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFJUlEQVR4nLVX30scVxS+q7tWstFkd/0ZTVfyEon65j9Q0h9/QPPUkJfoiwVfiphECFgxSEFbI2pIiNmfSFNtu42Iby6LT8ImERRBMQ0kdqC1rEtMZ3fuzJ1TvpuZZWMSu+r2wPWuM3fmO9853zn3DmNFNiJyYOC3pmkDRPSKiAQRmdb8j67rw0RUgnWO44IxxkoYY5jJumzimmEYIafTeXljY4M9fPiQKYrCamtr2aVLl1hbWxszDOMn3D8Oy9IP3CvVNO1nIqJgMKjX1tbSyZMnye12y9nn89G9e/d03BdCfHdU1tIURalOp9Ofq6p6eXd392IqlfrYBn/w4AE/deoU1dfXU01NDZ0/f57q6urkOH36ND1+/BjpMI7CXLIXQtwioh1621T8CQQCAiCNjY3k9XppbGyMFEWRMxxCNPr7++UD7JDgJclk0mUYRgwPr66u0o0bN8TVq1eNmzdviq2tLYpEIjlwzIFAIOedYRh04cIFOnHiBHV1deGSeRgHZM6FEN/iybt372o+n8+sqKjI5bipqclsaGiQLAEeDAYlcCaTkfPExARBE1g7ODhYeATIyvv29raPiNJPnjwBS9POKfJbXV1NZ86cyTEPh8NvgSMSSAecw9jc3IQG+KHYp9Ppz/Cyvr4+AdYAtPM7Pj5OVVVVpsfjEZFIxMwHD4VC0ik4V1lZCedkFei6XlgVEJETs6qqX5mmSR0dHQbCiHwKASJvDJpYX1+Xvznn74BjnpqakuCc8x/j8biz4AggDbu7u59AOBAcHEB5gbnFFqz/IKLnmqbt4RoiAVBEyhKk9FbTtF/sd7LDpGBzc7MarfTly5fk9/tN+8X379+XrVZV1UfLy8vQyfO1tTVCOiBKjGg0KtdwzmdtcFRVIeCyZxORi3P+K14yPT0tAH727Fk50HCmpqZk3lVVnSOibTgATVjrzGfPnuH2qxcvXnjzSRUMrmnab1ZYZZ3bFYABhlZ+pRPZbFam5c6dO7I6kK7r16/L8KfT6U8PauXvgKPx2ODhcJijlGzAmZkZmp6eln0ATBEJKx25xtPS0iIdgHAhYLRt6/2lRwbHHIlEcuqHE4gE0gHHbt++LUtzcnJSroeDvb290rHXr19/caADVAB4NBp9q8nMzs7mHMCa/ZuPx+Mxnz59Cgf2tra2aiwcR1HA8b+tCVtw9taLNo2OibZtNZ6hD7KnI4LnawLVAfVfu3ZNdHZ2Gj09PSKZTNp6wAZWZuMUFdz7RhMif0vOs7845312zb8P3GHNRwbHeqvDxVKplH9vb+8i1I7DCprXfqz3sf+Ic/7oOOCZTAbPuz4g7IPbrqZpP9jgHo9HignzYcCRPrvBWMNZUL9fWVlxE5Gyvr4uvF6vbLEooyOC/3dv32/xeLyKiP6em5uTJYOXj4yMvFGTqv6/4LClpSUPlLqwsCAbBsopkUjkJIyOd1DOjwXOGHO63W4cClwul4uZpsnKysrY4uIi03Wdra6usqGhIVZeXs4ymQwbHR3Vr1y54spms3Pl5eVfMsZwrHY4HI7CD5f7jXM+D0bDw8MCx6Vz585JDYCtzRyCzCu1ojDPGRFRLBaT2yaOTdjRoAWkwxoiFAoVNez55sS3XCKRKNnZ2ZHfbgMDA2Zra2sJ0iGEYH6/39Hc3FwihChe2PONUIOKQt3d3eb8vMwGLAVhEtGfRPS7ruvf2wfTYjG3DaH8hjF2C0JkjJXquh5TFOVrVVU5DhDZbDbb3t6uWuBgXvjnVAH2L0/FmiGm8QTRAAAAAElFTkSuQmCC") 3 29, crosshair !important;
+}
+
+/* CUT-07-EYEDROPPER-FEEDBACK：点击位置出现取色环。
+   - 取色中：白色旋转虚环；
+   - 取到颜色：环变为取到的颜色并向内/外脉冲淡出；
+   - 无颜色：环变红后淡出。 */
+.canvasforge-eyedropper-feedback {
+  position: absolute;
+  z-index: 7;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 50%;
+  border: 4px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 10px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.canvasforge-eyedropper-feedback[data-canvasforge-eyedropper-feedback="sampling"] {
+  border-style: dashed;
+  animation: canvasforge-eyedropper-ring-spin 800ms linear infinite;
+}
+
+.canvasforge-eyedropper-feedback[data-canvasforge-eyedropper-feedback="sampled"] {
+  animation: canvasforge-eyedropper-ring-pop 1250ms cubic-bezier(0.2, 0.65, 0.3, 1) forwards;
+}
+
+.canvasforge-eyedropper-feedback[data-canvasforge-eyedropper-feedback="failed"] {
+  border-color: #ff5a5a;
+  animation: canvasforge-eyedropper-ring-fade 1250ms ease-out forwards;
+}
+
+.canvasforge-eyedropper-feedback-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes canvasforge-eyedropper-ring-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes canvasforge-eyedropper-ring-pop {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.92); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  55% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
+}
+
+@keyframes canvasforge-eyedropper-ring-fade {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+}
+
+.canvasforge-canvas-viewport:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--canvasforge-accent);
+}
+
+.canvasforge-grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: linear-gradient(to right, var(--canvasforge-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--canvasforge-line) 1px, transparent 1px);
+}
+
+.canvasforge-guides-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.canvasforge-guide {
+  position: absolute;
+  background: var(--canvasforge-accent);
+  opacity: 0.7;
+}
+
+.canvasforge-guide-vertical {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.canvasforge-guide-horizontal {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.canvasforge-ruler {
+  position: absolute;
+  pointer-events: auto;
+  z-index: 2;
+  /* 半透明底色 + 背景模糊：标尺压在画布上时仍能看清内容，但不会变成一块实心挡板。 */
+  background: color-mix(in srgb, var(--canvasforge-surface-1) 74%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  color: color-mix(in srgb, var(--canvasforge-text) 78%, transparent);
+  font-size: 10px;
+  user-select: none;
+  cursor: default;
+}
+
+.canvasforge-ruler-horizontal {
+  inset: 0 0 auto 28px;
+  height: 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--canvasforge-line) 68%, transparent);
+}
+
+.canvasforge-ruler-vertical {
+  inset: 16px auto 0 0;
+  width: 28px;
+  border-right: 1px solid color-mix(in srgb, var(--canvasforge-line) 68%, transparent);
+}
+
+.canvasforge-ruler span {
+  position: absolute;
+  padding: 0;
+}
+
+.canvasforge-ruler-tick {
+  background: color-mix(in srgb, var(--canvasforge-muted) 74%, transparent);
+}
+
+.canvasforge-ruler-horizontal .canvasforge-ruler-tick {
+  top: 0;
+  width: 1px;
+  height: 5px;
+}
+
+.canvasforge-ruler-horizontal .canvasforge-ruler-major {
+  height: 10px;
+}
+
+.canvasforge-ruler-horizontal .canvasforge-ruler-tick b {
+  position: absolute;
+  top: 0;
+  left: 4px;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.canvasforge-ruler-vertical .canvasforge-ruler-tick {
+  left: 0;
+  width: 5px;
+  height: 1px;
+}
+
+.canvasforge-ruler-vertical .canvasforge-ruler-major {
+  width: 10px;
+}
+
+.canvasforge-ruler-vertical .canvasforge-ruler-tick b {
+  position: absolute;
+  top: 4px;
+  left: 2px;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.canvasforge-canvas-navigation {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  /* 缩小内边距与按钮尺寸：原尺寸在 1440 宽下遮住画布右下角约 1/6。 */
+  padding: 2px;
+  border: 1px solid color-mix(in oklab, var(--canvasforge-line) 60%, transparent);
+  border-radius: 6px;
+  /* 半透明 + 背景模糊：既保证按钮可读，又让画布内容透出来，
+     不再像一块实心色块压在图上。 */
+  background: color-mix(in oklab, var(--canvasforge-surface-1) 55%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  /* 平移时若叠层不可交互，顶部按钮仍需可点；这里只降低视觉重量。 */
+  opacity: 0.92;
+  transition: opacity 120ms ease;
+}
+
+/* 悬停时恢复完整不透明度，便于读数字与点按。 */
+.canvasforge-canvas-navigation:hover,
+.canvasforge-canvas-navigation:focus-within {
+  opacity: 1;
+}
+
+.canvasforge-canvas-navigation button {
+  min-width: 24px;
+  border: 0;
+  color: var(--canvasforge-text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.canvasforge-canvas-navigation button:hover {
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-canvas-navigation span {
+  min-width: 44px;
+  text-align: center;
+  color: var(--canvasforge-muted);
+}
+
+/* 百分比现在是按钮：保留原有宽度与弱化配色，避免数字跳动或抢视线。 */
+.canvasforge-canvas-navigation button[data-canvasforge-zoom-reset] {
+  min-width: 44px;
+  color: var(--canvasforge-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.canvasforge-canvas-container {
+  position: absolute;
+  inset: 0;
+}
+
+.canvasforge-photocraft-runtime-canvas {
+  pointer-events: none;
+  display: block;
+}
+
+.canvasforge-mask-brush-preview {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.canvasforge-mask-brush-preview i {
+  position: absolute;
+  border: 1px solid rgba(255, 104, 72, 0.9);
+  border-radius: 50%;
+  background: rgba(255, 104, 72, 0.08);
+}
+
+.canvasforge-canvas-loading,
+.canvasforge-canvas-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvasforge-surface-0);
+  z-index: 1;
+}
+
+.canvasforge-canvas-error button {
+  margin-top: 8px;
+  padding: 4px 16px;
+  background: var(--canvasforge-accent);
+  color: var(--canvasforge-surface-0);
+  border: none;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.canvasforge-right-dock {
+  width: var(--canvasforge-dock-width, 320px);
+  display: flex;
+  /* 图标列 + 面板列左右并排 */
+  flex-direction: row;
+  min-height: 0;
+  background: var(--canvasforge-surface-1);
+  border-left: 1px solid var(--canvasforge-line);
+  position: relative;
+  min-width: 32px;
+}
+
+.canvasforge-dock-upper,
+.canvasforge-dock-lower {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.canvasforge-dock-separator {
+  background: var(--canvasforge-line);
+  flex-shrink: 0;
+}
+
+.canvasforge-dock-width-separator {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: col-resize;
+}
+
+.canvasforge-dock-split-separator {
+  height: 5px;
+  cursor: row-resize;
+}
+
+.canvasforge-dock-separator:focus-visible {
+  outline: 2px solid var(--canvasforge-accent);
+  outline-offset: -2px;
+}
+
+/*
+ * 收起按钮固定在**图标列顶部**，而不是浮在面板标题栏右上角。
+ *
+ * 它控制的是整条停靠区，和面板内部的 ⋯ / × 不是一回事；压在某个面板的标题栏上
+ * 会让人以为它只作用于那个面板，同时也挡住了标题。
+ * 放在图标列顶端后，展开与收起两种状态下按钮位置不变，视线不用重新搜索。
+ */
+.canvasforge-dock-collapse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 28px;
+  border: 0;
+  border-right: 1px solid var(--canvasforge-line);
+  border-bottom: 1px solid var(--canvasforge-line);
+  background: transparent;
+  color: var(--canvasforge-muted);
+  cursor: pointer;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvasforge-dock-collapse:hover {
+  background: var(--canvasforge-surface-2);
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-panel-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/*
+ * 泊位内面板的共用高度约束（F4 根因）。
+ *
+ * 每个面板根都必须是**泊位自己的滚动容器**：`flex: 1` + `min-height: 0` 让它收缩到
+ * 泊位给定的高度（flex 子项默认 `min-height: auto` 会被内容顶开），`overflow-y: auto`
+ * 让超长内容在面板内滚动、并裁剪在面板盒内。
+ *
+ * 缺这条约束时（Adjustments 曾完全没有布局规则）：面板以 min-content 高度撑出
+ * `.canvasforge-panel-wrapper`，被 `.canvasforge-dock-upper/lower` 的 `overflow: hidden` 裁掉，
+ * 内容既不可读也不可滚 —— 这正是"面板内容压到相邻泊位"的那一类缺陷。
+ * 因此这里是**一处共用约束**，而不是逐面板打补丁。
+ */
+.canvasforge-layers-panel,
+.canvasforge-properties-panel,
+.canvasforge-adjustments-panel,
+.canvasforge-masks-panel,
+.canvasforge-channels-panel,
+/* FIX-PANEL-SCROLL：独立面板同样必须是自身滚动容器，否则内容被泊位裁掉。 */
+.canvasforge-png-metadata,
+.canvasforge-apng-panel {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.canvasforge-panel-header {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-panel-switcher {
+  width: 100%;
+  min-width: 0;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--canvasforge-text);
+  font-weight: 600;
+}
+
+.canvasforge-panel-switcher:hover,
+.canvasforge-panel-switcher:focus {
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-panel-empty {
+  flex: 1;
+  padding: 20px 14px;
+}
+
+.canvasforge-panel-error {
+  padding: 8px;
+  color: var(--canvasforge-accent);
+}
+
+.canvasforge-placeholder-panel {
+  padding: 20px 14px;
+}
+
+/*
+ * 空态文字：给足呼吸空间。
+ *
+ * 原来 `margin: 0` 且容器无内边距，文字直接贴在面板标题栏下沿——看起来像
+ * 渲染出错而不是"这里暂时没有内容"。空态是用户第一次打开面板时唯一的
+ * 视觉输入，它的留白决定了界面显得从容还是局促。
+ */
+.canvasforge-placeholder-text {
+  color: var(--canvasforge-muted);
+  margin: 0;
+  padding: 22px 16px;
+  font-size: 12px;
+  line-height: 1.7;
+  /* 空态右侧留出更宽的空白，让单行短句不横跨整个面板。 */
+  max-width: 30ch;
+}
+
+.canvasforge-status-bar {
+  height: var(--canvasforge-status-height);
+  display: flex;
+  align-items: center;
+  /* 左侧一组（缩放/尺寸/文档名）靠左，状态靠右；组内用 gap 分隔。 */
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 8px;
+  background: var(--canvasforge-surface-1);
+  border-top: 1px solid var(--canvasforge-line);
+  color: var(--canvasforge-muted);
+}
+
+.canvasforge-minimum-size-guard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--canvasforge-surface-0);
+  color: var(--canvasforge-muted);
+  text-align: center;
+  padding: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Layers Panel */
+.canvasforge-layers-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 空态单独撑开，避免被后续 flex 子项挤压。 */
+.canvasforge-layers-panel > .canvasforge-placeholder-text {
+  flex: 1;
+}
+
+.canvasforge-layer-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  cursor: pointer;
+  user-select: none;
+  border-bottom: 1px solid transparent;
+}
+
+.canvasforge-layer-item[draggable="true"] {
+  cursor: grab;
+}
+
+.canvasforge-layer-item[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.canvasforge-layer-thumbnail {
+  width: 28px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 4px;
+  background: var(--canvasforge-surface-0);
+}
+
+.canvasforge-layer-thumbnail-toggle {
+  position: relative;
+  padding: 0;
+  color: var(--canvasforge-muted);
+  cursor: pointer;
+}
+
+.canvasforge-layer-thumbnail-toggle:hover {
+  color: var(--canvasforge-text);
+  border-color: var(--canvasforge-muted);
+}
+
+.canvasforge-layer-expand-mark {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--canvasforge-surface-0);
+  color: var(--canvasforge-text);
+  font-size: 10px;
+  line-height: 9px;
+}
+
+.canvasforge-layer-thumbnail-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.canvasforge-layer-mask-thumbnail {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #777;
+  background-image: linear-gradient(45deg, #666 25%, transparent 25%), linear-gradient(-45deg, #666 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #666 75%), linear-gradient(-45deg, transparent 75%, #666 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+}
+
+.canvasforge-layer-mask-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.canvasforge-layer-mask-thumbnail[data-mask-enabled="false"] {
+  opacity: 0.55;
+}
+
+.canvasforge-layer-mask-cell {
+  width: 28px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  overflow: hidden;
+  border: 1px solid var(--canvasforge-accent);
+  border-radius: 4px;
+  background: var(--canvasforge-surface-0);
+  cursor: pointer;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.canvasforge-layer-mask-cell[title="双击编辑 Mask"] {
+  cursor: zoom-in;
+}
+
+.canvasforge-mask-editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2vh 2vw;
+  background: rgba(10, 12, 14, .78);
+}
+
+.canvasforge-mask-editor-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 96vw;
+  height: 96vh;
+  min-width: 900px;
+  min-height: 600px;
+  overflow: hidden;
+  border: 1px solid #45494c;
+  border-radius: 8px;
+  background: #171819;
+  color: #e8e5df;
+  box-shadow: 0 18px 56px rgba(0, 0, 0, .48);
+}
+
+.canvasforge-mask-editor-header,
+.canvasforge-mask-editor-footer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  background: #202224;
+}
+
+.canvasforge-mask-editor-header {
+  border-bottom: 1px solid #3a3d40;
+}
+
+.canvasforge-mask-editor-header > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.canvasforge-mask-editor-header span,
+.canvasforge-mask-editor-message {
+  color: #aaa69f;
+  font-size: 12px;
+}
+
+.canvasforge-mask-editor-header button {
+  min-width: 30px;
+  min-height: 28px;
+  border: 1px solid #45494c;
+  border-radius: 4px;
+  background: #292c2f;
+  color: inherit;
+  cursor: pointer;
+}
+
+.canvasforge-mask-editor-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  /*
+   * 左右分栏：编辑器占满，右侧固定一栏放"对整张蒙版"的操作（滤镜）。
+   *
+   * 画笔工具条仍是绝对定位的浮层，不受这里影响——它属于画布，不属于分栏。
+   */
+  display: flex;
+  flex-direction: row;
+}
+
+.canvasforge-mask-editor-aside {
+  order: 2;
+  flex: 0 0 240px;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+  border-left: 1px solid var(--canvasforge-line);
+  background: var(--canvasforge-surface-1);
+}
+
+/* 除右栏之外的内容（编辑器本体）占满剩余宽度。 */
+.canvasforge-mask-editor-body > :not(.canvasforge-mask-editor-aside) {
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 右栏里的滤镜控件纵向排列，标签与按钮各自成行。 */
+.canvasforge-mask-editor-aside .canvasforge-mask-filter-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  position: static;
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+/* 右栏窄而高：滑杆必须吃掉剩余宽度，否则会被压成一个点。 */
+.canvasforge-mask-editor-aside .canvasforge-brush-slider {
+  width: 100%;
+}
+
+.canvasforge-mask-editor-aside .canvasforge-brush-slider input[type='range'] {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.canvasforge-mask-editor-body canvas:not(.canvasforge-magic-brush-canvas):not(.canvasforge-mask-live-preview-canvas) {
+  filter: grayscale(1);
+}
+
+/* MASK-LIVE-PREVIEW-01：只读实时效果预览覆盖层（z-index 低于 MagicBrushBar 的 3）。 */
+.canvasforge-mask-live-preview-canvas {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #cccccc 25%, transparent 25%, transparent 75%, #cccccc 75%),
+    linear-gradient(45deg, #cccccc 25%, transparent 25%, transparent 75%, #cccccc 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+.canvasforge-magic-brush-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.canvasforge-magic-brush-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: none;
+  touch-action: none;
+}
+
+.canvasforge-magic-brush-controls {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #45494c;
+  border-radius: 6px;
+  background: rgba(23, 24, 25, .92);
+  pointer-events: auto;
+}
+
+.canvasforge-magic-brush-controls button[aria-pressed="true"] {
+  border-color: var(--canvasforge-accent);
+  color: #fff;
+}
+
+.canvasforge-magic-brush-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.canvasforge-magic-brush-controls input[type="range"] {
+  width: 84px;
+}
+
+.canvasforge-magic-brush-controls [role="status"] {
+  flex: 1 1 200px;
+  min-width: 160px;
+  color: #b9b4aa;
+  font-size: 12px;
+}
+
+.canvasforge-mask-editor-footer {
+  border-top: 1px solid #3a3d40;
+}
+
+.canvasforge-mask-editor-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.canvasforge-mask-editor-actions button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid #45494c;
+  border-radius: 4px;
+  background: #292c2f;
+  color: #e8e5df;
+  cursor: pointer;
+}
+
+.canvasforge-mask-editor-actions button.is-primary {
+  border-color: #c14c3b;
+  background: #8f392d;
+}
+
+.canvasforge-mask-editor-actions button:disabled,
+.canvasforge-mask-editor-header button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+@media (max-width: 920px), (max-height: 620px) {
+  .canvasforge-mask-editor-backdrop {
+    padding: 0;
+  }
+
+  .canvasforge-mask-editor-dialog {
+    width: 100vw;
+    height: 100vh;
+    min-width: 0;
+    min-height: 0;
+    border-radius: 0;
+  }
+
+  .canvasforge-mask-editor-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.canvasforge-layer-mask-cell:hover {
+  border-color: var(--canvasforge-text);
+}
+
+.canvasforge-layer-mask-cell:focus-visible {
+  outline: 2px solid var(--canvasforge-accent);
+  outline-offset: 2px;
+}
+
+.canvasforge-layer-mask-thumbnail-empty {
+  color: var(--canvasforge-accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.canvasforge-layer-thumbnail-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.canvasforge-layer-thumbnail-text,
+.canvasforge-layer-thumbnail-group {
+  color: var(--canvasforge-muted);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.canvasforge-layer-thumbnail-empty {
+  width: 14px;
+  height: 12px;
+  border: 1px solid var(--canvasforge-muted);
+  border-radius: 2px;
+}
+
+.canvasforge-layer-item:hover {
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-layer-item[data-selected="true"] {
+  background: var(--canvasforge-surface-2);
+  box-shadow: inset 2px 0 0 var(--canvasforge-accent);
+}
+
+.canvasforge-layer-item[data-drop-target="true"] {
+  background: color-mix(in srgb, var(--canvasforge-accent) 18%, var(--canvasforge-surface-2));
+  box-shadow: inset 0 -2px 0 var(--canvasforge-accent);
+}
+
+.canvasforge-layer-visibility,
+.canvasforge-layer-lock {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--canvasforge-muted);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.canvasforge-layer-visibility:hover,
+.canvasforge-layer-lock:hover {
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-layer-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-layer-name-input {
+  min-width: 0;
+  flex: 1;
+  height: 24px;
+  padding: 2px 4px;
+  border: 1px solid var(--canvasforge-accent);
+  border-radius: 3px;
+  background: var(--canvasforge-surface-0);
+  color: var(--canvasforge-text);
+  font: inherit;
+}
+
+.canvasforge-layer-mask-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border: 1px solid var(--canvasforge-accent);
+  border-radius: 3px;
+  color: var(--canvasforge-accent);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+}
+
+.canvasforge-layer-mask-badge[aria-pressed="false"] {
+  border-color: var(--canvasforge-muted);
+  color: var(--canvasforge-muted);
+  opacity: 0.6;
+}
+
+.canvasforge-layer-mask-badge:hover {
+  opacity: 1;
+}
+
+.canvasforge-layer-item[data-layer-type="group"] .canvasforge-layer-name {
+  font-weight: 600;
+}
+
+.canvasforge-layers-actions {
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-layers-actions button {
+  min-width: 32px;
+  height: 26px;
+  padding: 0 8px;
+}
+
+.canvasforge-layers-hint {
+  align-self: center;
+  color: var(--canvasforge-muted);
+  font-size: 10px;
+}
+
+.canvasforge-context-menu {
+  position: fixed;
+  z-index: 100;
+  min-width: 168px;
+  padding: 4px;
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 6px;
+  background: var(--canvasforge-surface-1, #202224);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 40%);
+}
+
+.canvasforge-context-menu button {
+  width: 100%;
+  height: 28px;
+  display: block;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--canvasforge-text, #e8e5df);
+  text-align: left;
+  font-size: 12px;
+}
+
+.canvasforge-context-menu button:hover:not(:disabled) {
+  background: var(--canvasforge-surface-2, #292c2f);
+  color: var(--canvasforge-text, #e8e5df);
+}
+
+.canvasforge-context-menu button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Move Options */
+.canvasforge-move-options {
+  color: var(--canvasforge-text);
+  font-size: 12px;
+}
+
+/* Undo/Redo buttons */
+.canvasforge-undo-redo {
+  display: flex;
+  gap: 2px;
+}
+
+.canvasforge-undo-redo button {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--canvasforge-muted);
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0;
+}
+
+.canvasforge-undo-redo button:hover:not(:disabled) {
+  background: var(--canvasforge-surface-2);
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-undo-redo button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.canvasforge-undo-redo button:focus-visible {
+  outline: 2px solid var(--canvasforge-accent);
+  outline-offset: -2px;
+}
+
+/* Properties Panel */
+.canvasforge-properties-panel {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  gap: 6px;
+}
+
+.canvasforge-properties-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-properties-section:last-child {
+  border-bottom: 0;
+}
+
+.canvasforge-properties-section-title {
+  /*
+   * 分组标题：小体大写 + 发丝线。
+   *
+   * 面板里所有分组长得一样，靠一条 1px 线划界而不是靠间距——
+   * 与设计世界的"每一块区域都由发丝线划界"一致，也让视线能快速跳过整段。
+   */
+  margin: 0;
+  padding: 10px 0 6px;
+  color: var(--canvasforge-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-property-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /*
+   * 行律：统一 30px 行高。
+   *
+   * 属性面板是"标签 + 控件"的重复结构，行高不一致时整列看起来是歪的；
+   * 统一后即使控件宽度不同，基线也齐。
+   */
+  min-height: 30px;
+}
+
+.canvasforge-property-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.canvasforge-property-row-pair {
+  gap: 8px;
+}
+
+.canvasforge-property-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.canvasforge-scale-row .canvasforge-property-field {
+  display: contents;
+}
+
+.canvasforge-scale-row {
+  display: grid;
+  grid-template-columns: auto minmax(32px, 1fr) 22px auto minmax(32px, 1fr);
+  align-items: center;
+}
+
+.canvasforge-scale-row .canvasforge-number-input {
+  min-width: 32px;
+  width: auto;
+}
+
+.canvasforge-property-label {
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  /*
+   * 标签列定宽而不是 min-width：定宽才能让右侧控件形成一条竖线。
+   * 60px 容得下「不透明度」「混合模式」这类三到四字标签。
+   */
+  flex: 0 0 60px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.canvasforge-trait-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--canvasforge-muted);
+}
+
+.canvasforge-scale-lock {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  font-size: 11px;
+}
+
+.canvasforge-scale-lock-icon {
+  width: 16px;
+  height: 16px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.canvasforge-property-input {
+  flex: 1;
+  width: 100%;
+  padding: 3px 6px;
+  background: var(--canvasforge-surface-0);
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 3px;
+  color: var(--canvasforge-text);
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.canvasforge-property-input:focus {
+  outline: none;
+  border-color: var(--canvasforge-accent);
+}
+
+.canvasforge-property-input:disabled {
+  opacity: 0.5;
+}
+
+.canvasforge-number-input {
+  min-width: 32px;
+  flex: 1;
+  width: 100%;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px 0 6px;
+  background: var(--canvasforge-surface-0);
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 4px;
+  color: var(--canvasforge-text);
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.canvasforge-number-input:focus-within {
+  border-color: var(--canvasforge-accent);
+}
+
+.canvasforge-number-input > input {
+  min-width: 0;
+  flex: 1;
+  width: auto;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.canvasforge-number-input-prefix {
+  color: var(--canvasforge-muted);
+  white-space: nowrap;
+}
+
+.canvasforge-number-input-drag-handle {
+  width: 16px;
+  height: 22px;
+  display: flex;
+  flex: 0 0 16px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 2px;
+  background: transparent !important;
+  color: var(--canvasforge-muted);
+  cursor: ns-resize;
+  font-size: 8px;
+  line-height: 7px;
+}
+
+.canvasforge-number-input-drag-handle > button {
+  width: 16px;
+  height: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 2px;
+  background: transparent !important;
+  color: inherit;
+}
+
+.canvasforge-number-input-drag-handle > button:hover:not(:disabled) {
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-number-input-drag-handle > button svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.canvasforge-number-input-disabled {
+  opacity: 0.5;
+}
+
+button.canvasforge-property-input {
+  text-align: left;
+  cursor: pointer;
+}
+
+.canvasforge-property-value {
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  min-width: 32px;
+  text-align: right;
+}
+
+.canvasforge-property-row > input[type="range"] {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+}
+
+/* Shape/Text tool buttons */
+.canvasforge-image-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 6px;
+  color: var(--canvasforge-text);
+  background: var(--canvasforge-surface-2);
+  cursor: pointer;
+  font: inherit;
+}
+
+.canvasforge-image-add:hover {
+  background: #34383c;
+}
+
+.canvasforge-image-add input {
+  display: none;
+}
+.canvasforge-shape-add,
+.canvasforge-text-add {
+  padding: 4px 12px;
+  background: var(--canvasforge-surface-2);
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 3px;
+  color: var(--canvasforge-text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.canvasforge-shape-tool-options {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--canvasforge-text);
+  font-size: 11px;
+}
+
+.canvasforge-drawing-tool-name {
+  padding-right: 10px;
+  border-right: 1px solid var(--canvasforge-line);
+  color: var(--canvasforge-muted);
+  font-weight: 600;
+}
+
+.canvasforge-drawing-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.canvasforge-drawing-option > span,
+.canvasforge-drawing-hint {
+  color: var(--canvasforge-muted);
+}
+
+.canvasforge-drawing-option .canvasforge-number-input {
+  width: 72px;
+}
+
+.canvasforge-drawing-hint {
+  padding-left: 8px;
+  border-left: 1px solid var(--canvasforge-line);
+  white-space: nowrap;
+}
+
+.canvasforge-shape-add:hover,
+.canvasforge-text-add:hover {
+  background: var(--canvasforge-surface-2);
+  border-color: var(--canvasforge-muted);
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-shape-properties {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-color-control {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--canvasforge-muted);
+  font-size: 10px;
+}
+
+.canvasforge-color-native-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.canvasforge-color-trigger {
+  min-width: 0;
+  flex: 1;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 4px;
+  background: var(--canvasforge-surface-0);
+  color: var(--canvasforge-muted);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.canvasforge-color-trigger:hover,
+.canvasforge-color-trigger[aria-expanded="true"] {
+  border-color: var(--canvasforge-accent);
+  background: var(--canvasforge-surface-1);
+}
+
+.canvasforge-color-trigger-swatch {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 3px;
+}
+
+.canvasforge-color-trigger-swatch[data-transparent="true"] {
+  background-color: var(--canvasforge-surface-0);
+  background-image: linear-gradient(45deg, rgba(153, 149, 141, 0.28) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(153, 149, 141, 0.28) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(153, 149, 141, 0.28) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(153, 149, 141, 0.28) 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+}
+
+.canvasforge-color-trigger-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvasforge-color-popover {
+  position: fixed;
+  /* Color pickers are portaled to body, so they must sit above editor modals. */
+  z-index: 1100;
+  width: 220px;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+}
+
+.canvasforge-color-alpha-number {
+  min-width: 56px;
+  flex: 0 0 56px;
+  height: 24px;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+}
+
+.canvasforge-color-alpha-number:focus-within {
+  border: 0;
+}
+
+.canvasforge-color-alpha-unit {
+  min-width: 8px;
+  color: var(--canvasforge-muted);
+  text-align: right;
+}
+
+/* Light theme */
+.canvasforge-editor-workspace[data-theme="light"] {
+  --canvasforge-surface-0: #ffffff;
+  --canvasforge-surface-1: #f5f5f5;
+  --canvasforge-surface-2: #e8e8e8;
+  --canvasforge-surface-3: #dcdcdc;
+  --canvasforge-line: #d0d0d0;
+  --canvasforge-text: #1a1a1a;
+  --canvasforge-muted: #888888;
+  --canvasforge-accent: #e0523d;
+}
+
+/* Resize mode indicator (Shift+Z): toast + status bar segment.
+   The toast is announcement-only: it never captures the pointer and holds no
+   focusable content, so canvas editing keeps working while it is visible. */
+.canvasforge-status-document {
+  margin-right: auto;
+}
+
+.canvasforge-status-resize-mode {
+  margin-right: 16px;
+  white-space: nowrap;
+}
+
+.canvasforge-resize-mode-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--canvasforge-status-height, 28px) + 12px);
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: rgba(24, 28, 34, 0.94);
+  border: 1px solid var(--canvasforge-line, #3a3d40);
+  color: #f4f6f8;
+  font-size: 13px;
+  line-height: 1.4;
+  pointer-events: none;
+  user-select: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  animation: canvasforge-resize-mode-toast-in 140ms ease-out;
+}
+
+@keyframes canvasforge-resize-mode-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Selection 覆盖层（CUT-01C-2）：只覆盖自身画布，绝不触发整屏重渲染。 */
+.canvasforge-selection-coverage {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Selection 工具参数入口（CUT-01C-2）。 */
+/* Selection 选项栏（CUT-01C-2 / FIX2）。
+ *
+ * 布局：**两列 flex**，两列是兄弟节点，几何上永不重叠。
+ *   - 内容列（body）：可收缩 + 内部横向滚动，保底 MIN_BODY 宽度；
+ *   - 操作组（actions）：不收缩，Confirm/Cancel 完整可点。
+ *
+ * 为什么不用 sticky：sticky 元素仍在内容流里，内容宽度超过容器时必然压在内容上
+ * （历史上的 "Generate from source 盖住模式按钮" 就是这么来的）。
+ *
+ * 约束冲突（已知）：极窄容器下（如填充面板展开时约 397px）"操作组完整可见"
+ * 与"内容列保底可读宽度"无法同时成立。按产品拍板优先保证 **Confirm/Cancel
+ * 免滚动可见**，因此内容列允许收缩到 MIN_BODY 以下；此时内容列内部滚动仍可访问
+ * 全部模式按钮（顶栏本来就有滚动指示条）。 */
+.canvasforge-selection-options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 内容列：容器窄时让位给固定的操作组，超出部分在本列内部横向滚动。 */
+.canvasforge-selection-options-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  /* 保底 176px（≈2.5 个模式按钮）。压到 0 宽时按钮虽"存在"却无法被真实命中：
+     滚动到按钮会把按钮移出可视区，点击落到父节点 —— 用户同样点不到。
+     容器实在放不下时由下面的 `@container` 降级为 0，优先保住 Confirm/Cancel。 */
+  min-width: 176px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.canvasforge-selection-options-body::-webkit-scrollbar {
+  height: 0;
+}
+
+/* 极窄容器降级：一旦"保底内容宽度 + 操作组"放不下，就放弃内容列保底宽度，
+   把空间让给 Confirm/Cancel（用户拍板的优先级）。内容仍可在列内滚动访问。 */
+@container (max-width: 520px) {
+  .canvasforge-selection-options-body {
+    min-width: 0;
+  }
+  /* 保底至少一个按钮宽（约 90px）：body 若压到 0 宽，按钮虽"存在"却无法被真实
+     命中，模式选择等于不可用。90px 只能露出一部分按钮，配合列内滚动仍可操作。 */
+  .canvasforge-selection-options-body {
+    min-width: 90px;
+  }
+}
+
+.canvasforge-selection-options-body::-webkit-scrollbar {
+  height: 0;
+}
+
+.canvasforge-selection-options-group {
+  display: flex;
+  gap: 2px;
+  /* 组内按钮保持固有宽度，绝不收缩（收缩会让按钮失去命中区）。 */
+  flex: 0 0 auto;
+}
+
+.canvasforge-selection-operation {
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.canvasforge-selection-operation.is-active {
+  border-color: #4b9cff;
+  background: rgba(75, 156, 255, 0.16);
+}
+
+.canvasforge-selection-options-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.canvasforge-selection-options-field input {
+  width: 56px;
+}
+
+/* 操作组：不收缩、不滚动，Confirm/Cancel 永远完整可点。 */
+.canvasforge-selection-options-actions {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+  /* 左内边距从 8px→6px→2px：极窄容器下每 4px 都决定 Confirm 是否被裁到视口外。 */
+  padding-left: 2px;
+  background: var(--canvasforge-surface-1);
+  box-shadow: -8px 0 8px -8px rgba(0, 0, 0, 0.45);
+}
+
+/* Marquee 拖拽指示框（CUT-02）：交互即时反馈；最终覆盖层由 coverage 计算后绘制。 */
+.canvasforge-marquee-draft {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  /* FIX7b：拖拽阶段只显示一条**无填充的细虚线橡皮筋**（不是"新选区+色块"）。 */
+  border: 1px dashed #4b9cff;
+  background: transparent;
+}
+
+/* FIX8：选区只显示**边沿动态虚线**（marching ants），不填充色块；支持椭圆/矩形。 */
+.canvasforge-selection-ants {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.canvasforge-selection-ants-line {
+  fill: none;
+  stroke: #4b9cff;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  animation: canvasforge-ants-dash 0.5s linear infinite;
+}
+
+@keyframes canvasforge-ants-dash {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+
+.canvasforge-selection-options-hint {
+  color: var(--canvasforge-text-muted, #6b7280);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.canvasforge-selection-options-notice {
+  color: #d9480f;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* SEL-DOC-01：编辑目标（元素/蒙版缩略图）选中高亮。 */
+.canvasforge-layer-thumbnail.is-edit-target {
+  outline: 2px solid #4b9cff;
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+.canvasforge-layer-mask-cell[data-canvasforge-edit-target-active='true'] {
+  outline: 2px solid #4b9cff;
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+.canvasforge-selection-options-scope {
+  color: var(--canvasforge-text-muted, #6b7280);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* CUT-03：套索矢量草稿的虚线边预览（闭合前；不产生覆盖度）。 */
+.canvasforge-lasso-draft {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.canvasforge-lasso-draft-line,
+.canvasforge-lasso-draft-hover {
+  fill: none;
+  stroke: #4b9cff;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.canvasforge-lasso-draft-hover {
+  stroke: #7bb8ff;
+}
+
+.canvasforge-lasso-draft-start {
+  fill: #4b9cff;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+/* CUT-04：Magic Wand 计算进度（隐藏的可观测节点）。 */
+.canvasforge-wand-status {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* CUT-07：裁切工具 overlay（暗化遮罩由 frame 的 box-shadow 提供）。 */
+.canvasforge-crop-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+.canvasforge-crop-frame {
+  position: absolute;
+  border: 1px dashed rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+}
+.canvasforge-crop-size {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.canvasforge-crop-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: #fff;
+  border: 1px solid #111;
+  border-radius: 1px;
+  pointer-events: auto;
+  touch-action: none;
+}
+.canvasforge-crop-options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+/* CUT-07-TRIM-01：已保存 Trim 的边界预览（暗化由 frame box-shadow 提供）。 */
+.canvasforge-trim-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.canvasforge-trim-frame {
+  position: absolute;
+  border: 1px dashed #7fd1ff;
+  pointer-events: none;
+}
+
+/* CUT-07-BACKDROP-01：透明背景检查棋盘（文档矩形内、引擎画布之下）。 */
+.canvasforge-backdrop-checker {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #cccccc 25%, transparent 25%),
+    linear-gradient(-45deg, #cccccc 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #cccccc 75%),
+    linear-gradient(-45deg, transparent 75%, #cccccc 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+.canvasforge-backdrop-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* CUT-07-MASKFILTER-01：Mask Editor 模糊/锐化预览栏。 */
+.canvasforge-mask-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  border-top: 1px solid var(--canvasforge-border-subtle, rgba(255, 255, 255, 0.12));
+}
+.canvasforge-mask-filter-modes {
+  display: flex;
+  gap: 4px;
+}
+.canvasforge-mask-filter-preview {
+  width: 96px;
+  height: 64px;
+  object-fit: contain;
+  border: 1px solid var(--canvasforge-border-subtle, rgba(255, 255, 255, 0.2));
+  background:
+    linear-gradient(45deg, #333 25%, transparent 25%),
+    linear-gradient(-45deg, #333 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #333 75%),
+    linear-gradient(-45deg, transparent 75%, #333 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+/* CUT-07-FILL-01：顶部参数栏填充控件。 */
+.canvasforge-fill-field {
+  display: flex;
+  align-items: center;
+  /*
+   * 组与组之间留出可读的间隙：填充来源、填充类型、取色与应用是三件事，
+   * 挨在一起时会被读成一整条。
+   */
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.canvasforge-fill-field > .canvasforge-segment,
+.canvasforge-fill-field > .canvasforge-segment + .canvasforge-segment {
+  display: inline-flex;
+  gap: 0;
+}
+.canvasforge-fill-field input[type='color'] {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--canvasforge-border-subtle, rgba(255, 255, 255, 0.2));
+  background: transparent;
+}
+
+/* E3-AI-01：Mask Editor AI 抠图区。 */
+.canvasforge-ai-cutout-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  border-top: 1px solid var(--canvasforge-border-subtle, rgba(255, 255, 255, 0.12));
+}
+.canvasforge-ai-cutout-preview {
+  width: 96px;
+  height: 64px;
+  object-fit: contain;
+  border: 1px solid var(--canvasforge-border-subtle, rgba(255, 255, 255, 0.2));
+  background: #000;
+}
+
+/* E5-PNGTRIM-01：图层 Trim 操作的用户可见 notice。 */
+.canvasforge-layer-trim-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 10000;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #fff;
+  background: rgba(24, 26, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+.canvasforge-layer-trim-notice[data-canvasforge-layer-trim-notice='error'] {
+  border-color: #ff8a73;
+}
+
+/* E5-PNGMETA-01：只读 PNG 元信息面板。 */
+.canvasforge-png-metadata-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 10px;
+  font-size: 11px;
+}
+.canvasforge-png-metadata-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.canvasforge-png-metadata-row code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 62%;
+  font-size: 11px;
+}
+
+/* E5-METADATA-02：Exif/TIFF 分组。 */
+.canvasforge-png-metadata-ifd {
+  margin-top: 4px;
+}
+.canvasforge-png-metadata-ifd h4 {
+  margin: 4px 0 2px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+/* E5-METADATA-03：未知 Exif 标签折叠区。 */
+.canvasforge-png-metadata-unknown {
+  margin-top: 4px;
+}
+.canvasforge-png-metadata-unknown > summary {
+  cursor: pointer;
+  font-size: 11px;
+  opacity: 0.78;
+}
+
+/* E5-METADATA-04：PNG 元数据编辑模式。 */
+.canvasforge-png-metadata-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.canvasforge-png-metadata-edit-button {
+  font-size: 11px;
+  padding: 2px 8px;
+}
+.canvasforge-png-metadata-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.canvasforge-png-metadata-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.canvasforge-png-metadata-edit-row input {
+  min-width: 0;
+  flex: 1;
+  font-size: 11px;
+}
+.canvasforge-png-metadata-edit-actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* E6-APNG-01：APNG 帧表。 */
+.canvasforge-apng-info-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 10px 6px;
+}
+.canvasforge-apng-frame code {
+  white-space: normal;
+}
+
+/* E6-APNG-02：APNG 预览舞台 / 控制条 / 帧画廊。 */
+.canvasforge-apng-player {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.canvasforge-apng-stage {
+  max-width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  align-self: center;
+  image-rendering: auto;
+}
+.canvasforge-apng-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+/* 图标按钮：方形、居中、悬停才提亮，避免一排按钮抢走预览图的注意力。 */
+.canvasforge-apng-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--canvasforge-text);
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.canvasforge-apng-controls button:hover:not(:disabled) {
+  background: var(--canvasforge-surface-2);
+  border-color: var(--canvasforge-line);
+}
+
+.canvasforge-apng-controls button:disabled {
+  color: var(--canvasforge-muted);
+  cursor: default;
+  opacity: 0.45;
+}
+
+.canvasforge-apng-controls button svg {
+  display: block;
+}
+.canvasforge-apng-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+/* 进度条：轨道压到 2px，滑块只在悬停时出现，接近专业剪辑器的观感。 */
+.canvasforge-apng-seek {
+  width: 100%;
+  height: 16px;
+  margin: 2px 0 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.canvasforge-apng-seek::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--canvasforge-line);
+}
+
+.canvasforge-apng-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--canvasforge-text);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.canvasforge-apng-seek:hover::-webkit-slider-thumb,
+.canvasforge-apng-seek:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+.canvasforge-apng-time {
+  font-size: 11px;
+  text-align: right;
+  opacity: 0.8;
+}
+.canvasforge-apng-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.canvasforge-apng-thumb {
+  padding: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  width: 42px;
+  height: 34px;
+}
+.canvasforge-apng-thumb[data-active='true'] {
+  border-color: #f0b429;
+}
+.canvasforge-apng-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* PLAY-UI-01：APNG 时间轴（剪辑器风格）。 */
+.canvasforge-apng-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 4px;
+  background: rgba(12, 14, 18, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  touch-action: none;
+}
+.canvasforge-apng-track {
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+.canvasforge-apng-clip {
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: none;
+  border-bottom: none;
+  border-left: none;
+  background: rgba(240, 180, 41, 0.14);
+  color: #f0b429;
+  font-size: 9px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.canvasforge-apng-clip:first-child {
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+}
+.canvasforge-apng-clip[data-active='true'] {
+  background: rgba(240, 180, 41, 0.32);
+  outline: 1px solid #f0b429;
+  outline-offset: -1px;
+}
+.canvasforge-apng-clip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+.canvasforge-apng-clip span {
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  text-shadow: 0 1px 2px #000;
+}
+.canvasforge-apng-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #ff5a5a;
+  box-shadow: 0 0 4px rgba(255, 90, 90, 0.8);
+  pointer-events: none;
+  z-index: 2;
+}
+.canvasforge-apng-ticks {
+  position: relative;
+  height: 12px;
+}
+.canvasforge-apng-ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 9px;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+.canvasforge-apng-details {
+  margin-top: 4px;
+}
+
+/* VIDEO-01：视频导入对话框。 */
+/*
+ * 视频导入弹窗。
+ *
+ * playground 里那版只是把控件顺排下来：没有标题栏、没有关闭入口、按钮随内容滚走，
+ * 视觉上也没有分段。这里按编辑器的深色规范重做：卡片 + 固定页眉页脚 + 分区。
+ */
+.canvasforge-video-import-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(2px);
+}
+
+
+
+
+
+/* 动作悬停预览：给出会改成什么，避免误点后靠撤销回退。 */
+.canvasforge-action-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  background: #241f1a;
+  border: 1px solid #3a332a;
+  color: #b9b1a3;
+  font-size: 11px;
+  line-height: 1.45;
+  max-height: 140px;
+  overflow: auto;
+}
+
+.canvasforge-action-preview-line {
+  font-variant-numeric: tabular-nums;
+}
+/* 可执行动作：语义化操作候选，与参数面板区分开。 */
+.canvasforge-action-candidates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #2a251f;
+}
+
+.canvasforge-action-candidates-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.canvasforge-action-candidate {
+  padding: 3px 9px;
+  border: 1px solid #3a332a;
+  border-radius: 3px;
+  background: #241f1a;
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.canvasforge-action-candidate:hover {
+  border-color: #6b5a3e;
+  background: #3a2f1f;
+}
+/* Photoshop 式工具组：主按钮 + 右下角展开角标 + 弹层。 */
+.canvasforge-tool-group {
+  position: relative;
+  display: flex;
+}
+
+/* 角标是独立按钮：点主按钮执行「用当前形状」，点角标才展开，两者不能混。 */
+.canvasforge-tool-group-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.canvasforge-tool-group-toggle > span {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-bottom: 4px solid currentColor;
+  opacity: 0.55;
+}
+
+.canvasforge-tool-group-toggle:hover > span,
+.canvasforge-tool-group-toggle[aria-expanded='true'] > span {
+  opacity: 1;
+}
+
+.canvasforge-tool-group-popover {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 6px);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  min-width: 132px;
+  background: #1a1713;
+  border: 1px solid #2a251f;
+  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.canvasforge-tool-group-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.canvasforge-tool-group-item:hover {
+  background: #241f1a;
+}
+
+.canvasforge-tool-group-item[data-selected='true'] {
+  background: #3a2f1f;
+}
+/* M13 导出预览：遮罩层固定定位，避免被工具栏的滚动容器裁掉。 */
+.canvasforge-export-preview-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+/* M13 导出预览：结构与视频导入弹窗一致——固定页眉、可滚动主体、固定页脚。 */
+.canvasforge-export-preview-dialog {
+  width: min(560px, 94vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: #1a1713;
+  border: 1px solid #2a251f;
+  border-radius: 4px;
+  color: #f3eee3;
+  font-size: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+.canvasforge-export-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #2a251f;
+}
+
+.canvasforge-export-preview-head h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.canvasforge-export-preview-close {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.canvasforge-export-preview-body {
+  padding: 14px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.canvasforge-export-preview-image {
+  max-width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  align-self: center;
+  background: repeating-conic-gradient(#2a251f 0% 25%, #221e19 0% 50%) 50% / 16px 16px;
+  image-rendering: pixelated;
+}
+
+.canvasforge-export-preview-meta,
+.canvasforge-export-preview-note,
+.canvasforge-export-preview-hint {
+  margin: 0;
+  color: #b9b1a3;
+  font-variant-numeric: tabular-nums;
+}
+
+.canvasforge-export-preview-hint {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.canvasforge-export-preview-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid #2a251f;
+}
+
+.canvasforge-export-preview-button {
+  padding: 6px 14px;
+  border: 1px solid #3a332a;
+  border-radius: 3px;
+  background: #241f1a;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.canvasforge-export-preview-button-primary {
+  border-color: #6b5a3e;
+  background: #3a2f1f;
+}
+
+.canvasforge-export-preview-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.canvasforge-video-import-dialog {
+  width: min(520px, 94vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: #1a1713;
+  border: 1px solid #2a251f;
+  border-radius: 4px;
+  color: #f3eee3;
+  font-size: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+/* 页眉：标题左、关闭右，底部分隔线与主体分开。 */
+.canvasforge-video-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #2a251f;
+}
+
+.canvasforge-video-dialog-head h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.canvasforge-video-dialog-close {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  color: #8a8175;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.canvasforge-video-dialog-close:hover {
+  border-color: #8a8175;
+  color: #f3eee3;
+}
+
+/* 主体可滚动，页脚与页眉固定，长内容不会把按钮推走。 */
+.canvasforge-video-dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.canvasforge-video-preview {
+  width: 100%;
+  max-height: 220px;
+  background: #000;
+  object-fit: contain;
+  border: 1px solid #2a251f;
+}
+
+/* 分区：标题 + 内容，块之间用留白分隔而不是靠文字自己撑开。 */
+.canvasforge-video-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.canvasforge-video-section > h4 {
+  margin: 0;
+  color: #8a8175;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+/* 参数网格：标签在上、控件在下，两列排布，避免标签与输入挤在一行。 */
+.canvasforge-video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.canvasforge-video-grid > label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.canvasforge-video-grid > label > span {
+  color: #8a8175;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.canvasforge-video-grid input[type='number'],
+.canvasforge-video-grid select {
+  width: 100%;
+  min-height: 26px;
+  padding: 3px 8px;
+  color: #f3eee3;
+  background: #141210;
+  border: 1px solid #2a251f;
+  border-radius: 3px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.canvasforge-video-grid select {
+  /* 与面板里的 select 一致：右侧留出箭头位。 */
+  appearance: none;
+  padding-right: 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%238a8175' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 10px 6px;
+}
+
+.canvasforge-video-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.canvasforge-video-row > h4 {
+  margin: 0;
+  flex: 1;
+}
+
+/*
+ * 进度滑块。
+ *
+ * 原生 range 在深色背景上几乎看不见（轨道与背景同色，滑块只有一个小方块），
+ * 这里显式画轨道与滑块，与 APNG 进度条保持一致的观感。
+ */
+.canvasforge-video-row input[type='range'] {
+  flex: 1;
+  height: 16px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.canvasforge-video-row input[type='range']::-webkit-slider-runnable-track {
+  height: 2px;
+  background: #3a3d40;
+}
+
+.canvasforge-video-row input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #c23a2a;
+}
+
+.canvasforge-video-row input[type='range']:disabled::-webkit-slider-thumb {
+  background: #8a8175;
+}
+
+/*
+ * 段落间距收进弹窗自己的节奏里。
+ * canvasforge-placeholder-text 在面板里有较大的上下外边距，放到弹窗里会把
+ * 「输出尺寸 / 预计帧数 / 体积估算」撑成三段互不相干的信息。
+ */
+/*
+ * 段落重置。
+ *
+ * 工作区给 `p` 设了 22px/16px 的内边距，放进弹窗后每段都被撑成 60px 高，
+ * 「输出尺寸 / 预计帧数 / 体积估算」三行信息被拉成三段互不相干的内容。
+ */
+.canvasforge-video-dialog-body p {
+  margin: 0;
+  padding: 0;
+}
+
+.canvasforge-video-dialog-body .canvasforge-placeholder-text {
+  color: #b8ae9e;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/*
+ * 估算行预留两行高度。
+ *
+ * 「预计 N 帧」在 9 帧和 166 帧之间是一位数与三位数的差别，
+ * 「预计 APNG ~61.7 MB · 峰值 ~310.8 MB · 854×480 · 166 帧」也会在
+ * 一行与两行之间切换。不预留位置，弹窗高度就跟着数字变，整块内容上下跳。
+ */
+/*
+ * 估算区整块固定高度。
+ *
+ * 里面有三种可能的行：体积估算、告警、错误。内容与行数都在变，
+ * 只要容器高度跟着变，弹窗就会在拖动停顿时跳一下。
+ * 这里直接给容器一个能容纳"体积估算两行"的固定高度，满了就内部滚动。
+ */
+.canvasforge-video-estimate-box {
+  height: calc(11px * 1.5 * 2);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.canvasforge-video-estimate-line {
+  min-height: calc(11px * 1.5 * 2);
+}
+
+/* 行内小按钮（如「运行逐帧抠像」）：与其它按钮同款，但不占满整行。 */
+.canvasforge-video-row > button {
+  min-height: 24px;
+  padding: 2px 12px;
+  color: #f3eee3;
+  background: #292c2f;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.canvasforge-video-row > button:hover:not(:disabled) {
+  border-color: #8a8175;
+  background: #34383c;
+}
+
+.canvasforge-video-row > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 通栏按钮，与面板按钮同款。 */
+.canvasforge-video-block-button,
+.canvasforge-video-section .canvasforge-video-actions > button,
+.canvasforge-video-section > button {
+  width: 100%;
+  min-height: 26px;
+  padding: 3px 12px;
+  color: #f3eee3;
+  background: #292c2f;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.canvasforge-video-block-button:hover:not(:disabled),
+.canvasforge-video-section .canvasforge-video-actions > button:hover:not(:disabled),
+.canvasforge-video-section > button:hover:not(:disabled) {
+  border-color: #8a8175;
+  background: #34383c;
+}
+
+.canvasforge-video-block-button:disabled,
+.canvasforge-video-section .canvasforge-video-actions > button:disabled,
+.canvasforge-video-section > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.canvasforge-video-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 页脚：取消在左、导入在右，导入为主操作。 */
+.canvasforge-video-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid #2a251f;
+}
+
+.canvasforge-video-dialog-foot > button {
+  min-height: 28px;
+  padding: 4px 16px;
+  color: #b8ae9e;
+  background: none;
+  border: 1px solid #2a251f;
+  border-radius: 3px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.canvasforge-video-dialog-foot > button:hover:not(:disabled) {
+  color: #f3eee3;
+  border-color: #8a8175;
+}
+
+.canvasforge-video-dialog-foot > button.canvasforge-video-primary {
+  color: #fff8ef;
+  background: #c23a2a;
+  border-color: #c23a2a;
+}
+
+.canvasforge-video-dialog-foot > button.canvasforge-video-primary:hover:not(:disabled) {
+  background: #a8301f;
+  border-color: #a8301f;
+}
+
+.canvasforge-video-dialog-foot > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* VIDEO-03：APNG 当前帧操作。 */
+.canvasforge-apng-frame-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0;
+}
+.canvasforge-apng-frame-actions h4 {
+  margin: 0;
+  font-size: 11px;
+}
+.canvasforge-apng-frame-action-buttons {
+  display: flex;
+  gap: 6px;
+}
+.canvasforge-apng-clip[data-selected='true'],
+.canvasforge-apng-thumb[data-selected='true'] {
+  outline: 2px solid #7aa2ff;
+  outline-offset: 1px;
+}
+
+/* CACHE-01：本地资产缓存管理对话框。 */
+.canvasforge-asset-cache-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+.canvasforge-asset-cache-dialog {
+  width: min(720px, 94vw);
+  max-height: 82vh;
+  overflow: auto;
+  padding: 14px;
+  border-radius: 8px;
+  background: #1d2026;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e8e8e8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.canvasforge-asset-cache-dialog h3 { margin: 0; font-size: 13px; }
+.canvasforge-asset-cache-hint { margin: 0; font-size: 11px; opacity: 0.8; }
+.canvasforge-asset-cache-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.canvasforge-asset-cache-table th, .canvasforge-asset-cache-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.canvasforge-asset-cache-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* FILL-GRADIENT-02：画布拖拽渐变的虚线预览。 */
+.canvasforge-gradient-drag-line {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  z-index: 7;
+}
+
+.canvasforge-gradient-drag-line-line {
+  fill: none;
+  stroke: #ffd166;
+  stroke-width: 2;
+  stroke-dasharray: 7 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.canvasforge-gradient-drag-line-endpoint {
+  fill: #ffd166;
+  stroke: #111;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* FILL-UI-01：渐变参数紧凑 popover，避免挤压 Selection 模式。 */
+.canvasforge-fill-field {
+  position: relative;
+}
+
+.canvasforge-fill-settings-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 80;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  color: var(--canvasforge-text);
+  background: var(--canvasforge-surface-1);
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.canvasforge-fill-settings-heading,
+.canvasforge-fill-stop-row,
+.canvasforge-fill-settings-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.canvasforge-fill-settings-heading {
+  justify-content: space-between;
+  font-size: 11px;
+}
+
+.canvasforge-fill-stop-row input[type='color'] {
+  width: 28px;
+  height: 24px;
+  padding: 0;
+}
+
+.canvasforge-fill-stop-row input[type='number'],
+.canvasforge-fill-settings-field input[type='number'] {
+  width: 72px;
+}
+
+.canvasforge-fill-settings-field > span {
+  min-width: 58px;
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+}
+
+.canvasforge-mask-source-preview {
+  max-width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  border: 1px solid var(--canvasforge-border, #333);
+  background: repeating-conic-gradient(#2a2a2a 0 25%, #1e1e1e 0 50%) 0 0 / 12px 12px;
+}
+
+.canvasforge-layer-clip-drop {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px dashed transparent;
+  border-radius: 4px;
+  font-size: 11px;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+  white-space: nowrap;
+}
+.canvasforge-layer-clip-drop:hover,
+.canvasforge-layer-clip-drop.is-active {
+  border-color: #4d9fff;
+  color: #9cc7ff;
+  background: rgba(77, 159, 255, 0.14);
+}
+.canvasforge-layer-clipped-badge {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(77, 159, 255, 0.18);
+  color: #9cc7ff;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.canvasforge-layer-clipped-badge button {
+  margin-left: 4px;
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.canvasforge-layer-unclip-drop {
+  margin: 8px;
+  padding: 8px;
+  border: 1px dashed transparent;
+  border-radius: 6px;
+  font-size: 12px;
+  color: color-mix(in srgb, currentColor 50%, transparent);
+}
+.canvasforge-layer-unclip-drop.is-active {
+  border-color: #4d9fff;
+  color: #9cc7ff;
+  background: rgba(77, 159, 255, 0.14);
+}
+.canvasforge-layer-clip-error {
+  margin: 6px 8px;
+  color: #ff9a9a;
+  font-size: 12px;
+}
+
+
+/* CUT-EXPORT-01：导出背景选择浮在导出按钮下方，避免撑宽 context options 工具栏。 */
+.canvasforge-export-png {
+  position: relative;
+}
+
+/*
+ * 这是一个**浮层**，不是工具条的第二行。
+ *
+ * 原实现无条件渲染且始终可见，于是它从导出按钮下方露出来，被工具条的
+ * overflow 裁成一条 14px 的横带——看起来就像参数栏换行了。
+ *
+ * 默认不可见，悬停或键盘聚焦到导出按钮时出现。用 opacity 而非 display，
+ * 让它在 DOM 里保持可编程（测试与辅助技术仍能访问到）。
+ */
+.canvasforge-export-background {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 172px;
+  padding: 8px;
+  border: 1px solid #45494c;
+  border-radius: 6px;
+  background: #171819;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
+  color: #e8e5df;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+/* 桥接按钮与浮层之间的 4px 缝隙，否则鼠标下移途中浮层会闪掉。 */
+.canvasforge-export-background::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  height: 8px;
+}
+
+.canvasforge-export-png:hover .canvasforge-export-background,
+.canvasforge-export-png:focus-within .canvasforge-export-background {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+
+.canvasforge-backdrop-custom {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+
+
+.canvasforge-selection-refine-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.canvasforge-selection-refine-overlay .canvasforge-magic-brush-layer {
+  pointer-events: none;
+}
+
+/* TEX-01：贴图纹理选择面板。 */
+.canvasforge-texture-picker {
+  /* 用 fixed 居中：父容器没有定位上下文时，absolute 会相对右栏定位，
+     导致面板被挤到属性面板里、看不见"内置样例纹理"这一行。
+     fixed 相对视口居中，与父级布局无关。 */
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, calc(100vw - 48px));
+  max-height: min(70vh, 520px);
+  padding: 16px;
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 8px;
+  background: var(--canvasforge-surface-1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  overflow: auto;
+}
+
+.canvasforge-texture-picker-hint {
+  margin: 0;
+  color: var(--canvasforge-text-muted);
+  font-size: 12px;
+}
+
+.canvasforge-texture-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.canvasforge-texture-picker-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  /* 默认就有可见边框与底色：此前透明 border + 透明背景让它看起来像纯文字，
+     用户不知道可以点。 */
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.canvasforge-texture-picker-list button:hover:not(:disabled),
+.canvasforge-texture-picker-list button:focus-visible:not(:disabled) {
+  border-color: #4b9cff;
+  background: rgba(75, 156, 255, 0.18);
+  outline: none;
+}
+
+.canvasforge-texture-picker-list small {
+  color: var(--canvasforge-text-muted);
+  font-size: 11px;
+}
+
+.canvasforge-texture-picker-import {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.canvasforge-texture-picker-import small {
+  color: var(--canvasforge-text-muted);
+  font-size: 11px;
+}
+
+/* ---- 右侧图标列（面板显隐） ---------------------------------------- */
+.canvasforge-dock-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+  width: 32px;
+  /* 顶部留给收起/展开按钮，图标从它下沿开始。 */
+  padding: 36px 0 12px;
+  border-right: 1px solid var(--canvasforge-line);
+  overflow-y: auto;
+  overflow-x: hidden;
+  /*
+   * 这条竖线是图标列的骨架：面板是线上的站点，不是一排按钮。
+   * 起止位置由变量控制——收起时顶部多了展开按钮，线要从按钮下沿开始。
+   */
+  position: relative;
+  --canvasforge-rail-line-start: 36px;
+  --canvasforge-rail-line-end: 12px;
+  background-image: linear-gradient(
+    to bottom,
+    transparent var(--canvasforge-rail-line-start),
+    var(--canvasforge-border-subtle) var(--canvasforge-rail-line-start),
+    var(--canvasforge-border-subtle) calc(100% - var(--canvasforge-rail-line-end)),
+    transparent calc(100% - var(--canvasforge-rail-line-end))
+  );
+  background-size: 1px 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.canvasforge-dock-rail-item {
+  position: relative;
+  width: 32px;
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--canvasforge-muted);
+  cursor: pointer;
+}
+
+/* 站点标记：空心方点＝可切换，实心＝当前显示。 */
+.canvasforge-dock-rail-item::after {
+  content: '';
+  position: absolute;
+  right: 1px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--canvasforge-muted);
+  background: var(--canvasforge-surface-1);
+}
+
+.canvasforge-dock-rail-item svg {
+  display: block;
+}
+
+.canvasforge-dock-rail-item:hover {
+  background: var(--canvasforge-surface-2);
+  color: var(--canvasforge-text);
+}
+
+/* 显示中：图标提亮，站点填朱红——整屏朱红只在这里和主操作出现。 */
+.canvasforge-dock-rail-item[data-canvasforge-dock-rail-active='true'] {
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-dock-rail-item[data-canvasforge-dock-rail-active='true']::after {
+  border-color: var(--canvasforge-accent);
+  background: var(--canvasforge-accent);
+}
+
+/* 未显示：明显弱化，悬停时回来说明它是可点的。 */
+.canvasforge-dock-rail-item[data-canvasforge-dock-rail-active='false'] {
+  opacity: 0.42;
+}
+
+.canvasforge-dock-rail-item[data-canvasforge-dock-rail-active='false']:hover {
+  opacity: 0.85;
+}
+
+/* ---- 面板列（可纵向滚动） ------------------------------------------ */
+.canvasforge-dock-panels {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  /* 面板总高超出可视区时整列滚动：不压缩面板，否则内容全部不可用。 */
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+/* 每个面板自然高度，不参与 flex 收缩。 */
+.canvasforge-dock-panels > .canvasforge-panel-wrapper {
+  flex: 0 0 auto;
+  min-height: 0;
+  border-bottom: 1px solid var(--canvasforge-line);
+  /* 面板之间留一道缝：两个标题条直接相接时，读者会误以为是一个分节。 */
+  margin-bottom: 1px;
+}
+
+.canvasforge-dock-panels > .canvasforge-panel-wrapper:last-child {
+  border-bottom: 0;
+}
+
+.canvasforge-panel-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px 10px;
+  background: var(--canvasforge-surface-2);
+  border-bottom: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-panel-close {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--canvasforge-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.canvasforge-panel-close:hover {
+  background: var(--canvasforge-surface-2);
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-dock-empty {
+  padding: 16px 12px;
+  font-size: 11px;
+  color: var(--canvasforge-muted);
+  text-align: center;
+}
+
+/* ---- 状态栏：缩放与文档尺寸 ---------------------------------------- */
+/* 等宽数字避免缩放变化时整行左右抖动。 */
+.canvasforge-status-zoom,
+.canvasforge-status-size {
+  font-variant-numeric: tabular-nums;
+  color: var(--canvasforge-muted);
+}
+
+/* 文档名推到右侧，与左侧的缩放/尺寸分开。 */
+.canvasforge-status-document {
+  margin-left: auto;
+  margin-right: 10px;
+}
+
+/* ---- 收起态：保留图标列，作为可浏览的目录 -------------------------- */
+/*
+ * 整条停靠区消失会让用户忘记"这里有哪些面板"，每次都得先展开再找。
+ * 收起时只藏面板列、留下图标列，收起状态本身就成了一张目录。
+ */
+/* 收起态按钮位置与展开态相同，无需额外覆盖。 */
+
+/* 收起时图标统一弱化：没有面板可见，任何"当前已打开"的暗示都是错的。 */
+.canvasforge-right-dock[data-canvasforge-dock-collapsed='true'] .canvasforge-dock-rail-item {
+  opacity: 0.55;
+}
+
+.canvasforge-right-dock[data-canvasforge-dock-collapsed='true'] .canvasforge-dock-rail-item:hover {
+  opacity: 1;
+}
+
+/* 站点标记同样弱化，避免收起时仍有朱红方点像"开着的"。 */
+.canvasforge-right-dock[data-canvasforge-dock-collapsed='true'] .canvasforge-dock-rail-item::after {
+  border-color: var(--canvasforge-muted);
+  background: var(--canvasforge-surface-1);
+}
+
+/*
+ * 颜色色块：工具条底部的当前前景/背景色。
+ *
+ * 两块方片前后叠放，上片是前景、下片是背景——与 Photoshop 一致的视觉语言，
+ * 用户不需要图注就能读懂。方片本身是 label，里面藏一个原生 color input，
+ * 点击直接调色，省掉自绘取色器的复杂度。
+ */
+.canvasforge-color-swatches {
+  position: relative;
+  width: 34px;
+  height: 44px;
+  /*
+   * 紧跟在工具图标下方，而不是贴到栏底。
+   *
+   * 用 `margin-top: auto` 会把它推到工具栏最底部——离工具太远，
+   * 视线还要再移一段才找得到；色块是工具的附属物，应该跟着工具走。
+   * 上方的发丝线代替间距，说明它属于同一组控件但不是工具本身。
+   */
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--canvasforge-line);
+  flex-shrink: 0;
+}
+
+.canvasforge-color-swatch {
+  position: absolute;
+  display: block;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  /*
+   * 描边必须与颜色无关。
+   *
+   * 原来的 1px `--canvasforge-line`（#2a251f）在深色工具栏上本身就看不见；
+   * 当背景色是纯黑 #000000 时，方块与工具栏底色融为一体，用户根本不知道
+   * 那里有个控件——"没渲染"和"渲染成黑色"无法区分。
+   *
+   * 改成中性灰描边 + 外圈深色环：灰色对黑与白都有足够对比，
+   * 外环再把它从工具栏底色上切出来。任何颜色放进去都能看见边界。
+   */
+  border: 1px solid var(--canvasforge-muted);
+  box-shadow: 0 0 0 1px var(--canvasforge-surface-0);
+}
+
+.canvasforge-color-swatch span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 前景在前压在左上，背景从右下探出 */
+.canvasforge-color-swatch-foreground {
+  top: 0;
+  left: 0;
+  z-index: 2;
+}
+
+.canvasforge-color-swatch-background {
+  top: 12px;
+  left: 10px;
+  z-index: 1;
+}
+
+/* 原生取色器铺满方片但不可见，点击方片即打开 */
+.canvasforge-color-swatch input[type='color'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  padding: 0;
+  border: none;
+}
+
+.canvasforge-color-swap,
+.canvasforge-color-reset {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--canvasforge-muted);
+  cursor: pointer;
+  line-height: 1;
+  font-size: 10px;
+}
+
+.canvasforge-color-swap {
+  top: -2px;
+  right: -2px;
+  /* 压在深底上，纯 muted 太淡；用 text + 透明度取得可见又不抢眼 */
+  color: color-mix(in srgb, var(--canvasforge-text) 70%, transparent);
+}
+
+.canvasforge-color-reset {
+  bottom: 0;
+  left: 0;
+}
+
+/* 重置图标：一个半黑半白的小方块 */
+.canvasforge-color-reset span {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--canvasforge-muted);
+  /* 半黑半白：示意"恢复默认黑白"，也让图标在任何底色上都有边界 */
+  background: linear-gradient(90deg, var(--canvasforge-text) 0 50%, var(--canvasforge-surface-0) 50% 100%);
+  box-shadow: 0 0 0 1px var(--canvasforge-surface-0);
+}
+
+.canvasforge-color-swap:hover,
+.canvasforge-color-reset:hover {
+  color: var(--canvasforge-text);
+}
+
+/*
+ * 填充参数：仅在填充工具激活时出现，且可收起。
+ *
+ * 收起按钮本身就是标签，展开时它左侧跟着换行；收起后只剩一个"填充"小按钮，
+ * 参数栏立刻把宽度还给真正与当前工具相关的选项。
+ */
+.canvasforge-fill-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.canvasforge-fill-wrap > [data-canvasforge-fill-toggle] {
+  padding: 2px 6px;
+  background: none;
+  border: 1px solid var(--canvasforge-line);
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.canvasforge-fill-wrap > [data-canvasforge-fill-toggle][aria-expanded='true'] {
+  color: var(--canvasforge-text);
+  border-color: var(--canvasforge-muted);
+}
+
+/*
+ * Segment 选择组。
+ *
+ * 用一排紧邻的按钮代替下拉：选项少（2–3 个）时，并列展示比"点开才知道有什么"
+ * 少一次交互，也让"当前处于哪种模式"始终可见。选中态用骨白描边 + 骨白字，
+ * 不用朱红——朱红留给主操作。
+ */
+.canvasforge-segment {
+  display: inline-flex;
+  border: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-segment > button {
+  padding: 3px 10px;
+  background: none;
+  border: none;
+  border-right: 1px solid var(--canvasforge-line);
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+.canvasforge-segment > button:last-child {
+  border-right: none;
+}
+
+.canvasforge-segment > button:hover {
+  color: var(--canvasforge-text);
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-segment > button[data-active='true'] {
+  color: var(--canvasforge-surface-0);
+  background: var(--canvasforge-text);
+}
+
+/*
+ * 图案上传。
+ *
+ * 用缩略图 + 文字组成一个 label，原生 file input 藏在里面：
+ * 用户点的是"一张图"，不是"一个按钮"——图案是视觉的，应该先看见它。
+ */
+.canvasforge-pattern-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px 2px 2px;
+  border: 1px solid var(--canvasforge-line);
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.canvasforge-pattern-upload:hover {
+  color: var(--canvasforge-text);
+  border-color: var(--canvasforge-muted);
+}
+
+.canvasforge-pattern-thumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: cover;
+  border: 1px solid var(--canvasforge-line);
+}
+
+/* 未上传时给一块棋盘格，暗示"这里放图片"而不是"这里没有内容" */
+.canvasforge-pattern-thumb-empty {
+  background-image: linear-gradient(45deg, var(--canvasforge-line) 25%, transparent 25%, transparent 75%, var(--canvasforge-line) 75%),
+    linear-gradient(45deg, var(--canvasforge-line) 25%, transparent 25%, transparent 75%, var(--canvasforge-line) 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+}
+
+/*
+ * 钢笔预览：已落点的连线与方块。
+ *
+ * 覆盖在画布上但不接收指针事件——它只是"你画到哪了"的反馈，
+ * 任何对它的点击都应继续落到画布上成为下一个落点。
+ */
+.canvasforge-pen-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--canvasforge-text);
+  z-index: 3;
+}
+
+/* 节点手柄层：只有手柄本身接收指针，空白处继续落到画布。 */
+.canvasforge-path-nodes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.canvasforge-path-nodes rect,
+.canvasforge-path-nodes circle,
+.canvasforge-path-nodes g,
+.canvasforge-path-nodes line {
+  pointer-events: auto;
+}
+
+/* 连接线只是视觉引导，不该抢走手柄的点击。 */
+.canvasforge-path-nodes line {
+  pointer-events: none;
+}
+
+/*
+ * 工作路径：Path 模式画出来的构造线。
+ *
+ * 它不是一个图层，所以用与选区一致的蓝色细线表示"这是一条参考路径"，
+ * 不参与合成、不接收指针。
+ */
+.canvasforge-work-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/*
+ * 遮罩编辑窗口头部：标题左、开关右。
+ *
+ * 关闭按钮留在最右，实时预览紧邻其左——两者都是"离开/改变当前视图"的动作，
+ * 放在一起符合阅读顺序（先决定要不要看预览，再决定关不关）。
+ */
+.canvasforge-mask-editor-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.canvasforge-mask-editor-header > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-right: auto;
+}
+
+.canvasforge-mask-editor-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--canvasforge-line);
+  background: none;
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.canvasforge-mask-editor-live[aria-pressed='true'] {
+  color: var(--canvasforge-text);
+  border-color: var(--canvasforge-muted);
+}
+
+.canvasforge-mask-editor-live:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* 笔刷参数：滑杆紧凑排布，标签与数值夹住滑块。 */
+.canvasforge-brush-options {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.canvasforge-brush-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+}
+
+.canvasforge-brush-slider input[type='range'] {
+  width: 72px;
+  /* 深色底上默认轨道几乎不可见：显式给轨道和滑块上色。 */
+  accent-color: var(--canvasforge-text);
+  height: 14px;
+}
+
+.canvasforge-brush-slider output {
+  min-width: 20px;
+  color: var(--canvasforge-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * 涂抹层（z-index: 3）盖住的是**画布**，不该盖住工具栏、参数栏与右侧面板。
+ *
+ * 它的 canvas 是全尺寸命中区，浮在整块工作区之上；如果不把这些界面元素抬到
+ * 它上面，用户的点击会被画布吞掉——表现为「画完一笔后，除了画布点什么都没反应」。
+ */
+.canvasforge-tool-rail,
+.canvasforge-context-options,
+.canvasforge-dock {
+  position: relative;
+  z-index: 4;
+}
+
+/*
+ * 遮罩编辑窗口：去掉与"精修一块蒙版"无关的界面。
+ *
+ * 这里只做一件事，所以凡是属于文档级操作或编辑器导航的东西都不该出现：
+ * 背景检查、文档背景、导出 PNG、以及右侧那列空面板（它只显示"点击左侧图标显示面板"，
+ * 而在本窗口里所有面板都被隐藏了，永远不可能显示出来）。
+ */
+[data-canvasforge-region='mask-editor-modal'] .canvasforge-backdrop-field,
+[data-canvasforge-region='mask-editor-modal'] .canvasforge-export-png {
+  display: none;
+}
+
+/* 隐藏空面板列，但保留左侧图标栏的宽度习惯：这里连图标栏一起收起，画布更宽。 */
+[data-canvasforge-region='mask-editor-modal'][data-mask-editor-mode='raster'] [data-canvasforge-region='dock-panels'] {
+  display: none;
+}
+
+[data-canvasforge-region='mask-editor-modal'][data-mask-editor-mode='raster'] [data-canvasforge-region='dock-rail'] {
+  display: none;
+}
+
+/*
+ * 收起整列右侧 dock 的宽度。
+ *
+ * 只隐藏里面的元素不够：容器仍占着 320px，画布被挤在左边，右边留一大片空白。
+ * 这块宽度应该还给画布。
+ */
+[data-canvasforge-region='mask-editor-modal'][data-mask-editor-mode='raster'] .canvasforge-right-dock {
+  display: none;
+}
+
+/* 参数行尾部的小图标按钮（如滤镜还原）：与滑杆同一行，不夺目。 */
+.canvasforge-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--canvasforge-line);
+  background: none;
+  color: var(--canvasforge-muted);
+  cursor: pointer;
+}
+
+.canvasforge-icon-button:hover:not(:disabled) {
+  color: var(--canvasforge-text);
+  border-color: var(--canvasforge-muted);
+}
+
+.canvasforge-icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* 未保存退出确认：与遮罩编辑器同色系，不做白底系统弹窗。 */
+.canvasforge-confirm-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 96px;
+  background: rgba(0, 0, 0, .45);
+}
+
+.canvasforge-confirm-dialog {
+  width: min(420px, 82%);
+  padding: 16px 18px;
+  border: 1px solid var(--canvasforge-line);
+  background: var(--canvasforge-surface-1);
+  color: var(--canvasforge-text);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .5);
+}
+
+.canvasforge-confirm-dialog p {
+  margin: 0 0 16px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.canvasforge-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.canvasforge-confirm-actions button {
+  padding: 5px 14px;
+  border: 1px solid var(--canvasforge-line);
+  background: none;
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.canvasforge-confirm-actions button[data-canvasforge-confirm='discard'] {
+  border-color: #c23a2a;
+  color: #f3eee3;
+  background: #c23a2a;
+}
+
+/* 折叠后的面板只留标题行：高度收起来，把空间让给其它面板。 */
+.canvasforge-panel-wrapper[data-collapsed='true'] {
+  flex: 0 0 auto;
+}
+
+.canvasforge-panel-wrapper[data-collapsed='true'] .canvasforge-panel-header {
+  border-bottom: none;
+}
+
+.canvasforge-panel-header {
+  cursor: pointer;
+  user-select: none;
+}
+
+.canvasforge-panel-header:focus-visible {
+  outline: 1px solid var(--canvasforge-muted);
+  outline-offset: -1px;
+}
+
+/* 折叠箭头：展开时朝下，收起时朝右。 */
+.canvasforge-panel-chevron {
+  flex: 0 0 auto;
+  margin-right: 4px;
+  color: var(--canvasforge-muted);
+  transform: rotate(0deg);
+  transition: transform .12s ease;
+}
+
+.canvasforge-panel-chevron[data-open='true'] {
+  transform: rotate(90deg);
+}
+
+/* 蒙版面板分类 tab：三段等宽，贴在面板顶部。 */
+.canvasforge-mask-tabs {
+  display: flex;
+  margin: 0 0 10px;
+}
+
+.canvasforge-mask-tabs button {
+  flex: 1 1 0;
+  padding: 5px 0;
+  font-size: 11px;
+}
+
+/* 蒙版面板分类 tab：三段等宽，贴在面板顶部。 */
+.canvasforge-mask-tabs {
+  display: flex;
+  margin: 0 0 10px;
+}
+
+.canvasforge-mask-tabs button {
+  flex: 1 1 0;
+  padding: 5px 0;
+  font-size: 11px;
+}
+
+/* 开关：状态一眼可见，比复选框更贴合开/关某个状态的语义。 */
+.canvasforge-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 26px;
+  height: 14px;
+}
+
+.canvasforge-switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.canvasforge-switch label {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 7px;
+  background: transparent;
+  pointer-events: none;
+  transition: background .12s ease, border-color .12s ease;
+}
+
+.canvasforge-switch label::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--canvasforge-muted);
+  transition: transform .12s ease, background .12s ease;
+}
+
+.canvasforge-switch input:checked + label {
+  border-color: var(--canvasforge-text);
+  background: color-mix(in srgb, var(--canvasforge-text) 18%, transparent);
+}
+
+.canvasforge-switch input:checked + label::after {
+  transform: translateX(12px);
+  background: var(--canvasforge-text);
+}
+
+.canvasforge-switch input:disabled + label {
+  opacity: .4;
+}
+
+/* 浮动预览：跟随指针的选区内容，松手前只是视觉反馈。 */
+.canvasforge-selection-move-preview {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  image-rendering: auto;
+  will-change: transform;
+}
+
+/*
+ * 参数栏里的行内组合：文字、色块、数值、提示统一按中线对齐。
+ *
+ * 之前色块用 inline-block 加内联宽高，基线对齐把它顶得比文字高一截，
+ * 看起来像错行。
+ */
+.canvasforge-eyedropper-options,
+.canvasforge-mask-brush-options {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.canvasforge-eyedropper-swatch {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--canvasforge-line);
+}
+
+/* 数值等宽，读数时不跳动。 */
+.canvasforge-eyedropper-options [data-canvasforge-eyedropper-value] {
+  font-variant-numeric: tabular-nums;
+  color: var(--canvasforge-text);
+}
+
+/*
+ * 参数栏里的提示文字与控件同高。
+ *
+ * 按钮有内边距，而提示只有 11px 文本，默认行高让它在 flex 行里比按钮矮一截，
+ * 看起来就像没对齐——居中并不能解决，两侧盒子的高度得先一致。
+ */
+.canvasforge-crop-options .canvasforge-selection-options-hint,
+.canvasforge-crop-options .canvasforge-selection-options-notice,
+.canvasforge-context-options .canvasforge-selection-options-hint {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  line-height: 1.2;
+}
+
+/* Trim 区块与裁切参数之间留一道分隔，避免两组数字连读。 */
+.canvasforge-crop-options [data-canvasforge-trim-action] ~ .canvasforge-selection-options-hint,
+.canvasforge-crop-options [data-canvasforge-trim-hint] {
+  margin-left: 4px;
+}
+
+/*
+ * 参数栏里的图层属性区域。
+ *
+ * 用一道竖线把它和工具参数分开：左边是当前工具怎么用，右边是选中图层是什么。
+ * 没有这条界线时，切走工具后这一组会被误读成上一个工具的残留参数。
+ */
+.canvasforge-context-options-layer-group {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin-left: auto;
+  padding-left: 12px;
+  border-left: 1px solid var(--canvasforge-line);
+}
+
+/*
+ * APNG 帧列表。
+ *
+ * 每帧一行三列：帧号（等宽、可扫视）、尺寸与时长（最重要的两项）、处置方式。
+ * 之前全部塞进一行 <code>，窄面板里信息挤成一团。
+ */
+.canvasforge-apng-frame-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--canvasforge-line);
+  font-size: 11px;
+}
+
+.canvasforge-apng-frame-row:last-child {
+  border-bottom: none;
+}
+
+/* 帧号用等宽数字，纵向扫视时不左右跳。 */
+.canvasforge-apng-frame-index {
+  color: var(--canvasforge-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.canvasforge-apng-frame-metrics {
+  color: var(--canvasforge-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.canvasforge-apng-frame-mode {
+  color: var(--canvasforge-muted);
+  white-space: nowrap;
+}
+
+.canvasforge-apng-frame-sep {
+  margin: 0 4px;
+  color: var(--canvasforge-line);
+}
+
+/*
+ * 面板里的控件层级。
+ *
+ * 之前 Label（纯文本）、按钮、select 三者外观一样：都没有边框，只有悬停才浮出一个框。
+ * 结果读不出哪块能点、哪块是标题，按钮还小到不好按。
+ *
+ * 现在按三条线区分：
+ *   - 标签：只有文字，缩进对齐，永远不显示边框；
+ *   - 按钮：实体底色 + 稳定边框，高度不小于 24px；
+ *   - select：与按钮同高同边框，右侧带箭头，一眼看出可展开。
+ */
+.canvasforge-property-actions button,
+.canvasforge-apng-frame-actions button,
+.canvasforge-apng-frame-action-buttons button,
+.canvasforge-apng-export-controls button,
+.canvasforge-properties-section > button,
+.canvasforge-masks-panel button:not(.canvasforge-segment > button):not([data-canvasforge-mask-tab]) {
+  min-height: 24px;
+  padding: 2px 12px;
+  color: var(--canvasforge-text);
+  /* 底色比面板背景亮一档，足以与纯文本标签区分。 */
+  background: var(--canvasforge-surface-2);
+  /*
+   * 默认不画边框——面板是密集的深色界面，一圈实线会让每个按钮都跳出来抢注意力。
+   * 悬停时才浮现边框，既保证能认出可点区域，又不干扰静态阅读。
+   */
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+/*
+ * 按钮宽度：单个铺满，多个平分。
+ *
+ * 先前一律 width:100%，在按钮成组的容器里等于每个都独占一行——
+ * 蒙版「属性」tab 的六个按钮因此竖着排成一列。改成由 flex 决定：
+ * 只有一个按钮时它自然铺满，多个按钮时按 flex 平分同一行，
+ * 超过容器宽度的自动换行。
+ */
+.canvasforge-property-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/*
+ * 按钮平分同一行。
+ *
+ * min-width 曾设为 84px，三个按钮在 251px 宽的面板里放不下，第三个被挤到下一行，
+ * 看起来又像竖排。改成 flex-basis:0 + 可收缩，行内按钮始终等宽并留在同一行。
+ */
+.canvasforge-property-actions > button {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 相邻的按钮组之间留出间隔，让分组看得出来。 */
+.canvasforge-property-actions + .canvasforge-property-actions {
+  margin-top: 4px;
+}
+
+/* 单独成行的按钮（不在 .canvasforge-property-actions 里）仍然铺满。 */
+.canvasforge-properties-section > button,
+.canvasforge-masks-panel > div > button {
+  width: 100%;
+}
+
+/*
+ * 悬停才出现边框。
+ *
+ * 选择器必须与上面的基础规则**同权重**：基础规则里的 :not() 会把优先级抬高，
+ * 写成 .canvasforge-masks-panel button:hover 反而更低，于是 hover 边框永远不生效。
+ */
+.canvasforge-property-actions button:hover:not(:disabled),
+.canvasforge-apng-frame-actions button:hover:not(:disabled),
+.canvasforge-apng-frame-action-buttons button:hover:not(:disabled),
+.canvasforge-apng-export-controls button:hover:not(:disabled),
+.canvasforge-properties-section > button:hover:not(:disabled),
+.canvasforge-masks-panel button:not(.canvasforge-segment > button):not([data-canvasforge-mask-tab]):hover:not(:disabled) {
+  border-color: var(--canvasforge-muted);
+  background: var(--canvasforge-surface-3);
+}
+
+.canvasforge-property-actions button:disabled,
+.canvasforge-apng-frame-actions button:disabled,
+.canvasforge-apng-frame-action-buttons button:disabled,
+.canvasforge-apng-export-controls button:disabled,
+.canvasforge-properties-section > button:disabled,
+.canvasforge-masks-panel button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/*
+ * select 一律带下拉箭头。
+ *
+ * 去掉原生外观后如果不画箭头，它和旁边的按钮长得一模一样，用户会以为点下去直接执行。
+ * 箭头用内联 SVG 背景（比两个渐变拼出的三角形清晰），并在末尾留出 padding，
+ * 避免文字压到箭头上。
+ *
+ * 覆盖范围包含顶部的参数栏（.canvasforge-context-options）——那里的「保持原值」同样容易误认。
+ */
+.canvasforge-properties-section select,
+.canvasforge-apng-panel select,
+.canvasforge-masks-panel select,
+.canvasforge-context-options select,
+.canvasforge-selection-options select,
+.canvasforge-property-input:is(select) {
+  min-height: 24px;
+  padding: 2px 24px 2px 8px;
+  color: var(--canvasforge-text);
+  background-color: var(--canvasforge-surface-0);
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 3px;
+  font-size: 12px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2399958d' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 10px 6px;
+  cursor: pointer;
+}
+
+.canvasforge-properties-section select:hover,
+.canvasforge-apng-panel select:hover,
+.canvasforge-masks-panel select:hover,
+.canvasforge-context-options select:hover {
+  border-color: var(--canvasforge-muted);
+}
+
+/*
+ * 兜底：有些面板直接给 select 挂了 .canvasforge-property-input，
+ * 那条规则用 background 简写会把上面的箭头背景一起清掉。
+ * 这里再显式补一次，确保任何带该类的 select 都有箭头。
+ */
+select.canvasforge-property-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2399958d' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 10px 6px;
+  appearance: none;
+  padding-right: 24px;
+}
+
+/* 标签只占文字宽度，不与控件抢视觉重量。 */
+.canvasforge-properties-section .canvasforge-property-label {
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* 区块标题与内容之间留白，让标题—控件成组。 */
+.canvasforge-properties-section-title {
+  margin: 12px 0 6px;
+  color: var(--canvasforge-text);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.canvasforge-properties-section-title:first-child {
+  margin-top: 0;
+}
+
+/* 行间距拉开，避免按钮和标签挤成一团。 */
+.canvasforge-property-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.canvasforge-property-actions {
+  margin: 8px 0 4px;
+}
+
+/*
+ * APNG 面板的分组与层级。
+ *
+ * 裁切帧、对齐参考帧、导出、帧详情四块原本只是四个 h4，
+ * 标题和下面的 label 用同样的字号与颜色，读起来是一整片文字。
+ *
+ * 现在每块有自己的上分隔线、标题带字重与留白，块内控件分为参数行与操作行，
+ * 参数行两列排布，操作行贴底，视觉上能分出三个层次。
+ */
+.canvasforge-apng-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  font-size: 12px;
+}
+
+/* 每个功能块之间用一条细线分隔，标题紧贴上分隔线。 */
+.canvasforge-apng-panel > section > div {
+  padding: 10px 0;
+  border-top: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-apng-panel > section > div:first-of-type {
+  border-top: none;
+  padding-top: 4px;
+}
+
+/* 区块标题：比正文重、比正文大一点，形成第一层。 */
+.canvasforge-apng-panel h4 {
+  margin: 0 0 8px;
+  color: var(--canvasforge-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* 参数行：标签 + 控件两列，行间留白。 */
+.canvasforge-apng-trim-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.canvasforge-apng-trim-controls > label {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 标签是第二层：小、muted、不抢控件。 */
+.canvasforge-apng-trim-controls > label > span {
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.canvasforge-apng-trim-controls input[type='number'],
+.canvasforge-apng-trim-controls select {
+  min-height: 24px;
+  padding: 2px 8px;
+  color: var(--canvasforge-text);
+  background: var(--canvasforge-surface-0);
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 3px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 操作行是第三层：按钮撑满整行并排。 */
+.canvasforge-apng-trim-actions,
+.canvasforge-apng-align-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.canvasforge-apng-trim-actions > button,
+.canvasforge-apng-align-actions > button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 24px;
+  padding: 2px 8px;
+  color: var(--canvasforge-text);
+  background: var(--canvasforge-surface-2);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.canvasforge-apng-trim-actions > button:hover:not(:disabled),
+.canvasforge-apng-align-actions > button:hover:not(:disabled) {
+  border-color: var(--canvasforge-muted);
+  background: var(--canvasforge-surface-3);
+}
+
+.canvasforge-apng-trim-actions > button:disabled,
+.canvasforge-apng-align-actions > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 说明文字与正文拉开，避免和控件粘在一起。 */
+.canvasforge-apng-panel .canvasforge-placeholder-text {
+  margin: 6px 0;
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* 帧详情默认折叠，收起时只占一行。 */
+.canvasforge-apng-details {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-apng-details > summary {
+  color: var(--canvasforge-text);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  user-select: none;
+}
+
+/*
+ * APNG 子面板 Tab。
+ *
+ * 五个标签在 251px 的面板里放不进一行，用三列网格折成两行；
+ * 选中态沿用 segment 的既有观感，与蒙版面板的 Tab 一致。
+ */
+.canvasforge-apng-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 8px 0 4px;
+  border: 1px solid var(--canvasforge-line);
+}
+
+.canvasforge-apng-tabs > button {
+  padding: 4px 2px;
+  color: var(--canvasforge-muted);
+  background: none;
+  border: none;
+  border-right: 1px solid var(--canvasforge-line);
+  border-bottom: 1px solid var(--canvasforge-line);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* 每行最后一个去掉右边线，最后一行去掉下边线。 */
+.canvasforge-apng-tabs > button:nth-child(3n) {
+  border-right: none;
+}
+
+.canvasforge-apng-tabs > button:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+.canvasforge-apng-tabs > button[data-active='true'] {
+  color: var(--canvasforge-text);
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-apng-tabs > button:hover:not([data-active='true']) {
+  color: var(--canvasforge-text);
+}
+
+/*
+ * Tab 已经说明了这一块是什么，块内的 h4 就是重复信息。
+ * 当前帧、裁切帧、对齐参考帧、导出都按此处理；帧详情本身用 <summary>，不受影响。
+ */
+.canvasforge-apng-info-body > div > h4 {
+  display: none;
+}
+
+/*
+ * Tab 与内容的间距。
+ *
+ * Tab 下沿紧贴第一行控件时，两者会被读成同一个区块；留出 12px 让"分类"和"内容"分开。
+ */
+.canvasforge-apng-info-body > .canvasforge-apng-tabs + * {
+  margin-top: 12px;
+}
+
+/*
+ * 导出区：循环选择一行，下载按钮独占下一行并通栏。
+ *
+ * 之前两者挤在同一行，Select 只占自身宽度，按钮紧贴其后，
+ * 既分不出主次，按钮也比面板里其它按钮窄一截。
+ */
+.canvasforge-apng-export-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+/* 循环这一行：标签弱化为说明，Select 撑满剩余宽度。 */
+.canvasforge-apng-export-controls > label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.canvasforge-apng-export-controls > label > span {
+  color: var(--canvasforge-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.canvasforge-apng-export-controls > label > select {
+  width: 100%;
+}
+
+/* 下载按钮与面板其它按钮同款、同宽。 */
+.canvasforge-apng-export-controls > button {
+  width: 100%;
+}
+
+/*
+ * 视频入点/出点双滑块。
+ *
+ * 轨道上用一段高亮表示"保留的区间"，两个圆点是入点与出点；
+ * 拖动任一点时其上方浮出一张该帧的缩略图，手停 3 秒后淡出。
+ */
+.canvasforge-video-trim {
+  position: relative;
+  height: 28px;
+  margin: 6px 0 2px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* 轨道本身做细，视觉上让位给两个控制点。 */
+.canvasforge-video-trim-rail {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 4px;
+  transform: translateY(-50%);
+  background: #2a251f;
+  border-radius: 2px;
+}
+
+/* 保留区间：比轨道亮一档，一眼看出会被转成哪些帧。 */
+.canvasforge-video-trim-fill {
+  position: absolute;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  background: #c23a2a;
+  border-radius: 2px;
+}
+
+/*
+ * 入点/出点手柄。
+ *
+ * 形状是**方形竖条**而不是圆点：宿主主题对工作区内所有元素强制零圆角
+ * （design 规范是"这个世界没有一处圆弧"），圆点在宿主里会被压成方块，
+ * 那就直接按方块设计，不留一处自相矛盾的样式。
+ *
+ * 选择器权重仍要压过 `.canvasforge-editor-workspace button`，否则底色与尺寸会被改掉。
+ */
+.canvasforge-video-import-dialog .canvasforge-video-trim button.canvasforge-video-trim-handle {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 20px;
+  margin-left: -4.5px;
+  padding: 0;
+  transform: translateY(-50%);
+  background: #f3eee3;
+  border: none;
+  cursor: grab;
+}
+
+.canvasforge-video-import-dialog .canvasforge-video-trim button.canvasforge-video-trim-handle:active {
+  cursor: grabbing;
+}
+
+.canvasforge-video-import-dialog .canvasforge-video-trim button.canvasforge-video-trim-handle:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.canvasforge-video-tip {
+  position: absolute;
+  bottom: 26px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: #141210;
+  border: 1px solid #2a251f;
+  border-radius: 3px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+.canvasforge-video-tip[data-visible='true'] {
+  opacity: 1;
+}
+
+.canvasforge-video-tip-canvas {
+  display: block;
+  width: 120px;
+  background: #000;
+}
+
+.canvasforge-video-tip-time {
+  color: #b8ae9e;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * 画布上的 APNG 播放层。
+ *
+ * 定位与图层包围盒对齐；图片本身不吃指针（画布照常可点），
+ * 控制栏叠在底部，只在指针进入图层范围时淡入。
+ */
+[data-canvasforge-apng-canvas-player] {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.canvasforge-apng-player-frame {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+
+/*
+ * 控制栏（QuickTime 风格）。
+ *
+ * 两行：进度条独占上排，播放键与设置在下排。宽度收窄到 240px，压在画布上不喧宾夺主；
+ * 背景用半透明 + 毛玻璃，让底下的画面隐约透出来，而不是一块死黑的板子。
+ *
+ * 默认透明且不接收事件，指针进入图层范围才淡入。
+ */
+.canvasforge-apng-player-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  /*
+   * 底色给自己留足不透明度：只靠模糊时，白底画面会把面板"漂白"，
+   * 浅色文字压上去几乎看不见。0.82 仍能透出底图的轮廓，但保证对比度。
+   */
+  background: rgba(14, 12, 10, 0.82);
+  backdrop-filter: blur(10px) saturate(1.15);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  border: 1px solid rgba(243, 238, 227, 0.16);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.canvasforge-apng-player-controls[data-visible='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.canvasforge-apng-player-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 进度条铺满整行，两端留一点内边距，滑块不会贴边。 */
+.canvasforge-apng-player-scrub {
+  padding: 0 2px;
+}
+
+.canvasforge-apng-player-controls > .canvasforge-apng-player-row > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: #f3eee3;
+  background: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.canvasforge-apng-player-controls > .canvasforge-apng-player-row > button:hover {
+  border-color: rgba(243, 238, 227, 0.4);
+}
+
+/* 进度条：细轨道 + 小滑块，与视频弹窗里一致。 */
+.canvasforge-apng-player-controls > .canvasforge-apng-player-row > input[type='range'] {
+  flex: 1;
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.canvasforge-apng-player-controls > .canvasforge-apng-player-row > input[type='range']::-webkit-slider-runnable-track {
+  height: 2px;
+  background: rgba(243, 238, 227, 0.35);
+}
+
+.canvasforge-apng-player-controls > .canvasforge-apng-player-row > input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 9px;
+  height: 9px;
+  margin-top: -3.5px;
+  background: #f3eee3;
+  border: none;
+}
+
+/* 设置项压缩成小号控件，下排才放得下。 */
+.canvasforge-apng-player-controls > .canvasforge-apng-player-row > select {
+  height: 20px;
+  padding: 0 16px 0 4px;
+  color: #f3eee3;
+  background-color: rgba(20, 18, 16, 0.7);
+  border: 1px solid rgba(243, 238, 227, 0.16);
+  font-size: 10px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 10 6' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23b8ae9e' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 5px center;
+  background-size: 8px 5px;
+  cursor: pointer;
+}
+
+.canvasforge-apng-player-count {
+  min-width: 5.5ch;
+  text-align: center;
+}
+
+.canvasforge-apng-player-total {
+  min-width: 4.5ch;
+  text-align: right;
+}
+
+.canvasforge-apng-player-count,
+.canvasforge-apng-player-total {
+  color: #b8ae9e;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

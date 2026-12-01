@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题
+    url: https://github.com/jkin8010/editor/security/advisories/new
+    about: 请勿用公开 issue 报告安全漏洞，见 SECURITY.md

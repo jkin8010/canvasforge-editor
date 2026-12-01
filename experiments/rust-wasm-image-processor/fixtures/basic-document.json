@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "id": "canvasforge-basic-document",
+  "metadata": {
+    "name": "CanvasForge Basic",
+    "createdAt": "2026-10-08T00:00:00.000Z",
+    "updatedAt": "2026-10-08T00:00:00.000Z",
+    "revision": 0
+  },
+  "canvas": {
+    "width": 640,
+    "height": 480,
+    "background": {
+      "kind": "solid",
+      "color": "transparent"
+    }
+  },
+  "rootLayerIds": ["group-1"],
+  "layers": {
+    "group-1": {
+      "id": "group-1",
+      "type": "group",
+      "name": "Group",
+      "parentId": null,
+      "visible": true,
+      "locked": false,
+      "opacity": 1,
+      "blendMode": "source-over",
+      "size": { "width": 320, "height": 240 },
+      "transform": {
+        "x": 160,
+        "y": 120,
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0,
+        "skewX": 0,
+        "skewY": 0,
+        "flipX": false,
+        "flipY": false,
+        "pivot": { "x": 0.5, "y": 0.5 }
+      },
+      "childIds": ["rectangle-1", "text-1"]
+    },
+    "rectangle-1": {
+      "id": "rectangle-1",
+      "type": "shape",
+      "shape": "rectangle",
+      "name": "Rectangle",
+      "parentId": "group-1",
+      "visible": true,
+      "locked": false,
+      "opacity": 1,
+      "blendMode": "source-over",
+      "size": { "width": 200, "height": 120 },
+      "transform": {
+        "x": 60,
+        "y": 40,
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0,
+        "skewX": 0,
+        "skewY": 0,
+        "flipX": false,
+        "flipY": false,
+        "pivot": { "x": 0.5, "y": 0.5 }
+      },
+      "fill": { "kind": "solid", "color": "#e0523d" },
+      "stroke": { "kind": "solid", "color": "transparent" },
+      "strokeWidth": 0,
+      "radius": 12
+    },
+    "text-1": {
+      "id": "text-1",
+      "type": "text",
+      "name": "Text",
+      "parentId": "group-1",
+      "visible": true,
+      "locked": false,
+      "opacity": 1,
+      "blendMode": "source-over",
+      "size": { "width": 160, "height": 40 },
+      "transform": {
+        "x": 80,
+        "y": 180,
+        "scaleX": 1,
+        "scaleY": 1,
+        "rotation": 0,
+        "skewX": 0,
+        "skewY": 0,
+        "flipX": false,
+        "flipY": false,
+        "pivot": { "x": 0.5, "y": 0.5 }
+      },
+      "text": "Rust/WASM Processor",
+      "fontFamily": "Inter",
+      "fontSize": 24,
+      "fill": { "kind": "solid", "color": "#ffffff" },
+      "align": "center"
+    }
+  },
+  "assets": {},
+  "guides": []
+}

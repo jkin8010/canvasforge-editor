@@ -1,0 +1,145 @@
+{
+  "name": "@canvasforge/editor",
+  "version": "0.1.0-alpha",
+  "description": "Engine-agnostic, headless-first React image editor core: canonical document model, Leafer adapter, Rust/WASM pixel pipeline, typed agent bridge and MCP boundary",
+  "keywords": [
+    "image-editor",
+    "react",
+    "canvas",
+    "leafer",
+    "wasm",
+    "mask",
+    "apng",
+    "headless"
+  ],
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/jkin8010/canvasforge-editor#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jkin8010/canvasforge-editor.git",
+    "directory": ""
+  },
+  "bugs": {
+    "url": "https://github.com/jkin8010/canvasforge-editor/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=20.19.0",
+      "onFail": "error"
+    }
+  },
+  "packageManager": "pnpm@11.5.2",
+  "files": [
+    "bin",
+    "dist",
+    "experiments/rust-wasm-image-processor/generated"
+  ],
+  "bin": {
+    "canvasforge-mcp": "./bin/editor-mcp.mjs"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    "./mcp": {
+      "types": "./dist/mcp/index.d.ts",
+      "import": "./dist/mcp/index.js"
+    },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./engine": {
+      "types": "./dist/engine/index.d.ts",
+      "import": "./dist/engine/index.js"
+    },
+    "./engine-leafer": {
+      "types": "./dist/engine/leafer/index.d.ts",
+      "import": "./dist/engine/leafer/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./react/styles.css": "./dist/react/styles.css",
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "import": "./dist/testing/index.js"
+    },
+    "./react/plugins": {
+      "types": "./dist/react/plugins/index.d.ts",
+      "import": "./dist/react/plugins/index.js"
+    },
+    "./processor": {
+      "types": "./dist/processor/index.d.ts",
+      "import": "./dist/processor/index.js"
+    }
+  },
+  "scripts": {
+    "prepack": "node -e \"const fs = require('fs'); for (const f of ['rust_wasm_processor.js', 'rust_wasm_processor_bg.wasm']) { const p = 'experiments/rust-wasm-image-processor/generated/' + f; if (!fs.existsSync(p) || !fs.statSync(p).isFile() || fs.statSync(p).size === 0) { console.error('Missing or empty WASM artifact: ' + p); process.exit(1); } }\"",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-react-static.mjs",
+    "prepare": "pnpm build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "publiccheck": "node scripts/publiccheck.mjs",
+    "wasm:build": "node experiments/rust-wasm-image-processor/scripts/build-wasm.mjs",
+    "playground:dev": "vite --config playground/vite.config.ts",
+    "playground:build": "vite build --config playground/vite.config.ts",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.2",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "6.0.3",
+    "jsdom": "29.1.1",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "typescript": "^5.9.3",
+    "vite": "8.1.4",
+    "vitest": "^4.1.6"
+  },
+  "peerDependencies": {
+    "react": ">=18.3 <20",
+    "react-dom": ">=18.3 <20",
+    "vitest": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@jsquash/jpeg": "1.4.0",
+    "@jsquash/webp": "1.5.0",
+    "@leafer-in/editor": "2.2.10",
+    "@leafer-in/export": "2.2.10",
+    "@leafer-in/resize": "2.2.10",
+    "@leafer-in/scroll": "2.2.10",
+    "@leafer-in/text-editor": "2.2.10",
+    "@leafer-in/view": "2.2.10",
+    "@leafer-in/viewport": "2.2.10",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@uiw/react-color-chrome": "^2.10.3",
+    "leafer-ui": "2.2.10",
+    "wasm-feature-detect": "^1.9.0",
+    "zod": "^4.6.7"
+  }
+}

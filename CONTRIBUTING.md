@@ -1,0 +1,66 @@
+# 贡献指南
+
+感谢你愿意改进 `@canvasforge/editor`。本文件说明本项目的协作方式与合入标准。
+
+## 开发环境
+
+```bash
+pnpm install
+pnpm typecheck
+pnpm test
+```
+
+- Node.js 20.19+，pnpm 11。
+- Rust/WASM 相关改动需要 `wasm32-unknown-unknown` 目标与 wasm-bindgen 工具链，
+  产物位于 `experiments/rust-wasm-image-processor/generated/`。
+
+## 提交前自检
+
+合入前请至少跑通：
+
+```bash
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+涉及画布、选区、面板交互的改动，请补一条 Playground 或 Playwright 用例；
+提交说明里写清复现步骤与验证方式。
+
+## 提交信息
+
+沿用英文 Conventional Commits：
+
+```text
+<type>(<scope>): <subject>
+
+<body>
+```
+
+常用 type：`feat`、`fix`、`refactor`、`perf`、`test`、`docs`、`chore`。
+
+## 分支与合入
+
+- 从 `main` 切出短生命周期分支：`feat/<topic>`、`fix/<topic>`。
+- 一个 PR 只做一件事；跨模块重构与功能混在一起会显著降低评审效率。
+- PR 描述里写清：动机、改动范围、验证证据（命令与结果）、已知限制。
+
+## 代码边界
+
+合入评审会重点检查这些边界：
+
+1. `EditorDocument` 必须是编辑事实来源，渲染引擎只能作为投影读取。
+2. Core、React、Plugin、Host 不得绕过契约访问原生引擎对象。
+3. 持久化、素材、AI、遥测、认证只能通过 Host Plugin 接入，不允许 Core 直接依赖外部服务。
+4. 异步结果必须携带 source revision，过期结果不得写回。
+5. 新增依赖需要在 PR 中说明体积与许可影响。
+
+## 文档
+
+- 面向使用者的行为变更 -> 更新 `README.md` 或对应 `docs/` 文档。
+- 关键技术决策 -> 新增 ADR（`docs/adr/`），不要只写在 PR 描述里。
+- 文档默认使用简体中文；代码标识符、公开 API、协议字段保持英文。
+
+## 许可证
+
+本项目使用 [Apache-2.0](LICENSE)。提交 PR 即表示你同意以同一许可证授权你的贡献。

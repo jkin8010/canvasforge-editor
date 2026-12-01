@@ -1,0 +1,278 @@
+{
+  "generatedAt": "2026-11-20T08:44:52.886Z",
+  "provider": "fonts.font.im",
+  "note": "字形一致性的唯一来源：客户端与 Rust 渲染都必须加载这些文件。",
+  "totalBytes": 46544076,
+  "fonts": [
+    {
+      "family": "Noto Sans SC",
+      "weight": 400,
+      "cjk": true,
+      "file": "noto-sans-sc-400.ttf",
+      "bytes": 10540644,
+      "sha256": "450625c8d46ab3df97b7904ded955ec2746d17ec76740cb1e91d1ba63a0f89af",
+      "source": "https://fonts.gstatic.font.im/s/notosanssc/v41/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaG9_FnYw.ttf"
+    },
+    {
+      "family": "Noto Serif SC",
+      "weight": 400,
+      "cjk": true,
+      "file": "noto-serif-sc-400.ttf",
+      "bytes": 14785412,
+      "sha256": "a513b97fa1503422d78ee1f40415db736926e2d0d8d99701bdcede8cf6f6058e",
+      "source": "https://fonts.gstatic.font.im/s/notoserifsc/v36/H4cyBXePl9DZ0Xe7gG9cyOj7uK2-n-D2rd4FY7SCqyWv.ttf"
+    },
+    {
+      "family": "Ma Shan Zheng",
+      "weight": 400,
+      "cjk": true,
+      "file": "ma-shan-zheng-400.ttf",
+      "bytes": 5857052,
+      "sha256": "7aeadc89ef360fd53085a83a08c0062b08dae43d0b70c367c4170bf1f1f53696",
+      "source": "https://fonts.gstatic.font.im/s/mashanzheng/v18/NaPecZTRCLxvwo41b4gvzkXaRMQ.ttf"
+    },
+    {
+      "family": "ZCOOL KuaiLe",
+      "weight": 400,
+      "cjk": true,
+      "file": "zcool-kuaile-400.ttf",
+      "bytes": 1513964,
+      "sha256": "b3ed6f358cb69f9232eb7e794267767e51d8aeeeeeb612a81a24efb52f0b6bae",
+      "source": "https://fonts.gstatic.font.im/s/zcoolkuaile/v22/tssqApdaRQokwFjFJjvM6h2Wpg.ttf"
+    },
+    {
+      "family": "ZCOOL XiaoWei",
+      "weight": 400,
+      "cjk": true,
+      "file": "zcool-xiaowei-400.ttf",
+      "bytes": 6301332,
+      "sha256": "5788a8dc317e9bdfa8c005a449c9cc33f52904621b63dd4751dcd7ba0ae0dddb",
+      "source": "https://fonts.gstatic.font.im/s/zcoolxiaowei/v15/i7dMIFFrTRywPpUVX9_RJyM1YFI.ttf"
+    },
+    {
+      "family": "Zhi Mang Xing",
+      "weight": 400,
+      "cjk": true,
+      "file": "zhi-mang-xing-400.ttf",
+      "bytes": 4051940,
+      "sha256": "037cef59372066936b6a176e020e6e17a02fc5aa04b98363dc3aa3f72fbfe8ef",
+      "source": "https://fonts.gstatic.font.im/s/zhimangxing/v19/f0Xw0ey79sErYFtWQ9a2rq-g0ac.ttf"
+    },
+    {
+      "family": "Open Sans",
+      "weight": 400,
+      "cjk": false,
+      "file": "open-sans-400.ttf",
+      "bytes": 122116,
+      "sha256": "47ed1cfaa7ffca04a04ab850b2938fd52c09d1b44cfa3e2980878e166b0cbd87",
+      "source": "https://fonts.gstatic.font.im/s/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsjZ0C4n.ttf"
+    },
+    {
+      "family": "Open Sans",
+      "weight": 700,
+      "cjk": false,
+      "file": "open-sans-700.ttf",
+      "bytes": 122132,
+      "sha256": "75367e6da7d914eaed87883ba51b2a2b5816b5cdbb39f96ec5c81a5b032bfd5a",
+      "source": "https://fonts.gstatic.font.im/s/opensans/v44/memSYaGs126MiZpBA-UvWbX2vVnXBbObj2OVZyOOSr4dVJWUgsg-1y4n.ttf"
+    },
+    {
+      "family": "Roboto",
+      "weight": 400,
+      "cjk": false,
+      "file": "roboto-400.ttf",
+      "bytes": 123720,
+      "sha256": "dece7c71bbe61710787f0839c722c65e87355dd2eb4a823e6b5488121ff81e4b",
+      "source": "https://fonts.gstatic.font.im/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWubEbWmT.ttf"
+    },
+    {
+      "family": "Roboto",
+      "weight": 700,
+      "cjk": false,
+      "file": "roboto-700.ttf",
+      "bytes": 124292,
+      "sha256": "35757eaa996b3359022f47f164a67ee9eac04971af24c5b8fbd4b89e844ff190",
+      "source": "https://fonts.gstatic.font.im/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWuYjammT.ttf"
+    },
+    {
+      "family": "Lato",
+      "weight": 400,
+      "cjk": false,
+      "file": "lato-400.ttf",
+      "bytes": 72312,
+      "sha256": "f43f1c7780d69792278f04b136c934a0298fc66f2e974bac13dd2e53adc52bde",
+      "source": "https://fonts.gstatic.font.im/s/lato/v25/S6uyw4BMUTPHvxk.ttf"
+    },
+    {
+      "family": "Lato",
+      "weight": 700,
+      "cjk": false,
+      "file": "lato-700.ttf",
+      "bytes": 70576,
+      "sha256": "02e8f4be57ddc47cb7882c41b60216b6085b1ceaf717514be2b88fa15396238d",
+      "source": "https://fonts.gstatic.font.im/s/lato/v25/S6u9w4BMUTPHh6UVew8.ttf"
+    },
+    {
+      "family": "Oswald",
+      "weight": 400,
+      "cjk": false,
+      "file": "oswald-400.ttf",
+      "bytes": 86068,
+      "sha256": "bd6ff5a83bcdc92d7aac6dbb16e4dd2b0b0320bec6402bb81f5dd9735b500e46",
+      "source": "https://fonts.gstatic.font.im/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs1_FvgUE.ttf"
+    },
+    {
+      "family": "Oswald",
+      "weight": 700,
+      "cjk": false,
+      "file": "oswald-700.ttf",
+      "bytes": 86416,
+      "sha256": "a6ee8b91ec269a6f48631ba4ba1a3ab7e5039e5482dda8dc9672ee4620d7bd68",
+      "source": "https://fonts.gstatic.font.im/s/oswald/v57/TK3_WkUHHAIjg75cFRf3bXL8LICs1xZogUE.ttf"
+    },
+    {
+      "family": "Lora",
+      "weight": 400,
+      "cjk": false,
+      "file": "lora-400.ttf",
+      "bytes": 132188,
+      "sha256": "1d37d1e34c77be80f0119754ad78df9aad30d5b1c78132a4cbdac0fe567f5d4f",
+      "source": "https://fonts.gstatic.font.im/s/lora/v37/0QI6MX1D_JOuGQbT0gvTJPa787weuyJG.ttf"
+    },
+    {
+      "family": "Lora",
+      "weight": 700,
+      "cjk": false,
+      "file": "lora-700.ttf",
+      "bytes": 132124,
+      "sha256": "ac3145cd8846b6ab3522ac0579a4f5378271f6a93896cb800d27f301fa9f7758",
+      "source": "https://fonts.gstatic.font.im/s/lora/v37/0QI6MX1D_JOuGQbT0gvTJPa787z5vCJG.ttf"
+    },
+    {
+      "family": "Montserrat",
+      "weight": 400,
+      "cjk": false,
+      "file": "montserrat-400.ttf",
+      "bytes": 180068,
+      "sha256": "84f3d3275dfb159dd311c61828fd754a82ec31c377120518e2cd3e7d34394e96",
+      "source": "https://fonts.gstatic.font.im/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCtr6Ew-.ttf"
+    },
+    {
+      "family": "Montserrat",
+      "weight": 700,
+      "cjk": false,
+      "file": "montserrat-700.ttf",
+      "bytes": 181028,
+      "sha256": "247f052d2f5b84a5bbe7831c3b08a71ca391ff54f1dfb9be88a3d3da569e3a38",
+      "source": "https://fonts.gstatic.font.im/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCuM70w-.ttf"
+    },
+    {
+      "family": "Ubuntu",
+      "weight": 400,
+      "cjk": false,
+      "file": "ubuntu-400.ttf",
+      "bytes": 280328,
+      "sha256": "bfd3c550f0552ddfc6070f6c4955a19dd560527647accd41506b9622d7f1358f",
+      "source": "https://fonts.gstatic.font.im/s/ubuntu/v21/4iCs6KVjbNBYlgo6eA.ttf"
+    },
+    {
+      "family": "Ubuntu",
+      "weight": 700,
+      "cjk": false,
+      "file": "ubuntu-700.ttf",
+      "bytes": 250284,
+      "sha256": "40e7af68ff35546d3985ed7c384681bfa4154fba998760e25c1b8c4eb06729df",
+      "source": "https://fonts.gstatic.font.im/s/ubuntu/v21/4iCv6KVjbNBYlgoCxCvTtw.ttf"
+    },
+    {
+      "family": "Droid Serif",
+      "weight": 400,
+      "cjk": false,
+      "file": "droid-serif-400.ttf",
+      "bytes": 41144,
+      "sha256": "3176d357b55fbbd0de878a42552931f8c84075a3dbe85dff1ceef501120ed747",
+      "source": "https://fonts.gstatic.font.im/s/droidserif/v20/tDbI2oqRg1oM3QBjjcaDkNr6.ttf"
+    },
+    {
+      "family": "Droid Serif",
+      "weight": 700,
+      "cjk": false,
+      "file": "droid-serif-700.ttf",
+      "bytes": 46280,
+      "sha256": "3f0bee3089f015d0f552fae0e112c17519ace0f92484245658bbdb90e1d7e40b",
+      "source": "https://fonts.gstatic.font.im/s/droidserif/v20/tDbV2oqRg1oM3QBjjcaDkOJGiSD8.ttf"
+    },
+    {
+      "family": "Indie Flower",
+      "weight": 400,
+      "cjk": false,
+      "file": "indie-flower-400.ttf",
+      "bytes": 46456,
+      "sha256": "a33e8d2bcba4341d07bf2dc165a3af90984c99e38b7dd7dfcbd9bf1a13597f83",
+      "source": "https://fonts.gstatic.font.im/s/indieflower/v24/m8JVjfNVeKWVnh3QMuKkFcZlbg.ttf"
+    },
+    {
+      "family": "Poiret One",
+      "weight": 400,
+      "cjk": false,
+      "file": "poiret-one-400.ttf",
+      "bytes": 44728,
+      "sha256": "fc5144677287becb9843b88ac9f232a3fa4f48b05ced123608b8695d0aab1cf5",
+      "source": "https://fonts.gstatic.font.im/s/poiretone/v18/UqyVK80NJXN4zfRgbdfbk5k.ttf"
+    },
+    {
+      "family": "Dosis",
+      "weight": 400,
+      "cjk": false,
+      "file": "dosis-400.ttf",
+      "bytes": 69324,
+      "sha256": "4776178c1f285d17b83d4cc1c25bdeea1830dd8f9517f3cb6368706b62aee0aa",
+      "source": "https://fonts.gstatic.font.im/s/dosis/v34/HhyJU5sn9vOmLxNkIwRSjTVNWLEJN7MV3A.ttf"
+    },
+    {
+      "family": "Dosis",
+      "weight": 700,
+      "cjk": false,
+      "file": "dosis-700.ttf",
+      "bytes": 69176,
+      "sha256": "4df0cbdf7af8a8ae18a9bd12d58ae5c23c6f150d7b9e116d00574154afe70347",
+      "source": "https://fonts.gstatic.font.im/s/dosis/v34/HhyJU5sn9vOmLxNkIwRSjTVNWLEJ0LQV3A.ttf"
+    },
+    {
+      "family": "Lobster",
+      "weight": 400,
+      "cjk": false,
+      "file": "lobster-400.ttf",
+      "bytes": 392208,
+      "sha256": "dfdc22543e8a5188aa6d774aa2e9a1f3c9cb363dc814ba1e919ac9e379daec03",
+      "source": "https://fonts.gstatic.font.im/s/lobster/v32/neILzCirqoswsqX9_oU.ttf"
+    },
+    {
+      "family": "Hind",
+      "weight": 400,
+      "cjk": false,
+      "file": "hind-400.ttf",
+      "bytes": 291116,
+      "sha256": "f947664ff88db42e7b7dbcc5cf76f20de7e2fb46d16f50d0ac1ae3b46ac22f10",
+      "source": "https://fonts.gstatic.font.im/s/hind/v18/5aU69_a8oxmIRG4.ttf"
+    },
+    {
+      "family": "Hind",
+      "weight": 700,
+      "cjk": false,
+      "file": "hind-700.ttf",
+      "bytes": 278416,
+      "sha256": "c62acc58d15d080171f637a956ff313a8a9d80b72889e788d663b38329288784",
+      "source": "https://fonts.gstatic.font.im/s/hind/v18/5aU19_a8oxmIfNJdIRs.ttf"
+    },
+    {
+      "family": "Pacifico",
+      "weight": 400,
+      "cjk": false,
+      "file": "pacifico-400.ttf",
+      "bytes": 251232,
+      "sha256": "0adbdce4f5422e632945cc29001dc19f0bbda1336626ca7ea9c921d49bcc0bf4",
+      "source": "https://fonts.gstatic.font.im/s/pacifico/v23/FwZY7-Qmy14u9lezJ96A.ttf"
+    }
+  ]
+}

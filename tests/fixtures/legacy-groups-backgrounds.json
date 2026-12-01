@@ -1,0 +1,72 @@
+{
+  "grouped": {
+    "width": 1000,
+    "height": 600,
+    "backgroundColor": "#eeeeee",
+    "background": {
+      "type": "linear",
+      "coords": { "x1": 0, "y1": 0, "x2": 1000, "y2": 0 },
+      "colorStops": [
+        { "offset": 0, "color": "#ff0000" },
+        { "offset": 1, "color": "#0000ff" }
+      ]
+    },
+    "main": {
+      "objects": [
+        {
+          "type": "Group",
+          "id": "group-1",
+          "name": "Composition",
+          "width": 400,
+          "height": 300,
+          "left": 500,
+          "top": 300,
+          "originX": "center",
+          "originY": "center",
+          "objects": [
+            {
+              "type": "Rect",
+              "id": "nested-rect",
+              "width": 200,
+              "height": 100,
+              "fill": "#ffffff"
+            },
+            {
+              "type": "FutureWidget",
+              "id": "future-widget",
+              "futureOption": { "strength": 4 }
+            }
+          ]
+        },
+        {
+          "type": "IText",
+          "id": "outside-text",
+          "text": "Outside",
+          "width": 100,
+          "height": 30
+        }
+      ]
+    }
+  },
+  "pattern": {
+    "width": 640,
+    "height": 480,
+    "backgroundColor": "#fafafa",
+    "background": {
+      "type": "pattern",
+      "source": "https://assets.example.com/grid.png",
+      "repeat": "repeat-x",
+      "offsetX": 12,
+      "offsetY": 8,
+      "patternTransform": [1, 0, 0, 1, 4, 6]
+    },
+    "main": { "objects": [] }
+  },
+  "invalidBackground": {
+    "width": 320,
+    "height": 240,
+    "backgroundColor": "#abcdef",
+    "background": { "type": "linear", "colorStops": "invalid" },
+    "main": { "objects": [] }
+  }
+}

@@ -1,0 +1,61 @@
+name: Bug 报告
+description: 报告可复现的缺陷
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请先搜索已有 issue，避免重复。安全问题请勿在此提交，见 SECURITY.md。
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 包版本或 commit SHA
+      placeholder: "0.83.2 / a1b2c3d"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响区域
+      options:
+        - 画布 / 渲染
+        - 图层 / 属性面板
+        - 选区 / Mask
+        - 文字 / 图形
+        - Rust/WASM 处理器
+        - Agent Bridge
+        - 构建 / 打包
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 playground
+        2. 导入 ...
+        3. 观察到 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      description: 附截图、控制台报错或录屏链接
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      placeholder: "macOS 15 / Chrome 141 / Node 22 / pnpm 11"
+    validations:
+      required: true

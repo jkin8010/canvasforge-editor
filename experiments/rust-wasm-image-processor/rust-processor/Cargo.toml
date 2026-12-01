@@ -1,0 +1,48 @@
+[package]
+name = "canvasforge-rust-wasm-image-processor"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[features]
+default = []
+wasm-bindings = ["dep:wasm-bindgen"]
+
+[dependencies]
+photocraft-color = { git = "https://github.com/storytold/photocraft.git", rev = "1ea96cb2883811256ba4dc19d15bcb5cca1551a8" }
+photocraft-compose = { git = "https://github.com/storytold/photocraft.git", rev = "1ea96cb2883811256ba4dc19d15bcb5cca1551a8" }
+photocraft-doc = { git = "https://github.com/storytold/photocraft.git", rev = "1ea96cb2883811256ba4dc19d15bcb5cca1551a8" }
+photocraft-engine = { git = "https://github.com/storytold/photocraft.git", rev = "1ea96cb2883811256ba4dc19d15bcb5cca1551a8" }
+photocraft-geom = { git = "https://github.com/storytold/photocraft.git", rev = "1ea96cb2883811256ba4dc19d15bcb5cca1551a8" }
+photocraft-io = { git = "https://github.com/storytold/photocraft.git", rev = "1ea96cb2883811256ba4dc19d15bcb5cca1551a8" }
+# 导出格式：PNG（无损）、JPEG（有损，带质量）、WebP（无损）。
+# 三者都是纯 Rust 实现，可在 wasm32 下编译；不引入 libwebp 的 C 依赖。
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp", "gif"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+# E4-CANVASFORGE-01：ZIP 兼容容器（store/deflate）+ sha256 + base64。
+# - zip 关闭默认 feature，只启用 flate2 后端（rust_backend = miniz_oxide，纯 Rust、wasm32 兼容）；
+# - 不启用 zopfli/bzip2/zstd/time 等非必要 feature。
+zip = { version = "2.6", default-features = false, features = ["deflate-flate2", "flate2"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+sha2 = "0.10"
+base64 = "0.22"
+# MCP-SRV-01 / M10：文本图层光栅化。ab_glyph 是纯 Rust，wasm32 兼容。
+ab_glyph = "0.2"
+wasm-bindgen = { version = "0.2", optional = true }
+
+[dev-dependencies]
+serde_json = "1"
+
+# WASM 体积优化：默认 release 产出 27MB，其中大量是符号与未内联的泛型实例。
+# 这些设置在 native 测试下同样有效（不会影响 `cargo test` 的正确性）。
+[profile.release]
+opt-level = "z"     # 体积优先（WASM 下载时间比 CPU 时间更贵）
+lto = true          # 跨 crate 内联，消除未使用的泛型实例
+codegen-units = 1   # 单编译单元，让 LTO 看到全部代码
+strip = true        # 去掉符号表与调试信息
+panic = "abort"     # 无 unwinding 表

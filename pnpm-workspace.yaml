@@ -1,0 +1,3 @@
+allowBuilds:
+  # Browser-only adapter: Fabric's optional Node canvas implementation is unused.
+  canvas: false

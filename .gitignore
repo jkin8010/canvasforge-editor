@@ -1,0 +1,25 @@
+# 依赖与构建产物
+node_modules/
+dist/
+playground/dist/
+test-results/
+playwright-report/
+*.tgz
+
+# 字体二进制不入库（数十 MB）：assets/fonts/manifest.json 记录 sha256，用 scripts/fetch-fonts.mjs 拉取
+assets/fonts/*.ttf
+assets/fonts/*.woff2
+
+# Rust 构建产物
+experiments/rust-wasm-image-processor/rust-processor/target/
+experiments/rust-wasm-image-processor/generated/
+
+# 本地临时素材
+.perf-fixtures/
+
+# 编辑器/系统
+.DS_Store
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
