@@ -131,6 +131,24 @@ describe('public boundary scanner wiring', () => {
   })
 })
 
+describe('CI workflow ordering', () => {
+  const workflow = read('.github/workflows/ci.yml')
+
+  it('rebuilds the Rust/WASM processor before running the test suite', () => {
+    // 处理器测试直接 import 生成产物（gitignored）。顺序反了 ⇒ 干净 checkout 上测试必红。
+    // 只看 `run:` 行，避免注释里提到命令时误判顺序。
+    const wasmIndex = workflow.search(/run:\s*pnpm wasm:build/)
+    const testIndex = workflow.search(/run:\s*pnpm test\b/)
+    expect(wasmIndex).toBeGreaterThan(-1)
+    expect(testIndex).toBeGreaterThan(-1)
+    expect(wasmIndex).toBeLessThan(testIndex)
+  })
+
+  it('never runs the test suite without asserting the artifacts exist first', () => {
+    expect(workflow).toContain('missing artifact')
+  })
+})
+
 describe('tracked tree excludes internal working areas', () => {
   const tracked = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean)
 
