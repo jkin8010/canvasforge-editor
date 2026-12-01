@@ -7,11 +7,14 @@ import type { EditorContextValue } from '../../src/react/editor/editor-context.j
 
 type FakeContext = {
   editTarget: unknown
+  selection: string[]
   document: unknown
+  processor: unknown
   cropFrame: unknown
+  cropNoticeKey: string | null
   trimEditing: boolean
-  warpSession: { status: string }
-  textureSession: { status: string }
+  warpSession: { status: string; noticeKey?: string | null; draft?: unknown }
+  textureSession: { status: string; noticeKey?: string | null; draft?: unknown; baseline?: unknown }
 }
 
 const actions = createBuiltinActions()
@@ -22,8 +25,12 @@ const enabled = (id: string, context: FakeContext) =>
 function context(overrides: Partial<FakeContext> = {}): FakeContext {
   return {
     editTarget: null,
-    document: { layers: {} },
+    selection: [],
+    // 裁切补丁会遍历 layers/guides 并读 transform：夹具必须给全，否则测的是 TypeError。
+    document: { canvas: { width: 8, height: 8 }, layers: {}, assets: {}, guides: [] },
+    processor: null,
     cropFrame: null,
+    cropNoticeKey: null,
     trimEditing: false,
     warpSession: { status: 'idle' },
     textureSession: { status: 'idle' },
@@ -51,12 +58,25 @@ describe('builtin action guards', () => {
     expect(enabled('select.all', context({ editTarget: maskTarget }))).toBe(false)
     expect(enabled('select.all', context({
       editTarget: maskTarget,
-      document: { layers: { a: { mask: { assetId: 'm' } } } },
+      document: {
+        canvas: { width: 8, height: 8 },
+        layers: { a: { type: 'image', assetId: 'src', mask: { assetId: 'm' } } },
+        assets: { m: { width: 8, height: 8 } },
+      },
     }))).toBe(true)
+    // 有蒙版但资产没有尺寸：命令本身会返回 false，菜单也不能亮着。
+    expect(enabled('select.all', context({
+      editTarget: maskTarget,
+      document: {
+        canvas: { width: 8, height: 8 },
+        layers: { a: { type: 'image', assetId: 'src', mask: { assetId: 'm' } } },
+        assets: { m: {} },
+      },
+    }))).toBe(false)
   })
 
   it('does not run the destructive crop while Trim editing is active', () => {
-    const frame = { x: 0, y: 0, width: 8, height: 8 }
+    const frame = { x: 1, y: 1, width: 4, height: 4 }
     expect(enabled('image.crop.apply', context({ cropFrame: frame }))).toBe(true)
     const trimmable = context({ cropFrame: frame, trimEditing: true })
     expect(enabled('image.crop.apply', trimmable)).toBe(false)
@@ -65,4 +85,56 @@ describe('builtin action guards', () => {
     // 取消必须仍然可用，否则 Trim 模式下没有出口。
     expect(enabled('image.crop.cancel', context({ trimEditing: true }))).toBe(true)
   })
+
+  it('gates warp and texture entry the way the layer context menu does', () => {
+    const imageLayer = {
+      canvas: { width: 8, height: 8 },
+      layers: { a: { type: 'image', assetId: 'src' } },
+      assets: { src: { width: 8, height: 8 } },
+    }
+    const capable = { capabilities: new Set(['local-warp', 'texture-composite']) }
+    // 没有选中图片图层：菜单不能亮（beginWarp 只会弹一句提示）。
+    expect(enabled('layer.warp.begin', context({ processor: capable }))).toBe(false)
+    // 没有能力：workspaces 里这些入口本来就不该出现。
+    expect(enabled('layer.warp.begin', context({ document: imageLayer, processor: { capabilities: new Set() }, selection: ['a'] }))).toBe(false)
+    expect(enabled('layer.warp.begin', context({ document: imageLayer, processor: capable, selection: ['a'] }))).toBe(true)
+    expect(enabled('layer.texture.begin', context({ document: imageLayer, processor: capable, selection: ['a'] }))).toBe(true)
+    // applying 期间不能开新草稿；applied 之后必须能重新进入（否则一次成功就永久禁用）。
+    expect(enabled('layer.warp.begin', context({ document: imageLayer, processor: capable, selection: ['a'], warpSession: { status: 'applying' } }))).toBe(false)
+    expect(enabled('layer.warp.begin', context({ document: imageLayer, processor: capable, selection: ['a'], warpSession: { status: 'applied' } }))).toBe(true)
+    expect(enabled('layer.texture.begin', context({ document: imageLayer, processor: capable, selection: ['a'], textureSession: { status: 'applied' } }))).toBe(true)
+  })
+
+  it('requires a net change before warp or texture can be applied', () => {
+    const idleWarp = { status: 'editing', draft: { controlPoints: [{ position: { x: 0, y: 0 }, source: { x: 0, y: 0 } }] } }
+    expect(enabled('layer.warp.apply', context({ warpSession: idleWarp }))).toBe(false)
+    expect(action('layer.warp.apply').disabledReason?.(context({ warpSession: idleWarp }) as unknown as EditorContextValue))
+      .toBe('editor.menu.reason.noWarpChange')
+    const movedWarp = { status: 'editing', draft: { controlPoints: [{ position: { x: 2, y: 0 }, source: { x: 0, y: 0 } }] } }
+    expect(enabled('layer.warp.apply', context({ warpSession: movedWarp }))).toBe(true)
+
+    const baseline = { projection: 'plane', opacity: 1, blendMode: 'normal', plane: { offset: { x: 0, y: 0 }, scale: { x: 1, y: 1 }, rotation: 0 } }
+    const unchanged = { status: 'editing', draft: baseline, baseline }
+    expect(enabled('layer.texture.apply', context({ textureSession: unchanged }))).toBe(false)
+    expect(enabled('layer.texture.apply', context({ textureSession: { ...unchanged, draft: { ...baseline, opacity: 0.5 } } }))).toBe(true)
+  })
+
+  it('does not offer crop apply for an in-place crop', () => {
+    // 矩形等于整幅画布 ⇒ createCropPatches 返回 applied: false，参数栏也不给点。
+    const inPlace = { x: 0, y: 0, width: 8, height: 8 }
+    expect(enabled('image.crop.apply', context({ cropFrame: inPlace }))).toBe(false)
+    expect(enabled('image.crop.apply', context({ cropFrame: { x: 1, y: 1, width: 4, height: 4 } }))).toBe(true)
+  })
+
+  it('does not advertise Enter as a global crop shortcut', () => {
+    // Enter 是裁切/Trim 参数栏的上下文快捷键；写进描述符会让快捷键分发器在输入框里抢走它。
+    expect(action('image.crop.apply').shortcut).toBeUndefined()
+  })
+
+  it('keeps deselect always available', () => {
+    // 取消选择是幂等的：provider 的 Cmd/Ctrl+D 与 Masks 面板都不置灰。
+    expect(enabled('select.deselect', context({ editTarget: { layerId: 'a', kind: 'mask' } }))).toBe(true)
+  })
 })
+
+

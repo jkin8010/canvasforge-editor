@@ -24,9 +24,17 @@ describe('formatShortcut', () => {
     expect(formatShortcut({ key: 'Enter' }, 'mac')).toBe('↩')
     expect(formatShortcut({ key: 'Escape' }, 'mac')).toBe('⎋')
     expect(formatShortcut({ key: 'ArrowDown' }, 'mac')).toBe('↓')
-    // 非 mac 保留可读名字：箭头符号在 Windows/Linux 菜单里不是惯例。
+    // 非 mac 用可读名字：箭头符号在 Windows/Linux 菜单里不是惯例，
+    // 但 '' 这种键名直接 toUpperCase 会渲染成不可见的 "Ctrl+ "。
     expect(formatShortcut({ key: 'Enter' }, 'other')).toBe('Enter')
-    expect(formatShortcut({ key: 'ArrowDown' }, 'other')).toBe('ArrowDown')
+    expect(formatShortcut({ key: 'ArrowDown' }, 'other')).toBe('Down')
+    expect(formatShortcut({ key: ' ', mod: true }, 'other')).toBe('Ctrl+Space')
+  })
+
+  it('never looks key names up through Object.prototype', () => {
+    // 对象字面量查找会命中 Object.prototype：'constructor' 会把函数源码塞进菜单。
+    expect(formatShortcut({ key: 'constructor' }, 'mac')).toBe('constructor')
+    expect(formatShortcut({ key: 'toString' }, 'other')).toBe('toString')
   })
 
   it('uppercases only single-character keys', () => {

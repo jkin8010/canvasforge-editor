@@ -57,6 +57,7 @@ import { coverageToPngDataUrl } from '../selection/selection-overlay-geometry.js
 import { createDocumentSelectionConfirmPayload, documentSelectionAssetId } from '../selection/selection-document-space.js'
 import { createMaskSelectionConfirmPayload } from '../selection/selection-mask-confirm.js'
 import { resolveEditTarget, type SelectionEditTarget } from '../selection/selection-edit-target.js'
+import { resolveSelectionScope, type ResolvedSelectionScope } from './selection-scope.js'
 import { isLassoDraftKeyboardActive } from '../selection/selection-lasso-keyboard.js'
 import {
   createSelectionToMaskOutputPayloadAsync,
@@ -1692,26 +1693,9 @@ export function EditorProvider({
   }, [getCurrentDocument])
 
   const selectionCommands = useMemo<SelectionCommands>(() => {
-    const scopeOf = (): {
-      readonly document: ReturnType<typeof getCurrentDocument>
-      readonly isMaskScope: boolean
-      readonly layerId: string | undefined
-      readonly maskAssetId: string | undefined
-      readonly width: number
-      readonly height: number
-    } | undefined => {
-      const document = getCurrentDocument()
-      const target = editTargetRef.current
-      if (target?.kind === 'mask') {
-        const layer = document.layers[target.layerId]
-        if (!layer || layer.type !== 'image') return undefined
-        const maskAssetId = layer.mask?.assetId ?? layer.assetId
-        const asset = document.assets[maskAssetId]
-        if (!asset?.width || !asset?.height) return undefined
-        return { document, isMaskScope: true, layerId: target.layerId, maskAssetId, width: asset.width, height: asset.height }
-      }
-      return { document, isMaskScope: false, layerId: undefined, maskAssetId: undefined, width: document.canvas.width, height: document.canvas.height }
-    }
+    // 作用域解析只有一份（selection-scope.ts）：菜单门禁读同一个函数，不会与命令分叉。
+    const scopeOf = (): ResolvedSelectionScope | undefined =>
+      resolveSelectionScope(getCurrentDocument(), editTargetRef.current)
     const beginPreviewWithCoverage = (
       coverage: SelectionRasterType,
       scope: NonNullable<ReturnType<typeof scopeOf>>,

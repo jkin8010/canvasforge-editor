@@ -1,5 +1,5 @@
 /**
- * 两个 Application Menu 的结构。
+ * Application Menu 的结构（当前五个顶层菜单）。
  *
  * 菜单只描述"顺序与分组"，动作语义全部在 Action Registry 里：
  * 同一动作不会因为出现在菜单里就必须再实现一遍。

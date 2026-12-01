@@ -287,7 +287,7 @@
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
 }
 
-.canvasforge-menu-item {
+.canvasforge-menu-popover .canvasforge-menu-item {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -303,29 +303,29 @@
   white-space: nowrap;
 }
 
-.canvasforge-menu-item:not(:disabled):hover {
+.canvasforge-menu-popover .canvasforge-menu-item:not(:disabled):hover {
   background: var(--canvasforge-surface-2);
 }
 
-.canvasforge-menu-item:disabled {
+.canvasforge-menu-popover .canvasforge-menu-item:disabled {
   color: var(--canvasforge-muted);
   opacity: 0.7;
 }
 
-.canvasforge-menu-item-label {
+.canvasforge-menu-popover .canvasforge-menu-item-label {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.canvasforge-menu-item-shortcut {
+.canvasforge-menu-popover .canvasforge-menu-item-shortcut {
   flex: 0 0 auto;
   color: var(--canvasforge-muted);
   font-variant-numeric: tabular-nums;
 }
 
-.canvasforge-menu-separator {
+.canvasforge-menu-popover .canvasforge-menu-separator {
   height: 1px;
   margin: 4px 6px;
   background: var(--canvasforge-line);

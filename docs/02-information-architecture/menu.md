@@ -20,13 +20,16 @@
 - `get` 未知 ID 抛错，调用方要么先 `has()`，要么就看到明确失败；
 - `subscribe` 用于 Host 动态替换动作后重渲染：遍历订阅者快照并逐个隔离异常，
   某个订阅方抛错不会让 `register()` 失败，也不会让其余订阅方收不到通知；
-- `list()` 返回稳定引用、变更时递增 `revision`：`useSyncExternalStore` 的快照必须是稳定值。
+- `list()` 与 `listByGroup()` 都返回稳定引用、变更时递增 `revision`：`useSyncExternalStore` 的
+  快照必须是稳定值，否则 `() => registry.listByGroup(g)` 每次渲染都给新数组，React 会无限重渲染。
 - `disabledReason` 用于"同一动作在不同状态下理由不同"（例如应用裁切：Trim 编辑中是"用错入口"、无草稿时是"没草稿"），优先于静态 `disabledReasonKey`。
 
 `runAction` 把同步/异步结果统一成 `Promise`，同步 `throw` 也转成 rejected promise——否则它会绕过调用方的 `catch`。
 
-`builtinActionRegistry` 是**全进程共享的可变单例**：任何 `register` 都会改变所有工作台（含 Mask 弹窗里内嵌的那个）。
-需要独立动作集时用 `createActionRegistry(createBuiltinActions())` 并通过 `actionRegistry` 注入。
+`builtinActionRegistry` 是**全进程共享的可变单例**：任何 `register` 都会改变所有工作台（含 Mask 弹窗里内嵌的那个），
+而 `registerAll` 对重复 ID 抛错——Host 在 effect 里注册动作时，StrictMode/HMR 的第二次调用会直接失败。
+因此 `MenuBar` 缺省**不用**这个单例，而是挂载时 `useMemo(() => createActionRegistry(createBuiltinActions()))`
+自建一份；单例只是给"明确要共享一份注册表"的宿主用的便利出口。
 
 ### Application Menu
 
@@ -44,9 +47,15 @@ Host 自建顶栏时能复用同一份菜单模型，而不是抄一遍。
 
 | 动作 | 门禁 | 原因 |
 | --- | --- | --- |
+| `layer.warp.begin` / `layer.texture.begin` | 有图片图层目标 + processor 具备 `local-warp` / `texture-composite` + 没有 `editing`/`applying` 草稿 | 与图层右键菜单同一套前置条件；`applied` 必须允许重新进入，否则一次成功就永久禁用 |
+| `layer.warp.apply` / `layer.texture.apply` | `canApplyWarp(state)` / `hasTextureChange(state)` | 与参数栏的 `canApply` 同一个判定：没有净变化时菜单亮着、点了只返回 `false` |
 | `layer.warp.cancel` / `layer.texture.cancel` | `status === 'editing'` | `applying` 期间取消会留下半提交文档（面板一直禁用） |
-| `image.crop.apply` | `cropFrame !== null && !trimEditing` | Trim 模式下的 `cropFrame` 是元数据草稿，执行裁切是破坏性且语义相反 |
-| `select.*` | 文档级/内容级作用域始终可用，mask 作用域要求该图层已有蒙版资产 | `editTarget === null` 就是文档级作用域，早先按"必须有图层"门禁会让菜单灰而快捷键可用 |
+| `image.crop.apply` | `createCropPatches(document, frame).applied && !trimEditing` | Trim 模式下 `cropFrame` 是元数据草稿；原地裁切/非法矩形同样返回 `applied: false`，禁用理由直接用 `cropNoticeKey` |
+| `select.all` / `select.invert` | `resolveSelectionScope(document, editTarget) !== undefined` | 与 `selectionCommands` 内部同一个解析函数：mask 作用域还要求图层是 image 且蒙版资产带宽高 |
+| `select.deselect` | **不设门禁** | 取消选择是幂等的，provider 的 Cmd/Ctrl+D 与 Masks 面板都不置灰 |
+
+`image.crop.apply` **不声明 `shortcut`**：Enter 是裁切/Trim 参数栏的上下文快捷键（`crop-options` 在捕获阶段
+接管它，Trim 时含义是"应用 Trim"）。把它写进共享描述符，未来的快捷键分发器就会在输入框里抢走 Enter。
 
 Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文档没有文档级菜单动作。
 
@@ -61,7 +70,12 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 - 整条 menubar 只有一个 Tab 停靠点（roving `tabIndex`）：活动项为 0，其余为 -1；
 - 弹层内：↑/↓ 循环（跳过禁用项）、Home/End、←/→ 切换菜单、Esc 收起并把焦点还给菜单按钮、Tab 收起；
 - 从关闭状态打开时焦点落到第一个可用项；↑ 打开则落到最后一个。在两个已展开菜单间左右切换时，
-  焦点留在顶部按钮上（列表不抢焦点）；
+  焦点留在顶部按钮上（列表不抢焦点）；此时按 ↑/↓ 会直接进入已展开列表——`setOpenMenuId` 同值时
+  React 会 bail out，展开 effect 不会重跑，不能靠它送焦点；
+- 菜单项上的回车/空格由 popover 显式激活：`crop-options` 的 Enter 处理装在 window 捕获阶段，
+  会先 `preventDefault` 掉原生 click，菜单项的 `onClick` 就永远不会跑；
+- Tab 收起前先把焦点还给菜单按钮，否则焦点落在已卸载节点上会掉回 `document.body`，
+  浏览器的 Tab 要从文档开头重来；
 - 点外部关闭用捕获阶段的 `pointerdown`，并用 `barRef.contains(target)` 判断"是否本 bar"——
   `closest('.canvasforge-menu-bar')` 会把别的工作台也算成内部；
 - `role="none"` 包裹层不打断 `menubar > menuitem` 归属，弹层用 `aria-controls` / `aria-labelledby` 与按钮关联；
@@ -99,8 +113,8 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 | --- | --- |
 | `tests/react/action-registry.test.ts` | 唯一 ID、原子批量、订阅、订阅方异常隔离、`list()` 稳定引用、`runAction` 同步异常归一 |
 | `tests/react/menu-model.test.ts` | 菜单顺序、动作唯一归属、无孤儿动作、分隔符不入列 |
-| `tests/react/menu-bar.test.tsx` | 展开/收起、禁用理由（含 Trim）、执行、快捷键文本、Esc 回焦、←/→ 切换、↑↓ 进入与首末项、roving tabIndex、弹层内循环/Home/End/Tab、点外部关闭、radio 勾选、未注册项、失败上报 |
-| `tests/react/builtin-actions.test.ts` | cancel 在 applying 期间禁用、Trim 期间不执行裁切、选区门禁按作用域 | 
+| `tests/react/menu-bar.test.tsx` | 展开/收起、禁用理由（含 Trim）、执行、快捷键文本、Esc 回焦、Tab 回焦、←/→ 切换后 ↓ 进入已展开菜单、↑↓ 进入与首末项、回车/空格激活、roving tabIndex、弹层内循环/Home/End、点外部关闭、radio 勾选、未注册项、失败上报 |
+| `tests/react/builtin-actions.test.ts` | cancel 在 applying 期间禁用、Trim 期间不执行裁切、选区门禁按作用域与资产尺寸、变形/贴图入口的能力与草稿门禁、apply 需要净变化、原地裁切不可用、crop 不声明 Enter |
 | `tests/react/shortcut.test.ts` | mac 符号顺序与命名键、非 mac 加号形式、平台探测回落 |
 | `tests/react/menu-i18n.test.ts` | 每个菜单与动作的 `labelKey` / `disabledReasonKey` 在 zh-CN 与 en-US 都能解析 |
 | `tests/react/editor-workspace.test.tsx` | 默认渲染菜单栏、无 File 菜单、`showMenuBar: false` 时隐藏 |

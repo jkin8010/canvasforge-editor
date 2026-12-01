@@ -78,6 +78,16 @@ function RedoIcon(): React.ReactNode {
   )
 }
 
+/**
+ * 会话是否「没有进行中的草稿」（idle 或已应用）。
+ *
+ * 入口失败提示（noticeKey）只在没有草稿时占用参数栏：提示不会被自动清掉，
+ * 若不要求"两边都空闲"，一次旧失败会永久压住之后打开的参数栏。
+ */
+function isSessionIdle(status: string): boolean {
+  return status === 'idle' || status === 'applied'
+}
+
 export function ContextOptionsBar({
   activeTool,
   showExportControls,
@@ -1238,12 +1248,16 @@ export function ContextOptionsBar({
             会话状态仍是 idle，但 `noticeKey` 有值。此前这种提示**没有任何地方渲染**，
             用户点完菜单只看到"没反应"——这正是"找不到入口"的主要成因。
           */}
-          {/* 同贴图：局部变形进入失败时状态仍是 idle，noticeKey 有值——没有这一行菜单点完毫无反馈。 */}
-          {editor.warpSession.status === 'idle' && editor.warpSession.noticeKey ? (
+          {/*
+            同贴图：局部变形进入失败时状态仍是 idle，noticeKey 有值——没有这一行菜单点完毫无反馈。
+            但提示会一直留着（reducer 只在 begin/cancel/applied 清它），所以这里必须要求
+            两个会话都没有进行中的草稿：否则一次旧失败会永久压住贴图/变形的参数栏。
+          */}
+          {isSessionIdle(editor.warpSession.status) && editor.textureSession.status === 'idle' && editor.warpSession.noticeKey ? (
             <span className="canvasforge-selection-options-error" role="alert" data-canvasforge-warp-entry-error>
               {t(editor.warpSession.noticeKey)}
             </span>
-          ) : editor.textureSession.status === 'idle' && editor.textureSession.noticeKey ? (
+          ) : editor.textureSession.status === 'idle' && isSessionIdle(editor.warpSession.status) && editor.textureSession.noticeKey ? (
             <span className="canvasforge-selection-options-error" role="alert" data-canvasforge-texture-entry-error>
               {t(editor.textureSession.noticeKey)}
             </span>

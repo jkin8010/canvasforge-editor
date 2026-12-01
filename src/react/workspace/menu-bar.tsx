@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 
 import { useI18n } from '../../i18n/index.js'
 import { useEditor } from '../editor/editor-context.js'
 import {
-  builtinActionRegistry,
+  createActionRegistry,
+  createBuiltinActions,
   detectShortcutPlatform,
   formatShortcut,
   isActionChecked,
@@ -16,7 +17,13 @@ import {
 import { APPLICATION_MENUS, type ApplicationMenu } from './menu-model.js'
 
 export interface MenuBarProps {
-  /** 动作注册表；缺省是内置注册表（Host 可注入自己的）。 */
+  /**
+   * 动作注册表；缺省是本工作台自己的内置注册表（Host 可注入自己的）。
+   *
+   * 缺省不用那个全进程共享的 builtinActionRegistry：Host 在 effect 里 register 时，
+   * StrictMode/HMR 的第二次调用会撞上重复 ID 抛错，而且注册会泄漏到别的工作台
+   * （mask 弹窗里内嵌的那一个）。
+   */
   registry?: ActionRegistry
   /** 快捷键文本的平台覆盖；缺省按 navigator 探测（测试要能固定它）。 */
   platform?: ShortcutPlatform
@@ -37,13 +44,17 @@ const MENU_ITEM_SELECTOR = '.canvasforge-menu-item:not(:disabled)'
  * 展开后上下移动、Esc 收起并把焦点还给菜单按钮。
  */
 export function MenuBar({
-  registry = builtinActionRegistry,
+  registry: injectedRegistry,
   platform,
   onActionError,
   className,
 }: MenuBarProps): React.ReactNode {
   const { t } = useI18n()
   const editor = useEditor()
+  const registry = useMemo(
+    () => injectedRegistry ?? createActionRegistry(createBuiltinActions()),
+    [injectedRegistry],
+  )
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
   /*
    * menubar 是单个 Tab 停靠点（WAI-ARIA roving tabIndex）：五个按钮都进 Tab 序列时，
@@ -110,8 +121,13 @@ export function MenuBar({
       '[data-canvasforge-menu-popover="' + openMenuId + '"]',
     )
     const items = popover?.querySelectorAll<HTMLButtonElement>(MENU_ITEM_SELECTOR)
-    if (!items || items.length === 0) return
-    const target = openFocusRef.current === 'last' ? items[items.length - 1] : items[0]
+    const target = items === undefined || items.length === 0
+      ? undefined
+      : (openFocusRef.current === 'last' ? items[items.length - 1] : items[0])
+    /*
+     * 无论有没有可聚焦项都要复位：整菜单全禁用（例如没有裁切草稿时的 Image 菜单）
+     * 若把 'last' 留到下一次展开，之后的左右切换会把焦点拽进新菜单的最后一项。
+     */
     openFocusRef.current = 'first'
     target?.focus()
   }, [openMenuId])
@@ -146,7 +162,25 @@ export function MenuBar({
         ?? ids.find((id) => buttonRefs.current.get(id) === document.activeElement)
       if (focused === undefined) return
       event.preventDefault()
-      openFocusRef.current = event.key === 'ArrowUp' ? 'last' : 'first'
+      const entering = event.key === 'ArrowUp' ? 'last' : 'first'
+      /*
+       * 菜单已经展开时 setOpenMenuId 是同一个值，React 会 bail out，展开后的焦点 effect
+       * 也不会重跑——键盘用户就卡在按钮上。这种情况直接手动把焦点送进列表。
+       */
+      if (openMenuId === focused) {
+        const popover = barRef.current?.querySelector<HTMLElement>(
+          '[data-canvasforge-menu-popover="' + focused + '"]',
+        )
+        const items = popover?.querySelectorAll<HTMLButtonElement>(MENU_ITEM_SELECTOR)
+        const target = items === undefined || items.length === 0
+          ? undefined
+          : (entering === 'last' ? items[items.length - 1] : items[0])
+        if (target !== undefined) {
+          target.focus()
+          return
+        }
+      }
+      openFocusRef.current = entering
       setFocusMenuId(focused)
       setOpenMenuId(focused)
       return
@@ -171,6 +205,27 @@ export function MenuBar({
     const enabledItems = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(MENU_ITEM_SELECTOR))
     const ids = APPLICATION_MENUS.map((entry) => entry.id)
     const index = ids.indexOf(menu.id)
+    /*
+     * 回车/空格必须在这里显式激活菜单项：crop-options 的 Enter 处理装在 window 捕获阶段，
+     * 点开 Edit 菜单按回车时它会先 preventDefault（原生 click 因此不触发），
+     * 菜单项的 onClick 永远不会跑，Undo 反倒被执行成「应用裁切」。
+     * 那一侧也加了「菜单栏内的按键与我无关」的判定，两边一起兜底。
+     */
+    if (event.key === 'Enter' || event.key === ' ') {
+      const active = document.activeElement
+      const actionId = active instanceof HTMLElement ? active.dataset.canvasforgeMenuAction : undefined
+      if (
+        active instanceof HTMLButtonElement
+        && event.currentTarget.contains(active)
+        && actionId !== undefined
+        && !active.disabled
+      ) {
+        event.preventDefault()
+        event.stopPropagation()
+        if (registry.has(actionId)) activate(menu.id, registry.get(actionId))
+      }
+      return
+    }
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
@@ -208,8 +263,14 @@ export function MenuBar({
       focusMenuButton(nextId)
       return
     }
-    if (event.key === 'Tab') closeMenu()
-  }, [closeMenu, focusMenuButton])
+    if (event.key === 'Tab') {
+      /*
+       * 先把焦点还给菜单按钮再收起：菜单项会在同一次提交里卸载，
+       * 焦点若留在已卸载节点上会掉回 document.body，浏览器的 Tab 就要从文档开头重来。
+       */
+      closeMenu(menu.id)
+    }
+  }, [activate, closeMenu, focusMenuButton, registry])
 
   return (
     <div

@@ -41,7 +41,23 @@
   两个已展开菜单间左右切换不抢焦点、点外部用 `barRef.contains` 判定、背景预览整组为 `menuitemradio`、
   禁用理由除 `title` 外同时进入 `aria-label`。
 - `ActionRegistry#emit` 隔离订阅方异常：某个订阅者抛错不再让 `register()` 失败或让其余订阅者收不到通知。
-- 快捷键文本：命名键按平台映射（mac 的 `↩` / `⎋` / 方向箭头），并明确 SSR 需显式传 `platform`。
+- 快捷键文本：命名键按平台映射（`↩` / `⎋` / 方向箭头 / `Space`），查找改用 `Map`——
+  对象字面量查找会命中 `Object.prototype`，`key: 'constructor'` 会把函数源码渲染进菜单。
+- 变形/贴图入口的门禁与图层右键菜单对齐：需要图片图层、processor 具备对应能力、且没有进行中的草稿；
+  `applied` 之后允许重新进入；`apply` 改用参数栏同一个「有没有净变化」判定；`beginWarp()` 失败时抛错而不是静默。
+- `image.crop.apply` 改用 `createCropPatches(...).applied` 判定（原地裁切/非法矩形不再亮着），
+  禁用理由直接复用 `cropNoticeKey`，并且不再把 Enter 声明成全局快捷键。
+- `select.deselect` 取消门禁（幂等操作），`select.all/invert` 改用与 `selectionCommands` 同一份
+  `resolveSelectionScope` 解析（新增模块），不再自己维护一份更弱的拷贝。
+- 参数栏入口提示不再"粘住"：变形/贴图的失败提示只在两边都没有进行中的草稿时占用参数栏，
+  一次旧失败不会再压住之后打开的参数栏。
+- 菜单栏按键与画布快捷键不再互抢：`crop-options` 的捕获阶段 Enter/Escape 会放过菜单栏内的按键；
+  popover 自己显式处理回车/空格激活；Tab 关闭前把焦点还给菜单按钮；`ArrowDown` 在已展开菜单上
+  能真正进入列表；整菜单禁用时复位内部焦点状态。
+- 菜单缺省注册表改为每个工作台自建一份（`builtinActionRegistry` 仍是可显式共享的单例），
+  `listByGroup()` 也按 revision 缓存，可以被安全地当作 `useSyncExternalStore` 快照。
+- 菜单样式选择器加上 `.canvasforge-menu-bar` / `.canvasforge-menu-popover` 前缀：
+  否则会被工作台通用的 `button` 规则（0,1,1）压过，菜单项变回带边框的按钮、禁用态透明度也不对。
 
 ### Docs
 

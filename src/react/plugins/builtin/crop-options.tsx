@@ -36,6 +36,13 @@ export function CropToolOptions(): React.ReactNode {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
+      /*
+       * 菜单栏里的回车/空格属于「激活菜单项」，不是「应用裁切」。
+       * 这里是 window 捕获阶段，会先于菜单项的 click 跑，所以必须自己让开——
+       * 否则键盘用户打开 Edit 菜单按回车，执行的是破坏性的裁切而不是 Undo。
+       */
+      const target = event.target
+      if (target instanceof Element && target.closest('.canvasforge-menu-bar') !== null) return
       if (trimEditing) {
         if (event.key === 'Enter') {
           event.preventDefault()

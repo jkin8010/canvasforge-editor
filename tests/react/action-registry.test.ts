@@ -118,6 +118,18 @@ describe('ActionRegistry', () => {
     await expect(runAction(failing, context)).rejects.toThrow('boom')
   })
 
+  it('caches listByGroup so it can be used as a store snapshot', () => {
+    const registry = createActionRegistry(createBuiltinActions())
+    // 调用方常把 () => registry.listByGroup(g) 直接交给 useSyncExternalStore：
+    // 每次返回新数组会让 React 认为永远有更新，从而无限重渲染。
+    expect(registry.listByGroup('edit')).toBe(registry.listByGroup('edit'))
+    const before = registry.listByGroup('edit')
+    registry.unregister('edit.undo')
+    const after = registry.listByGroup('edit')
+    expect(after).not.toBe(before)
+    expect(after).toHaveLength(before.length - 1)
+  })
+
   it('ships every builtin action under a unique id and a known group', () => {
     const builtins = createBuiltinActions()
     const ids = builtins.map((entry) => entry.id)

@@ -11,6 +11,11 @@ const editor = vi.hoisted(() => {
     undo: vi.fn(async () => {}),
     redo: vi.fn(async () => {}),
     editTarget: null as unknown,
+    selection: [] as string[],
+    document: { canvas: { width: 8, height: 8 }, layers: {}, assets: {} } as unknown,
+    processor: null as unknown,
+    cropNoticeKey: null as string | null,
+    warpControlId: null as string | null,
     selectionCommands: { selectAll: vi.fn(), invertSelection: vi.fn(), deselect: vi.fn() },
     cropFrame: null as unknown,
     trimEditing: false,
@@ -108,7 +113,7 @@ describe('MenuBar', () => {
 
     const undo = item('edit.undo')!
     expect(undo.disabled).toBe(true)
-    expect(undo.getAttribute('title')).toBe('editor.menu.reason.noHistory')
+    expect(undo.getAttribute('title')).toBe('editor.menu.reason.noUndoHistory')
   })
 
   it('runs the same editor method the shortcuts call and closes the menu', async () => {
@@ -263,8 +268,8 @@ describe('MenuBar', () => {
     const { button, item } = renderBar()
     fireEvent.click(button('edit'))
     const undo = item('edit.undo')!
-    expect(undo.getAttribute('title')).toBe('editor.menu.reason.noHistory')
-    expect(undo.getAttribute('aria-label')).toBe('editor.action.undo — editor.menu.reason.noHistory')
+    expect(undo.getAttribute('title')).toBe('editor.menu.reason.noUndoHistory')
+    expect(undo.getAttribute('aria-label')).toBe('editor.action.undo — editor.menu.reason.noUndoHistory')
   })
 
   it('explains that crop apply is unavailable while Trim editing is active', () => {
@@ -294,4 +299,44 @@ describe('MenuBar', () => {
     await vi.waitFor(() => expect(onActionError).toHaveBeenCalledTimes(1))
     expect(onActionError.mock.calls[0]?.[1]).toBe('edit.undo')
   })
-})
+  it('restores focus to the menu button when Tab closes the popover', () => {
+    const { button, item } = renderBar()
+    fireEvent.click(button('edit'))
+    const undo = item('edit.undo')!
+    undo.focus()
+    fireEvent.keyDown(undo, { key: 'Tab' })
+    // 菜单项会在同一次提交里卸载：焦点必须先回到按钮，否则会掉到 document.body，
+    // 浏览器的 Tab 又得从文档开头数起。
+    expect(document.activeElement).toBe(button('edit'))
+  })
+
+  it('enters the open menu with ArrowDown after switching menus', () => {
+    const { button, item } = renderBar()
+    fireEvent.click(button('edit'))
+    const undo = item('edit.undo')!
+    undo.focus()
+    // ←/→ 切换后焦点留在按钮上（不抢焦点），此时按 ↓ 必须进得去：
+    // setOpenMenuId 是同一个值时 React 会 bail out，展开 effect 不会重跑。
+    fireEvent.keyDown(undo, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(button('select'))
+    fireEvent.keyDown(button('select'), { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(item('select.all'))
+  })
+
+  it('activates the focused item with Enter and Space', async () => {
+    const { button, item } = renderBar()
+    fireEvent.click(button('edit'))
+    const undo = item('edit.undo')!
+    undo.focus()
+    fireEvent.keyDown(undo, { key: 'Enter' })
+    await vi.waitFor(() => expect(editor.undo).toHaveBeenCalledTimes(1))
+
+    // redo 默认是禁用的（canRedo=false）：禁用项不接收焦点，也无法被激活。
+    editor.history.canRedo = true
+    fireEvent.click(button('edit'))
+    const redo = item('edit.redo')!
+    redo.focus()
+    fireEvent.keyDown(redo, { key: ' ' })
+    await vi.waitFor(() => expect(editor.redo).toHaveBeenCalledTimes(1))
+  })
+});

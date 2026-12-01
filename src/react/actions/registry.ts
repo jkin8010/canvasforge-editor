@@ -17,6 +17,7 @@ export class ActionRegistry {
   readonly #listeners = new Set<ActionRegistryListener>()
   #revision = 0
   #snapshot: readonly ActionDescriptor[] | null = null
+  readonly #groupSnapshots = new Map<ActionGroup, readonly ActionDescriptor[]>()
 
   /**
    * 变更计数。`useSyncExternalStore` 的 snapshot 必须是稳定值：每次返回新数组会让 React
@@ -74,8 +75,17 @@ export class ActionRegistry {
     return this.#snapshot
   }
 
+  /**
+   * 按分组列出。结果按 (revision, group) 缓存：调用方常把
+   * `() => registry.listByGroup(g)` 直接当 `getSnapshot`，
+   * 每次返回新数组会让 React 认为永远有更新而无限重渲染。
+   */
   listByGroup(group: ActionGroup): readonly ActionDescriptor[] {
-    return this.list().filter((action) => action.group === group)
+    const cached = this.#groupSnapshots.get(group)
+    if (cached !== undefined) return cached
+    const list = this.list().filter((action) => action.group === group)
+    this.#groupSnapshots.set(group, list)
+    return list
   }
 
   subscribe(listener: ActionRegistryListener): () => void {
@@ -87,6 +97,7 @@ export class ActionRegistry {
 
   #invalidate(): void {
     this.#snapshot = null
+    this.#groupSnapshots.clear()
     this.#revision += 1
   }
 
