@@ -226,11 +226,12 @@
  * 顶部应用菜单。
  *
  * 菜单条与参数栏是两层工具栏，靠底色与一条分隔线区分；菜单浮层必须能盖住
- * 画布与 dock，所以 z-index 高于参数栏的 4。
+ * 画布与 dock。画布里的浮层（裁切框 6、蒙版笔刷预览 8）不是菜单条的子节点，
+ * 它们和菜单条在同一层叠上下文里比较，所以 9 才是"盖住画布、又低于确认遮罩 10"。
  */
 .canvasforge-menu-bar {
   position: relative;
-  z-index: 5;
+  z-index: 9;
   flex: 0 0 auto;
   height: 26px;
   display: flex;
@@ -329,6 +330,7 @@
   margin: 4px 6px;
   background: var(--canvasforge-line);
 }
+
 .canvasforge-context-options {
   height: var(--canvasforge-options-height);
   min-width: 0;

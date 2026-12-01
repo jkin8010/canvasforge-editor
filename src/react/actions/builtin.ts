@@ -1,5 +1,6 @@
 import type { ActionDescriptor } from './types.js'
 import { createActionRegistry } from './registry.js'
+import type { EditorContextValue } from '../editor/editor-context.js'
 
 const NO_HISTORY = 'editor.menu.reason.noHistory'
 const NO_SELECTION_TARGET = 'editor.menu.reason.noSelectionTarget'
@@ -8,6 +9,20 @@ const WARP_ACTIVE = 'editor.menu.reason.warpActive'
 const NO_WARP_DRAFT = 'editor.menu.reason.noWarpDraft'
 const TEXTURE_ACTIVE = 'editor.menu.reason.textureActive'
 const NO_TEXTURE_DRAFT = 'editor.menu.reason.noTextureDraft'
+const TRIM_EDITING = 'editor.menu.reason.trimEditing'
+
+/**
+ * 选区动作是否真的能跑。
+ *
+ * 早先这里用 `editTarget !== null` 做门禁，可 `null` 恰恰表示**文档级作用域**（选区照样可用），
+ * 结果是"必须恰好选中一个图层菜单才亮"，而同一批快捷键一直能按。真正的不可用只有一种：
+ * mask 作用域，且该图层还没有蒙版资产。
+ */
+function selectTargetAvailable(context: EditorContextValue): boolean {
+  const target = context.editTarget
+  if (target === null || target.kind === 'content') return true
+  return context.document.layers[target.layerId]?.mask !== undefined
+}
 
 /**
  * 内置动作集。
@@ -41,9 +56,10 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       group: 'select',
       shortcut: { key: 'a', mod: true },
       disabledReasonKey: NO_SELECTION_TARGET,
-      isEnabled: (context) => context.editTarget !== null,
+      isEnabled: selectTargetAvailable,
       run: async (context) => {
-        await context.selectionCommands.selectAll()
+        const applied = await context.selectionCommands.selectAll()
+        if (!applied) throw new Error('select.all found no selection target')
       },
     },
     {
@@ -52,9 +68,10 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       group: 'select',
       shortcut: { key: 'i', mod: true, shift: true },
       disabledReasonKey: NO_SELECTION_TARGET,
-      isEnabled: (context) => context.editTarget !== null,
+      isEnabled: selectTargetAvailable,
       run: async (context) => {
-        await context.selectionCommands.invertSelection()
+        const applied = await context.selectionCommands.invertSelection()
+        if (!applied) throw new Error('select.invert found no selection target')
       },
     },
     {
@@ -63,7 +80,7 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       group: 'select',
       shortcut: { key: 'd', mod: true },
       disabledReasonKey: NO_SELECTION_TARGET,
-      isEnabled: (context) => context.editTarget !== null,
+      isEnabled: selectTargetAvailable,
       run: (context) => {
         context.selectionCommands.deselect()
       },
@@ -74,7 +91,12 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       group: 'image',
       shortcut: { key: 'Enter' },
       disabledReasonKey: NO_CROP_FRAME,
-      isEnabled: (context) => context.cropFrame !== null,
+      /*
+       * Trim 模式下的 `cropFrame` 是 **Trim 草稿**（只写元数据），不是裁切框。
+       * 那时点「应用裁切」会执行破坏性画布裁切——和参数栏的 Enter 语义直接相反。
+       */
+      isEnabled: (context) => context.cropFrame !== null && !context.trimEditing,
+      disabledReason: (context) => (context.trimEditing ? TRIM_EDITING : undefined),
       run: async (context) => {
         await context.applyCrop()
       },
@@ -84,7 +106,7 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       labelKey: 'editor.action.cancelCrop',
       group: 'image',
       disabledReasonKey: NO_CROP_FRAME,
-      isEnabled: (context) => context.cropFrame !== null,
+      isEnabled: (context) => context.cropFrame !== null || context.trimEditing,
       run: (context) => context.cancelCrop(),
     },
     {
@@ -112,7 +134,8 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       labelKey: 'editor.action.cancelWarp',
       group: 'layer',
       disabledReasonKey: NO_WARP_DRAFT,
-      isEnabled: (context) => context.warpSession.status !== 'idle',
+      // applying 期间也禁用：落盘在途时取消会留下半提交文档（与 WarpOptionsBar 一致）。
+      isEnabled: (context) => context.warpSession.status === 'editing',
       run: (context) => context.cancelWarp(),
     },
     {
@@ -138,7 +161,8 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       labelKey: 'editor.action.cancelTexture',
       group: 'layer',
       disabledReasonKey: NO_TEXTURE_DRAFT,
-      isEnabled: (context) => context.textureSession.status !== 'idle',
+      // 同 warp：applying 期间取消会产生半提交（TextureOptionsBar 用 disabled={!editing || busy}）。
+      isEnabled: (context) => context.textureSession.status === 'editing',
       run: (context) => context.cancelTexture(),
     },
     {
@@ -176,5 +200,10 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
  * 缺省注册表：内置动作已就绪，Host 可继续 `register` 自己的动作或整体替换。
  *
  * 用模块级单例而不是每次渲染新建：菜单的开关不应因为父组件重渲染而丢失注册状态。
+ *
+ * **这是全进程共享的可变单例**：任何一处 `register`/`unregister` 都会改变所有工作台
+ * （含 mask 弹窗里内嵌的 EditorWorkspace）看到的菜单。需要"每个工作台自己的动作集"时，
+ * 用 `createActionRegistry(createBuiltinActions())` 造独立实例，再通过
+ * `<EditorWorkspace actionRegistry={...} />` 注入。
  */
 export const builtinActionRegistry = createActionRegistry(createBuiltinActions())

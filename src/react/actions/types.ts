@@ -39,6 +39,13 @@ export interface ActionDescriptor {
    * 但不会给 title —— 这种写法应当被视为缺陷。
    */
   readonly disabledReasonKey?: string
+  /**
+   * 按状态给出不同理由 key（优先于 `disabledReasonKey`）。
+   *
+   * 同一个动作在不同草稿状态下禁用原因不同（例如「应用裁切」在 Trim 编辑中是"用错入口"，
+   * 在没草稿时是"没草稿"）：只留一个静态 key 会说错话。
+   */
+  disabledReason?(context: EditorContextValue): string | undefined
   isEnabled?(context: EditorContextValue): boolean
   /** 复选/单选类动作的当前状态。 */
   isChecked?(context: EditorContextValue): boolean

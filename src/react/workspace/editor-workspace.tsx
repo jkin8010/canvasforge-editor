@@ -83,6 +83,12 @@ export interface EditorWorkspaceProps {
   showMenuBar?: boolean
   /** 菜单读取的动作注册表；缺省是内置注册表（Host 可注入自己的动作）。 */
   actionRegistry?: ActionRegistry
+  /**
+   * 菜单动作失败的上报出口。
+   *
+   * 不暴露的话 Host 只能看 console：自己接的日志、toast、诊断面板都收不到动作失败。
+   */
+  onActionError?(error: unknown, actionId: string): void
   layoutStorage?: LayoutStorage
   className?: string
   theme?: 'dark' | 'light'
@@ -139,6 +145,7 @@ function ShellConnector({
   showExportControls,
   showMenuBar,
   actionRegistry,
+  onActionError,
   layerMenu,
 }: {
   host: ReactPluginHost
@@ -164,6 +171,8 @@ function ShellConnector({
   showMenuBar?: boolean
   /** 菜单动作注册表（缺省内置）。 */
   actionRegistry?: ActionRegistry
+  /** 菜单动作失败的上报出口。 */
+  onActionError?(error: unknown, actionId: string): void
   /**
    * 画布右键菜单的裁剪配置。
    *
@@ -213,6 +222,7 @@ function ShellConnector({
       {...(showExportControls === undefined ? {} : { showExportControls })}
       {...(showMenuBar === undefined ? {} : { showMenuBar })}
       {...(actionRegistry === undefined ? {} : { actionRegistry })}
+      {...(onActionError === undefined ? {} : { onActionError })}
       {...(layerMenu === undefined ? {} : { layerMenu })}
     />
   )
@@ -226,6 +236,7 @@ export function EditorWorkspace({
   showExportControls,
   showMenuBar,
   actionRegistry,
+  onActionError,
   layoutStorage,
   className,
   theme,
@@ -399,6 +410,7 @@ export function EditorWorkspace({
                 {...(showExportControls === undefined ? {} : { showExportControls })}
                 {...(showMenuBar === undefined ? {} : { showMenuBar })}
                 {...(actionRegistry === undefined ? {} : { actionRegistry })}
+                {...(onActionError === undefined ? {} : { onActionError })}
                 {...(layersMenu === undefined ? {} : { layerMenu: layersMenu })}
                 onEngineReady={onEngineReady}
                 onActiveToolChange={onActiveToolChange}

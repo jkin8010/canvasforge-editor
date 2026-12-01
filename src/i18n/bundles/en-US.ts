@@ -248,6 +248,7 @@ cacheManage: {
         noHistory: 'Nothing to undo or redo yet.',
         noSelectionTarget: 'Select a layer with a selection target first.',
         noCropFrame: 'No crop draft is active.',
+        trimEditing: 'Trim editing is active — use the Trim apply or clear action instead.',
         warpActive: 'A local warp draft is already open.',
         noWarpDraft: 'No local warp draft to apply.',
         textureActive: 'A texture draft is already open.',

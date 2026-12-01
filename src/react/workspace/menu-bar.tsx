@@ -45,6 +45,15 @@ export function MenuBar({
   const { t } = useI18n()
   const editor = useEditor()
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
+  /*
+   * menubar 是单个 Tab 停靠点（WAI-ARIA roving tabIndex）：五个按钮都进 Tab 序列时，
+   * 键盘用户要按五次 Tab 才能穿过菜单栏，而 Tab 的语义是"离开这一组"。
+   */
+  const [focusMenuId, setFocusMenuId] = useState<string>(APPLICATION_MENUS[0]?.id ?? '')
+  /** 展开后焦点落在第一项还是最后一项：ArrowDown 进首项，ArrowUp 进末项。 */
+  const openFocusRef = useRef<'first' | 'last'>('first')
+  /** 上一次的展开菜单：区分"刚打开"与"在两个已展开菜单间切换"。 */
+  const previousOpenMenuRef = useRef<string | null>(null)
   const barRef = useRef<HTMLDivElement | null>(null)
   const buttonRefs = useRef(new Map<string, HTMLButtonElement>())
   const shortcutPlatform = platform ?? detectShortcutPlatform()
@@ -63,7 +72,10 @@ export function MenuBar({
 
   const closeMenu = useCallback((restoreFocusTo?: string) => {
     setOpenMenuId(null)
-    if (restoreFocusTo !== undefined) focusMenuButton(restoreFocusTo)
+    if (restoreFocusTo !== undefined) {
+      setFocusMenuId(restoreFocusTo)
+      focusMenuButton(restoreFocusTo)
+    }
   }, [focusMenuButton])
 
   /*
@@ -73,8 +85,11 @@ export function MenuBar({
   useEffect(() => {
     if (openMenuId === null) return
     const handlePointerDown = (event: PointerEvent): void => {
-      const target = event.target as HTMLElement | null
-      if (target?.closest('.canvasforge-menu-bar')) return
+      /*
+       * 只认"点在本 bar 内"：用 closest('.canvasforge-menu-bar') 会把别的工作台
+       * （mask 弹窗里内嵌的那一个）也算作内部点击。
+       */
+      if (event.target instanceof Node && barRef.current?.contains(event.target) === true) return
       setOpenMenuId(null)
     }
     document.addEventListener('pointerdown', handlePointerDown, true)
@@ -83,11 +98,22 @@ export function MenuBar({
 
   // 展开后把焦点送到第一个可用项：键盘用户不该再按一次 Tab 才进得去。
   useEffect(() => {
+    const previous = previousOpenMenuRef.current
+    previousOpenMenuRef.current = openMenuId
     if (openMenuId === null) return
+    /*
+     * 在已展开的菜单之间左右切换时，焦点留在顶部按钮上（键盘模型里的 menubar 项），
+     * 只有"从关闭状态打开"才把焦点送进列表。否则左右切换会被列表抢走焦点。
+     */
+    if (previous !== null && openFocusRef.current === 'first') return
     const popover = barRef.current?.querySelector<HTMLElement>(
       '[data-canvasforge-menu-popover="' + openMenuId + '"]',
     )
-    popover?.querySelector<HTMLButtonElement>(MENU_ITEM_SELECTOR)?.focus()
+    const items = popover?.querySelectorAll<HTMLButtonElement>(MENU_ITEM_SELECTOR)
+    if (!items || items.length === 0) return
+    const target = openFocusRef.current === 'last' ? items[items.length - 1] : items[0]
+    openFocusRef.current = 'first'
+    target?.focus()
   }, [openMenuId])
 
   const activate = useCallback((menuId: string, descriptor: ActionDescriptor) => {
@@ -120,6 +146,8 @@ export function MenuBar({
         ?? ids.find((id) => buttonRefs.current.get(id) === document.activeElement)
       if (focused === undefined) return
       event.preventDefault()
+      openFocusRef.current = event.key === 'ArrowUp' ? 'last' : 'first'
+      setFocusMenuId(focused)
       setOpenMenuId(focused)
       return
     }
@@ -135,6 +163,7 @@ export function MenuBar({
     const nextId = ids[nextIndex]
     if (nextId === undefined) return
     if (openMenuId !== null) setOpenMenuId(nextId)
+    setFocusMenuId(nextId)
     focusMenuButton(nextId)
   }, [closeMenu, focusMenuButton, openMenuId])
 
@@ -207,6 +236,8 @@ export function MenuBar({
               aria-haspopup="menu"
               aria-controls={'canvasforge-menu-popover-' + menu.id}
               aria-expanded={open}
+              tabIndex={menu.id === focusMenuId ? 0 : -1}
+              onFocus={() => setFocusMenuId(menu.id)}
               ref={(node) => {
                 if (node) buttonRefs.current.set(menu.id, node)
                 else buttonRefs.current.delete(menu.id)
@@ -223,7 +254,6 @@ export function MenuBar({
                 aria-labelledby={'canvasforge-menu-button-' + menu.id}
                 data-canvasforge-menu-popover={menu.id}
                 onKeyDown={handlePopoverKeyDown(menu)}
-                onPointerDown={(event) => event.stopPropagation()}
               >
                 {menu.items.map((item) => {
                   if (item.kind === 'separator') {
@@ -232,6 +262,11 @@ export function MenuBar({
                   const registered = registry.has(item.id)
                   const descriptor = registered ? registry.get(item.id) : null
                   const enabled = descriptor !== null && isActionEnabled(descriptor, editor)
+                  /*
+                   * 单选组必须整组同 role：只给选中项 menuitemradio、兄弟项 menuitem，
+                   * 屏幕阅读器就不会把它读成"三选一"，而是"一个单选 + 三个普通项"。
+                   */
+                  const selectable = descriptor !== null && descriptor.isChecked !== undefined
                   const checked = descriptor !== null && isActionChecked(descriptor, editor)
                   const itemLabel = descriptor === null ? item.id : t(descriptor.labelKey)
                   const shortcut = descriptor === null || descriptor.shortcut === undefined
@@ -241,21 +276,25 @@ export function MenuBar({
                    * 未注册的动作不静默消失：留着、禁用、并给出理由。
                    * 菜单里有洞比菜单缺一行更难查（Host 换注册表时尤其如此）。
                    */
-                  const reason = descriptor === null
-                    ? t('editor.menu.reason.unregistered', { action: item.id })
-                    : !enabled && descriptor.disabledReasonKey !== undefined
-                      ? t(descriptor.disabledReasonKey)
-                      : undefined
+                  let reason: string | undefined
+                  if (descriptor === null) {
+                    reason = t('editor.menu.reason.unregistered', { action: item.id })
+                  } else if (!enabled) {
+                    const reasonKey = descriptor.disabledReason?.(editor) ?? descriptor.disabledReasonKey
+                    if (reasonKey !== undefined) reason = t(reasonKey)
+                  }
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      role={checked ? 'menuitemradio' : 'menuitem'}
-                      aria-checked={checked ? true : undefined}
+                      role={selectable ? 'menuitemradio' : 'menuitem'}
+                      aria-checked={selectable ? checked : undefined}
                       className="canvasforge-menu-item"
                       data-canvasforge-menu-action={item.id}
                       disabled={!enabled}
                       title={reason}
+                      /* 原生 disabled 的按钮在部分 AT 里读不到 title：把理由并进可访问名。 */
+                      aria-label={reason === undefined ? undefined : itemLabel + ' — ' + reason}
                       onClick={() => {
                         if (descriptor === null || !enabled) return
                         activate(menu.id, descriptor)

@@ -13,6 +13,7 @@ const editor = vi.hoisted(() => {
     editTarget: null as unknown,
     selectionCommands: { selectAll: vi.fn(), invertSelection: vi.fn(), deselect: vi.fn() },
     cropFrame: null as unknown,
+    trimEditing: false,
     applyCrop: vi.fn(async () => {}),
     cancelCrop: vi.fn(),
     warpSession: { status: 'idle' as string },
@@ -173,7 +174,11 @@ describe('MenuBar', () => {
     const current = item('view.background.document')!
     expect(current.getAttribute('role')).toBe('menuitemradio')
     expect(current.getAttribute('aria-checked')).toBe('true')
-    expect(item('view.background.black')!.getAttribute('aria-checked')).toBeNull()
+    // 同组兄弟项也必须是 menuitemradio + aria-checked=false：只给选中项 role，
+    // 屏幕阅读器就听不出"四选一"。
+    const sibling = item('view.background.black')!
+    expect(sibling.getAttribute('role')).toBe('menuitemradio')
+    expect(sibling.getAttribute('aria-checked')).toBe('false')
 
     fireEvent.click(item('view.background.black')!)
     expect(editor.setBackgroundPreview).toHaveBeenCalledWith('black')
@@ -189,6 +194,90 @@ describe('MenuBar', () => {
     const missing = item('select.all')!
     expect(missing.disabled).toBe(true)
     expect(missing.getAttribute('title')).toBe('editor.menu.reason.unregistered')
+  })
+
+  it('keeps a single Tab stop on the menubar (roving tabindex)', () => {
+    const { button } = renderBar()
+    const stops = ['edit', 'select', 'image', 'layer', 'view']
+      .map((id) => button(id).getAttribute('tabindex'))
+    expect(stops.filter((value) => value === '0')).toHaveLength(1)
+    expect(stops[0]).toBe('0')
+
+    fireEvent.focus(button('layer'))
+    expect(button('layer').getAttribute('tabindex')).toBe('0')
+    expect(button('edit').getAttribute('tabindex')).toBe('-1')
+  })
+
+  it('opens from ArrowUp with focus on the last enabled item', () => {
+    const { button, popover } = renderBar()
+    fireEvent.keyDown(button('view'), { key: 'ArrowUp' })
+    expect(popover('view')).toBeTruthy()
+    expect(document.activeElement).toBe(
+      popover('view')!.querySelectorAll('.canvasforge-menu-item:not(:disabled)')[3],
+    )
+  })
+
+  it('cycles inside the popover with arrows, jumps with Home/End, and closes on Tab', () => {
+    editor.history.canUndo = false
+    editor.history.canRedo = true
+    const { button, popover, item } = renderBar()
+    fireEvent.keyDown(button('edit'), { key: 'ArrowDown' })
+    const menu = popover('edit')!
+
+    fireEvent.keyDown(menu, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(item('edit.undo')!.disabled ? item('edit.redo') : item('edit.undo'))
+    fireEvent.keyDown(menu, { key: 'ArrowDown' })
+    // 只有一项可用时 ArrowDown 必须回到它自己（循环），而不是把焦点丢到 body。
+    expect(document.activeElement).toBe(item('edit.redo'))
+    fireEvent.keyDown(menu, { key: 'Home' })
+    expect(document.activeElement).toBe(item('edit.redo'))
+    fireEvent.keyDown(menu, { key: 'End' })
+    expect(document.activeElement).toBe(item('edit.redo'))
+
+    fireEvent.keyDown(menu, { key: 'Tab' })
+    expect(popover('edit')).toBeNull()
+  })
+
+  it('switches menus from inside the popover with ArrowLeft/ArrowRight', () => {
+    const { button, popover } = renderBar()
+    fireEvent.click(button('image'))
+    fireEvent.keyDown(popover('image')!, { key: 'ArrowRight' })
+
+    expect(popover('layer')).toBeTruthy()
+    expect(popover('image')).toBeNull()
+    expect(document.activeElement).toBe(button('layer'))
+  })
+
+  it('closes when the pointer goes down outside this bar', () => {
+    const { view, button, popover } = renderBar()
+    fireEvent.click(button('edit'))
+    expect(popover('edit')).toBeTruthy()
+
+    fireEvent.pointerDown(document.body)
+    expect(popover('edit')).toBeNull()
+    expect(view.container.querySelector('[role="menubar"]')).toBeTruthy()
+  })
+
+  it('exposes the disabled reason to assistive tech as well as the tooltip', () => {
+    editor.history.canUndo = false
+    const { button, item } = renderBar()
+    fireEvent.click(button('edit'))
+    const undo = item('edit.undo')!
+    expect(undo.getAttribute('title')).toBe('editor.menu.reason.noHistory')
+    expect(undo.getAttribute('aria-label')).toBe('editor.action.undo — editor.menu.reason.noHistory')
+  })
+
+  it('explains that crop apply is unavailable while Trim editing is active', () => {
+    editor.cropFrame = { x: 0, y: 0, width: 8, height: 8 }
+    editor.trimEditing = true
+    const { button, item } = renderBar()
+    fireEvent.click(button('image'))
+    const apply = item('image.crop.apply')!
+    expect(apply.disabled).toBe(true)
+    expect(apply.getAttribute('title')).toBe('editor.menu.reason.trimEditing')
+
+    editor.trimEditing = false
+    editor.cropFrame = null
   })
 
   it('hands action failures to onActionError instead of swallowing them', async () => {

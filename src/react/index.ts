@@ -40,6 +40,20 @@ export * from './actions/index.js'
 export type { EditorContextValue } from './editor/index.js'
 
 export { EditorWorkspace, type EditorWorkspaceProps, type EditorBuiltinPluginOptions } from './workspace/index.js'
+/**
+ * 菜单与菜单模型：Host 传 `showMenuBar={false}` 自建顶栏时，仍要能用同一份菜单模型
+ * 与同一个 MenuBar（否则"两个入口"没消掉，只是搬到了 Host 里自己抄一遍）。
+ */
+export {
+  MenuBar,
+  APPLICATION_MENUS,
+  collectMenuActionIds,
+  type MenuBarProps,
+  type ApplicationMenu,
+  type ApplicationMenuItem,
+  type MenuActionItem,
+  type MenuSeparatorItem,
+} from './workspace/index.js'
 export * from './fonts/font-catalog.js'
 export * from './fonts/font-loader.js'
 export { PanelErrorBoundary } from './workspace/index.js'

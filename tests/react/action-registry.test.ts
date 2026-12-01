@@ -65,6 +65,22 @@ describe('ActionRegistry', () => {
     expect(registry.list().map((entry) => entry.id)).toEqual(['select.all', 'edit.redo'])
   })
 
+  it('isolates a throwing listener so the others still see the change', () => {
+    const registry = new ActionRegistry()
+    const seen: number[] = []
+    registry.subscribe(() => {
+      throw new Error('listener exploded')
+    })
+    registry.subscribe((next) => seen.push(next.revision))
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    // 写入已经生效：某个订阅方抛错不该让 register() 失败，也不该吞掉其余订阅方的通知。
+    expect(() => registry.register(action('edit.undo'))).not.toThrow()
+    expect(seen).toHaveLength(1)
+    expect(registry.has('edit.undo')).toBe(true)
+    consoleError.mockRestore()
+  })
+
   it('notifies subscribers on change and stops after unsubscribe', () => {
     const registry = new ActionRegistry()
     const listener = vi.fn()

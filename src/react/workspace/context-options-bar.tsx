@@ -1238,7 +1238,12 @@ export function ContextOptionsBar({
             会话状态仍是 idle，但 `noticeKey` 有值。此前这种提示**没有任何地方渲染**，
             用户点完菜单只看到"没反应"——这正是"找不到入口"的主要成因。
           */}
-          {editor.textureSession.status === 'idle' && editor.textureSession.noticeKey ? (
+          {/* 同贴图：局部变形进入失败时状态仍是 idle，noticeKey 有值——没有这一行菜单点完毫无反馈。 */}
+          {editor.warpSession.status === 'idle' && editor.warpSession.noticeKey ? (
+            <span className="canvasforge-selection-options-error" role="alert" data-canvasforge-warp-entry-error>
+              {t(editor.warpSession.noticeKey)}
+            </span>
+          ) : editor.textureSession.status === 'idle' && editor.textureSession.noticeKey ? (
             <span className="canvasforge-selection-options-error" role="alert" data-canvasforge-texture-entry-error>
               {t(editor.textureSession.noticeKey)}
             </span>

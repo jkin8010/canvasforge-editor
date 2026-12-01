@@ -1433,6 +1433,13 @@ export function EditorProvider({
   const cancelCrop = useCallback((): void => {
     setCropFrame(null)
     setCropNoticeKey(null)
+    /*
+     * Trim 模式共用一个 `cropFrame`：只清框不退出 Trim，会让参数栏停在 Trim 模式却没有草稿，
+     * 之后按 Enter 走到 `applyTrim()` 拿 null 静默失败。Escape 的既有语义就是两个都退，
+     * 菜单里的「取消裁切」必须与之等价。
+     */
+    setTrimEditing(false)
+    setTrimNoticeKey(null)
   }, [])
 
   /** CUT-07-TRIM-01：写入/更新 Trim 元数据（只改 extensionData，不动画布/图层）。 */

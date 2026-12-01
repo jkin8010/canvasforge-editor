@@ -251,6 +251,7 @@ cacheManage: {
         noHistory: '还没有可撤销或可重做的操作。',
         noSelectionTarget: '请先选中一个有选区目标的图层。',
         noCropFrame: '当前没有裁切草稿。',
+        trimEditing: '正在编辑 Trim：请改用 Trim 的「应用」或「清除」。',
         warpActive: '已经有一个局部变形草稿在进行中。',
         noWarpDraft: '没有可应用的局部变形草稿。',
         textureActive: '已经有一个贴图草稿在进行中。',

@@ -33,6 +33,8 @@ interface WorkspaceShellProps {
   showMenuBar?: boolean
   /** 菜单读取的动作注册表；缺省是内置注册表。 */
   actionRegistry?: ActionRegistry
+  /** 菜单动作失败的上报出口（Host 接自己的日志/提示；缺省写 console.error）。 */
+  onActionError?(error: unknown, actionId: string): void
   /** 画布右键菜单裁剪配置，与图层面板共用同一份白名单。 */
   layerMenu?: import('../plugins/builtin/layer-actions-menu.js').LayerActionsMenuConfig
 }
@@ -51,6 +53,7 @@ export function WorkspaceShell({
   showExportControls,
   showMenuBar,
   actionRegistry,
+  onActionError,
   layerMenu,
 }: WorkspaceShellProps): React.ReactNode {
   // 跟踪当前画布缩放，供状态栏显示。`CanvasViewport` 是唯一事实源，
@@ -71,7 +74,10 @@ export function WorkspaceShell({
   return (
     <div className="canvasforge-workspace-shell">
       {showMenuBar === false ? null : (
-        <MenuBar {...(actionRegistry === undefined ? {} : { registry: actionRegistry })} />
+        <MenuBar
+          {...(actionRegistry === undefined ? {} : { registry: actionRegistry })}
+          {...(onActionError === undefined ? {} : { onActionError })}
+        />
       )}
       <ContextOptionsBar
         activeTool={activeTool}

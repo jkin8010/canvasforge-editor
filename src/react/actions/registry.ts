@@ -91,7 +91,18 @@ export class ActionRegistry {
   }
 
   #emit(): void {
-    for (const listener of this.#listeners) listener(this)
+    /*
+     * 遍历快照 + 逐个隔离：listener 在回调里 subscribe/unsubscribe 是合法用法，
+     * 直接迭代 Set 会漏发或重复发；而某个 listener 抛错不该让 register() 抛出去
+     * （写入已经生效，抛错只会让调用方以为没写成，并且其余订阅方收不到通知）。
+     */
+    for (const listener of [...this.#listeners]) {
+      try {
+        listener(this)
+      } catch (error) {
+        console.error('[canvasforge] action registry listener failed', error)
+      }
+    }
   }
 }
 
