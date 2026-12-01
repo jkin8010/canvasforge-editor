@@ -724,6 +724,12 @@ export function EditorProvider({
       if (interactionSessionRef.current.current) return
       // 只有真正的指针手势才开交互事务：见 pointerGestureActiveRef 的注释。
       if (!pointerGestureActiveRef.current) return
+      /*
+       * 倒带期间 beginInteraction 会同步抛错（TransactionManager 的 in-flight 守卫）。
+       * 这里在引擎的 emit 循环内：异常会打断手势事件分发，后续 interactionCommitted 还会走
+       * 到一条注定被拒的 execute，留下一个永不进 History 的编辑。所以直接不开会话。
+       */
+      if (jumpToHistoryRef.current !== null) return
       const manager = commandManagerRef.current
       if (!manager) return
       const label = payload.mode === 'resize'
@@ -764,12 +770,15 @@ export function EditorProvider({
   const undo = useCallback(() => {
     const manager = commandManagerRef.current
     if (!manager) return
+    // 倒带期间 core 会拒绝单步撤销；这里先挡住，免得按钮点出一串未处理的 rejection。
+    if (jumpToHistoryRef.current !== null) return
     void manager.undo().then(refreshHistory)
   }, [refreshHistory])
 
   const redo = useCallback(() => {
     const manager = commandManagerRef.current
     if (!manager) return
+    if (jumpToHistoryRef.current !== null) return
     void manager.redo().then(refreshHistory)
   }, [refreshHistory])
 
@@ -784,8 +793,10 @@ export function EditorProvider({
   const jumpToHistory = useCallback(
     async (index: number) => {
       const manager = commandManagerRef.current
-      if (!manager) return
-      if (jumpToHistoryRef.current !== null) return
+      if (!manager) throw new Error('History is not available yet')
+      // 重复请求必须拒绝而不是静默返回：调用方（History Panel）把「已解决」当成跳转成功，
+      // 静默返回会让最后一次点击看起来完成了，实际文档停在别处。
+      if (jumpToHistoryRef.current !== null) throw new Error('A history jump is already in progress')
       const jump = manager.jumpTo(index)
       jumpToHistoryRef.current = jump
       try {

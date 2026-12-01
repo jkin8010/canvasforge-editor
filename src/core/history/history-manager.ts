@@ -61,7 +61,7 @@ export class HistoryManager {
     this.undoStack.push({
       ...transaction,
       ...(mergeKey === undefined ? {} : { mergeKey }),
-      committedAt: transaction.committedAt ?? at,
+      committedAt: at,
       mergeCount: transaction.mergeCount ?? 1,
     })
     this.redoStack.length = 0
@@ -103,7 +103,12 @@ export class HistoryManager {
     const elapsed = at - top.committedAt
     // 负值 = 时钟回拨；不能当成"刚发生"把两次无关提交粘起来。
     if (elapsed < 0 || elapsed > this.mergeWindowMs) return false
+    /*
+     * 两个方向都要设上界：record 是公开 API，reversePatches 由调用方给，
+     * 一条正序补丁展开成多条逆序补丁时，只看 forward 会让数组无界增长。
+     */
     if (top.forwardPatches.length + transaction.forwardPatches.length > MAX_MERGED_PATCHES) return false
+    if (top.reversePatches.length + transaction.reversePatches.length > MAX_MERGED_PATCHES) return false
 
     this.undoStack[this.undoStack.length - 1] = {
       ...top,
@@ -132,13 +137,23 @@ export class HistoryManager {
     return this.redoStack[this.redoStack.length - 1]
   }
 
-  takeUndo(): HistoryTransaction | undefined {
+  /**
+   * 弹出栈顶并推进游标；传了 `expected` 时只在栈顶仍是它才弹。
+   *
+   * 为什么需要 expected：peek -> applyPatches(await) -> take 之间，栈顶可能被并发 record
+   * 改动（新 entry 或合并进被 peek 的那条）。此时盲目 pop 会把游标推过一条从未被反向应用
+   * 的 entry，之后的 redo 会重放「从未撤销过」的补丁，文档与 History 永久失步。
+   * 对不上时返回 undefined，由调用方决定报错。
+   */
+  takeUndo(expected?: HistoryTransaction): HistoryTransaction | undefined {
+    if (expected !== undefined && this.undoStack[this.undoStack.length - 1] !== expected) return undefined
     const transaction = this.undoStack.pop()
     if (transaction) this.redoStack.push(transaction)
     return transaction
   }
 
-  takeRedo(): HistoryTransaction | undefined {
+  takeRedo(expected?: HistoryTransaction): HistoryTransaction | undefined {
+    if (expected !== undefined && this.redoStack[this.redoStack.length - 1] !== expected) return undefined
     const transaction = this.redoStack.pop()
     if (transaction) this.undoStack.push(transaction)
     return transaction

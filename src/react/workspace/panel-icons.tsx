@@ -112,6 +112,17 @@ function FileInfoGlyph(): React.ReactNode {
   )
 }
 
+/** 历史：带箭头的时钟。 */
+function HistoryGlyph(): React.ReactNode {
+  return (
+    <Glyph>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+      <polyline points="12 7 12 12 15 14" />
+    </Glyph>
+  )
+}
+
 /** 动画：播放。 */
 function PlayGlyph(): React.ReactNode {
   return (
@@ -144,6 +155,7 @@ const PANEL_GLYPHS: Readonly<Record<string, () => React.ReactNode>> = {
   'canvasforge.builtin.channels': ChannelsGlyph,
   'canvasforge.builtin.image-metadata': FileInfoGlyph,
   'canvasforge.builtin.apng': PlayGlyph,
+  'canvasforge.builtin.history': HistoryGlyph,
 }
 
 /** 取某面板的图标组件；未注册时回退到方块。 */

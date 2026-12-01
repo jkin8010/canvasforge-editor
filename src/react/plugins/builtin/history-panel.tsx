@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 
 import { useI18n } from '../../../i18n/index.js'
 import { useEditor } from '../../editor/editor-context.js'
@@ -22,7 +22,16 @@ function HistoryPanelInternal(_props: PanelProps): ReactNode {
   const { entries, currentIndex } = editor.history
   const jumpingRef = useRef(false)
   const pendingJumpRef = useRef<number | null>(null)
+  const mountedRef = useRef(true)
   const [jumpFailed, setJumpFailed] = useState(false)
+
+  // 面板可能在倒带途中被关闭或卸载：之后不能再排下一次跳转，也不能往已卸载的组件写 state。
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   const runJump = (target: number): void => {
     jumpingRef.current = true
@@ -30,7 +39,7 @@ function HistoryPanelInternal(_props: PanelProps): ReactNode {
     void editor
       .jumpToHistory(target)
       .catch(() => {
-        setJumpFailed(true)
+        if (mountedRef.current) setJumpFailed(true)
       })
       .finally(() => {
         jumpingRef.current = false
@@ -41,12 +50,16 @@ function HistoryPanelInternal(_props: PanelProps): ReactNode {
          */
         const next = pendingJumpRef.current
         pendingJumpRef.current = null
-        if (next !== null) runJump(next)
+        if (next !== null && mountedRef.current) runJump(next)
       })
   }
 
   const select = (index: number): void => {
-    if (index === currentIndex) return
+    /*
+     * 只在没在跳的时候才用「点的是当前行」短路：倒带期间 currentIndex 还是出发前的值，
+     * 从 5 跳到 2 的途中再点 5（想退回原位）会命中这条短路，最后一次点击被静默丢掉。
+     */
+    if (!jumpingRef.current && index === currentIndex) return
     if (jumpingRef.current) {
       pendingJumpRef.current = index
       return

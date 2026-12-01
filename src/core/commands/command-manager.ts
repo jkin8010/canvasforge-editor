@@ -22,13 +22,12 @@ export class CommandManager {
     patches: readonly EngineDocumentPatch[],
     options: { baseRevision?: number; mergeKey?: string } = {},
   ): Promise<void> {
-    const mergeKey = options.mergeKey ?? command.mergeKey
     await this.transactions.run({
       kind: 'command',
       label: command.label,
       id: command.id,
       baseRevision: options.baseRevision,
-      ...(mergeKey === undefined ? {} : { mergeKey }),
+      mergeKey: options.mergeKey ?? command.mergeKey,
     }, patches)
   }
 
@@ -42,14 +41,13 @@ export class CommandManager {
       mergeKey?: string
     } = {},
   ): Promise<void> {
-    const mergeKey = options.mergeKey ?? command.mergeKey
     await this.transactions.run({
       kind: options.kind ?? 'workflow',
       source: options.source ?? 'user',
       label: command.label,
       id: command.id,
       baseRevision: options.baseRevision,
-      ...(mergeKey === undefined ? {} : { mergeKey }),
+      mergeKey: options.mergeKey ?? command.mergeKey,
     }, patches)
   }
 

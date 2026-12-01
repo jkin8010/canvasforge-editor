@@ -165,7 +165,11 @@ export class TransactionManager {
     if (transaction.reversePatches.length > 0) {
       await this.context.applyPatches(transaction.reversePatches)
     }
-    this.history.takeUndo()
+    // 补丁是对着 peek 到的那条应用的，栈顶若已被并发改动就不能推游标：
+    // 否则推过的是一条从未被反向应用的 entry，文档与 History 永久失步。
+    if (!this.history.takeUndo(transaction)) {
+      throw new Error('History changed during undo; the entry was not applied to the history stack')
+    }
     return true
   }
 
@@ -175,15 +179,21 @@ export class TransactionManager {
     if (transaction.forwardPatches.length > 0) {
       await this.context.applyPatches(transaction.forwardPatches)
     }
-    this.history.takeRedo()
+    if (!this.history.takeRedo(transaction)) {
+      throw new Error('History changed during redo; the entry was not applied to the history stack')
+    }
     return true
   }
 
   async undo(): Promise<void> {
+    // 倒带期间单步撤销会和 jump 的 peek -> apply -> take 交错：同一条 entry 被反向应用两次、
+    // 又被弹两次。工具栏的 Undo 按钮在这段时间里仍然可点，所以守卫必须在这里而不是只在 UI。
+    if (this.jumpInFlight) throw new Error('Cannot undo while a history jump is in progress')
     await this.applyUndoStep()
   }
 
   async redo(): Promise<void> {
+    if (this.jumpInFlight) throw new Error('Cannot redo while a history jump is in progress')
     await this.applyRedoStep()
   }
 
@@ -207,8 +217,11 @@ export class TransactionManager {
      * 逐条倒带/重放之间有 await：没有 in-flight 标记时，第二次 jumpTo（History Panel
      * 每点一行就发一次）会和第一次的 take/apply 交错，把两条 entry 弹两次、补丁套错版本。
      * 标记在第一个 await 之前同步落下，因此并发调用必然被拒绝而不是排队。
+     * 推后一个微任务再启动：async 函数会同步执行到第一个 await，而 performJump 里的
+     * applyPatches 会在首个 await 前同步通知订阅者——那一刻 jumpInFlight 必须已经有值，
+     * 否则同步订阅者里的 jumpTo / beginTransaction 能穿过两道守卫。
      */
-    const jump = this.performJump(state.currentIndex, index)
+    const jump = Promise.resolve().then(() => this.performJump(state.currentIndex, index))
     this.jumpInFlight = jump
     try {
       await jump

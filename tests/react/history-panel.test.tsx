@@ -99,6 +99,27 @@ describe('history panel', () => {
     expect(jumpToHistory).toHaveBeenLastCalledWith(1)
   })
 
+  it('倒带途中点回出发前的那一行，不会被当成当前行丢掉', async () => {
+    let release: () => void = () => {}
+    const jumpToHistory = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve
+        }),
+    )
+    renderPanel([entry('a', '移动图层'), entry('b', '调整大小'), entry('c', '绘制')], 2, jumpToHistory)
+
+    // 从 2 跳到 0；途中 currentIndex 仍是 2，点回 2 表示「算了，回原位」。
+    fireEvent.click(screen.getByText('移动图层'))
+    expect(jumpToHistory).toHaveBeenLastCalledWith(0)
+    fireEvent.click(screen.getByText('绘制'))
+    expect(jumpToHistory).toHaveBeenCalledTimes(1)
+
+    release()
+    await waitFor(() => expect(jumpToHistory).toHaveBeenCalledTimes(2))
+    expect(jumpToHistory).toHaveBeenLastCalledWith(2)
+  })
+
   it('跳转失败时给出可见的 alert，并在下一次成功后清掉', async () => {
     const jumpToHistory = vi.fn(async () => {
       throw new Error('apply failed')
