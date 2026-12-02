@@ -15,7 +15,6 @@ vi.mock('../../src/i18n/index.js', () => ({
 
 import { ActionCandidates } from '../../src/react/plugins/builtin/action-candidates.js'
 import { describePatches, resetDesignActionsForTests } from '../../src/core/actions/types.js'
-import { resetBuiltinDesignActionFlagForTests } from '../../src/core/actions/builtin/index.js'
 
 const TRANSFORM = {
   x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, skewX: 0, skewY: 0,
@@ -56,7 +55,6 @@ describe('describePatches', () => {
 describe('action hover preview', () => {
   beforeEach(() => {
     resetDesignActionsForTests()
-    resetBuiltinDesignActionFlagForTests()
     applyPatches.mockReset()
     mockSelection = ['a', 'b']
   })

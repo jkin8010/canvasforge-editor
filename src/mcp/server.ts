@@ -13,16 +13,10 @@
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 
-import { registerBuiltinDesignActions } from '../core/actions/builtin/index.js'
+import { ensureBuiltinDesignActions } from '../core/actions/builtin/index.js'
 
-let builtinActionsRegistered = false
-function registerBuiltinDesignActionsOnce(): void {
-  if (builtinActionsRegistered) return
-  registerBuiltinDesignActions()
-  builtinActionsRegistered = true
-}
-
-import { registerDocumentTools, type EditorToolState } from './tools/document.js'
+import { registerDocumentTools } from './tools/document.js'
+import type { EditorMcpMode, EditorToolState } from './types.js'
 import { registerLayerTools } from './tools/layers.js'
 import { registerAssetTools } from './tools/assets.js'
 import { registerRenderTools } from './tools/render.js'
@@ -31,7 +25,7 @@ import { registerProposalTools } from './tools/proposals.js'
 import type { EditorImageProvider } from './providers.js'
 import { createWorkspaceGuard } from './workspace.js'
 
-export type EditorMcpMode = 'proposal' | 'direct'
+export type { EditorMcpMode } from './types.js'
 
 export interface EditorMcpServerOptions {
   readonly name?: string
@@ -55,8 +49,8 @@ export function createEditorMcpServer(options: EditorMcpServerOptions = {}): Edi
     name: options.name ?? '@jkin8010/canvasforge-editor',
     version: options.version ?? '0.0.0',
   })
-  // 内置动作必须在会话可用前注册一次；重复注册会被注册表拒绝。
-  registerBuiltinDesignActionsOnce()
+  // 内置动作必须在会话可用前注册一次；幂等性由 core 的 ensure 统一负责（不要在这里另建 flag）。
+  ensureBuiltinDesignActions()
   const mode = options.mode ?? 'proposal'
   const state: EditorToolState = {
     session: null,

@@ -7,6 +7,9 @@ import {
 } from '../experiments/rust-wasm-image-processor/src/project-io.js'
 import type { CanvasforgePackRequest, CanvasforgeUnpackResult } from '../src/core/project-io/types.js'
 
+/** 宿主只需要一个入口：错误类型从这里再导出，调用方不必知道实验目录的路径。 */
+export { ProjectIoBridgeError }
+
 /**
  * E4-CANVASFORGE-02：Playground 的 `.mopng` project-io 宿主。
  *

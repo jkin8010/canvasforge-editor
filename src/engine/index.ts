@@ -29,7 +29,7 @@ export type {
   PhotoCraftJsonValue,
   PhotoCraftRuntime,
 } from './photocraft/index.js'
-export { PhotoCraftCommandAdapter } from './photocraft/photocraft-command-adapter.js'
-export type { PhotoCraftCommandExecutor } from './photocraft/photocraft-command-adapter.js'
+export { PhotoCraftCommandAdapter } from './photocraft/index.js'
+export type { PhotoCraftCommandExecutor } from './photocraft/index.js'
 export { createLeaferEngine, LeaferEngine } from './leafer/index.js'
 export type { LeaferCanvasBridge, LeaferEngineDependencies } from './leafer/index.js'

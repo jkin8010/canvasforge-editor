@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { EditorWorkspace } from '../src/react/workspace/editor-workspace.js'
 import { createBrowserLayoutStorage } from './browser-layout-storage.js'
@@ -6,6 +6,7 @@ import {
   createPlaygroundDocuments,
   createLeaferPreviewFactory,
   readPlaygroundEngineSelection,
+  type PlaygroundScenarioId,
 } from './editor-fixtures.js'
 import './playground.css'
 import '../src/react/styles.css'
@@ -19,8 +20,7 @@ import {
 } from './processor-status.js'
 import { PlaygroundLab, PlaygroundLocalePicker } from './playground-lab.js'
 import { PlaygroundProjectBar } from './project-bar.js'
-import { installProjectIoTestApi, loadPlaygroundProjectIo } from './project-io.js'
-import { ProjectIoBridgeError } from '../experiments/rust-wasm-image-processor/src/project-io.js'
+import { installProjectIoTestApi, loadPlaygroundProjectIo, ProjectIoBridgeError } from './project-io.js'
 import { exportDocumentPng } from '../src/react/export/export-document.js'
 import {
   applyUnpackedProjectAsync,
@@ -53,10 +53,11 @@ const engineFactory = createLeaferPreviewFactory()
 // （掩码/画笔/通道等真实路径）才允许显示"已就绪"。一个**没被创建**的处理器则直接是"不可用"，
 // 从不显示"已就绪"。判定依据是操作结果（见 `processor-status.ts`），不是 `?runtime=` 配置值。
 const processorRequested = selection.runtimeState === 'wasm'
-let notifyProcessorStatusChange: (() => void) | undefined
+// 监听者集合而不是单个槽位：模块级单槽位会让后挂载的实例顶掉先挂载的订阅（多实例/热重载都会踩）。
+const processorStatusListeners = new Set<() => void>()
 const processorStatusTracker = createProcessorStatusTracker({
   initial: processorRequested ? 'requested' : 'unavailable',
-  onChange: () => notifyProcessorStatusChange?.(),
+  onChange: () => { for (const listener of processorStatusListeners) listener() },
 })
 const processor = processorRequested ? createRustWasmProcessor(processorStatusTracker) : undefined
 // CUT-05：Mock Object Selection Provider 只在实验室注册；`?object-provider=none` 为离线路径。
@@ -90,6 +91,35 @@ const PLAYGROUND_PLUGINS = [objectSelectionMockPlugin]
  * 走浏览器 locale → 默认 `zh-CN`。任何一条路径都**不写** `canvasforge.editor.locale` 用户偏好。
  */
 const i18n = createI18n({ locale: readPlaygroundLocale(window.location.search) })
+
+/**
+ * 稳定引用：`useWorkspaceLayout` 把 storage 的身份当作「读取已保存布局」effect 的依赖。
+ * 若在 render 里 `createBrowserLayoutStorage(localStorage)`，每次渲染都会换身份、
+ * 重新加载一次存储并覆盖掉用户刚拖出来的布局。
+ */
+const playgroundLayoutStorage = createBrowserLayoutStorage(resolveLocalStorage())
+
+/**
+ * 沙箱 iframe、禁用存储的浏览器里，读 `window.localStorage` 本身就抛 SecurityError。
+ * 在模块顶层摸它，整个 Playground 会在 import 阶段崩掉；降级成一次性内存实现，
+ * 布局照旧能用，只是不跨刷新。
+ */
+function resolveLocalStorage(): Storage {
+  try {
+    return window.localStorage
+  } catch (error) {
+    console.warn('[canvasforge] localStorage 不可用，布局不跨刷新保存', error)
+    const data = new Map<string, string>()
+    return {
+      get length(): number { return data.size },
+      clear(): void { data.clear() },
+      getItem(key: string): string | null { return data.get(key) ?? null },
+      key(index: number): string | null { return [...data.keys()][index] ?? null },
+      removeItem(key: string): void { data.delete(key) },
+      setItem(key: string, value: string): void { data.set(key, value) },
+    }
+  }
+}
 
 /** 引擎横幅：引擎名与处理器说明同样走 i18n，并承载语言切换入口（在实验室之外，见 PlaygroundLocalePicker）。 */
 function PlaygroundEngineBanner({
@@ -136,9 +166,10 @@ function PlaygroundApp(): React.ReactNode {
   // F3：状态来自**观测量**（处理器最近一次操作的结果）；这个 state 是把它推回渲染的桥。
   const [processorStatus, setProcessorStatus] = useState(processorStatusTracker.status)
   useEffect(() => {
-    notifyProcessorStatusChange = () => setProcessorStatus(processorStatusTracker.status)
-    setProcessorStatus(processorStatusTracker.status)
-    return () => { notifyProcessorStatusChange = undefined }
+    const listener = (): void => setProcessorStatus(processorStatusTracker.status)
+    processorStatusListeners.add(listener)
+    listener()
+    return () => { processorStatusListeners.delete(listener) }
   }, [])
   const runtimeStatus = selectRuntimeStatus({
     requestedRuntime: selection.runtimeState,
@@ -165,13 +196,24 @@ function PlaygroundApp(): React.ReactNode {
 
   // FIX-WAND-FULL-COMPOSITE：像素对拍探针（仅 `?wand-parity=1` 的实验室页面安装）。
   const activeDocumentRef = useRef(activeDocument)
-  activeDocumentRef.current = activeDocument
+  // layout effect：对拍探针在 commit 之后、事件/微任务之前就可能读这个 ref，
+  // 用 useEffect 会留出一个能读到上一份文档的窗口。
+  useLayoutEffect(() => {
+    activeDocumentRef.current = activeDocument
+  }, [activeDocument])
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).has('wand-parity')) return
     installWandParityProbe(() => activeDocumentRef.current)
   }, [])
   const currentDocumentRef = useRef<EditorDocument>(activeDocument)
   const baselineDocumentRef = useRef<EditorDocument>(activeDocument)
+  /**
+   * 逐文档脏标记：切换文档（选区→蒙版输出）时 activeDocument effect 会跑，
+   * 若在那里无条件 `setProjectDirty(false)`，用户没保存的改动就被静默说成「未修改」。
+   */
+  const dirtyDocumentIdsRef = useRef<Set<string>>(new Set())
+  /** 资产缓存快照签名：750ms 轮询内容没变时不要重渲染整棵工作台。 */
+  const assetSnapshotSignatureRef = useRef('')
   // FIX-CANVASFORGE-UI：打开工程后 activeDocument effect 不得把 opened/preview/诊断重置为 idle。
   const openedDocumentRef = useRef<EditorDocument | undefined>(undefined)
   const preserveProjectNoticeRef = useRef(false)
@@ -196,7 +238,7 @@ function PlaygroundApp(): React.ReactNode {
       openedDocumentRef.current = undefined
       return
     }
-    setProjectDirty(false)
+    setProjectDirty(dirtyDocumentIdsRef.current.has(activeDocument.id))
     setProjectStatus('idle')
     setProjectError(null)
     if (!preserveNotice) setProjectNotice(null)
@@ -226,26 +268,37 @@ function PlaygroundApp(): React.ReactNode {
       const result = await getLocalAssetStore().listEntries()
       if (cancelled || !result.ok) return
       const entries = [...result.entries].sort((a, b) => b.updatedAt - a.updatedAt)
-      setCacheEntries(entries)
-      setAssetCache({ count: entries.length, bytes: entries.reduce((sum, entry) => sum + entry.byteSize, 0) })
-      const currentKeys = collectDocumentLocalAssetKeys(currentDocumentRef.current)
-      setCurrentProjectKeys(currentKeys)
-      setReferencedKeys(new Set([...currentKeys, ...sessionProtectedRef.current]))
+      applyAssetSnapshot(entries)
     }
     void refresh()
     const interval = window.setInterval(() => { void refresh() }, 750)
     return () => { cancelled = true; window.clearInterval(interval) }
   }, [])
 
+  /**
+   * 750ms 轮询会一遍遍返回同样内容；无条件 setState 会让整棵工作台每 750ms 重渲染一次，
+   * 并重建 referencedKeys / Set 引用（面板 useMemo 全部失效）。内容没变就直接返回。
+   */
+  function applyAssetSnapshot(entries: readonly LocalAssetEntry[]): void {
+    const currentKeys = collectDocumentLocalAssetKeys(currentDocumentRef.current)
+    // JSON 编码而不是拼分隔符：key 里本来就可能出现 : | , #，拼起来会撞签名。
+    const signature = JSON.stringify([
+      entries.map((entry) => [entry.key, entry.updatedAt, entry.byteSize]),
+      [...currentKeys].sort(),
+      [...sessionProtectedRef.current].sort(),
+    ])
+    if (signature === assetSnapshotSignatureRef.current) return
+    assetSnapshotSignatureRef.current = signature
+    setCacheEntries(entries)
+    setAssetCache({ count: entries.length, bytes: entries.reduce((sum, entry) => sum + entry.byteSize, 0) })
+    setCurrentProjectKeys(currentKeys)
+    setReferencedKeys(new Set([...currentKeys, ...sessionProtectedRef.current]))
+  }
+
   async function refreshAssetCache(): Promise<void> {
     const result = await getLocalAssetStore().listEntries()
     if (!result.ok) throw new Error(result.error.message)
-    const entries = [...result.entries].sort((a, b) => b.updatedAt - a.updatedAt)
-    setCacheEntries(entries)
-    setAssetCache({ count: entries.length, bytes: entries.reduce((sum, entry) => sum + entry.byteSize, 0) })
-    const currentKeys = collectDocumentLocalAssetKeys(currentDocumentRef.current)
-    setCurrentProjectKeys(currentKeys)
-    setReferencedKeys(new Set([...currentKeys, ...sessionProtectedRef.current]))
+    applyAssetSnapshot([...result.entries].sort((a, b) => b.updatedAt - a.updatedAt))
   }
 
   async function deleteCacheKeys(keys: readonly string[]): Promise<void> {
@@ -269,6 +322,8 @@ function PlaygroundApp(): React.ReactNode {
     const result = await getLocalAssetStore().clearAll()
     if (!result.ok) return
     clearLocalAssetUrls()
+    // 清空后要让下一次轮询真的写回状态，不能被旧签名挡住。
+    assetSnapshotSignatureRef.current = ''
     setCacheEntries([])
     setAssetCache({ count: 0, bytes: 0 })
   }
@@ -330,9 +385,15 @@ function PlaygroundApp(): React.ReactNode {
     .map((layer) => layer.id), [activeDocument])
 
   async function importImage(file: File): Promise<void> {
+    // 导入会整份换掉文档：与打开工程/复位/场景切换一样先确认，否则未保存改动会被静默丢掉。
+    if (!confirmDiscardIfDirty()) return
     const bytes = new Uint8Array(await file.arrayBuffer())
-    const jpeg = file.type === 'image/jpeg' || /\.(jpe?g)$/i.test(file.name)
-    const mimeType = jpeg ? 'image/jpeg' : 'image/png'
+    // 不信任 file.type / 扩展名：只有真实签名才能决定解码路径。
+    // 标成 PNG 的 WebP 交给 Rust 解码，只会换回一个对用户没有意义的错误码。
+    const format = detectImportFormat(bytes)
+    if (!format) throw new Error(i18n.t('editor.playground.importUnsupportedFormat'))
+    const jpeg = format.jpeg
+    const mimeType = format.mimeType
     // JPEG：浏览器 Image 读尺寸（不依赖 WASM）；PNG 保持 Rust 解码尺寸。
     const ihdr = jpeg ? undefined : parsePngIhdr(bytes)
     // HDR-16BIT-01：16-bit 直接读 IHDR 尺寸；不要让 Rust 解码/重编码，原始 bytes 原样入库。
@@ -341,7 +402,6 @@ function PlaygroundApp(): React.ReactNode {
       : ihdr?.highBitDepth
         ? { width: ihdr.width, height: ihdr.height }
         : await inspectPngWithRust(bytes)
-    setHdrNotice(Boolean(ihdr?.highBitDepth))
     let dataUrl: string | undefined
     let local: { key: string; mimeType: string; byteSize: number; checksum?: string } | undefined
     let fallbackCode: string | undefined
@@ -361,9 +421,15 @@ function PlaygroundApp(): React.ReactNode {
     setImportedDocument(createImportedPngDocument(file.name, dataUrl, dimensions.width, dimensions.height, mimeType, selected.source))
     setDiagnostic(undefined)
     setProjectExtras(undefined)
+    dirtyDocumentIdsRef.current.clear()
+    // 与 openProjectFile / 复位 / 场景切换一致：导入同样换掉选区输出文档，
+    // 否则它们留在文档列表里却不再被 dirty 追踪。
+    setSelectionOutputDocuments([])
+    setSelectionOutputDocumentId(null)
     setProjectDirty(false)
     setProjectStatus('idle')
     setProjectError(null)
+    setHdrNotice(Boolean(ihdr?.highBitDepth))
     setProjectNotice(fallbackCode ? i18n.t('editor.playground.localAssetFallback', { code: fallbackCode }) : null)
   }
 
@@ -405,6 +471,8 @@ function PlaygroundApp(): React.ReactNode {
   }, [refreshOpfsCache])
 
   function projectFailure(code: string, message: string): void {
+    // 失败也要把状态从 saving/opening 收回来，否则工程条会一直挂着「保存中」。
+    setProjectStatus('idle')
     setProjectError({ code, message })
     setProjectNotice(null)
   }
@@ -429,9 +497,7 @@ function PlaygroundApp(): React.ReactNode {
   }
 
   function safeProjectFilename(asCopy: boolean): string {
-    const name = (currentDocumentRef.current.metadata?.name as string | undefined)
-      ?? currentDocumentRef.current.name
-      ?? 'project'
+    const name = (currentDocumentRef.current.metadata?.name as string | undefined) ?? 'project'
     const safe = name.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'project'
     return `${safe}${asCopy ? '-copy' : ''}.mopng`
   }
@@ -495,10 +561,12 @@ function PlaygroundApp(): React.ReactNode {
               }
             }
           } catch (error) {
+            // 回退是设计内行为，但不能静默：真实异常（OPFS 配额、句柄失效）要留在控制台。
+            console.warn('[canvasforge] OPFS 写入失败，回退为普通下载', error)
             opfsFallback = true
             if (opened) {
               // 只清理本次临时文件；绝不删除已有的目标工程文件。
-              try { await opened.writer.discard() } catch { /* already cleaned */ }
+              try { await opened.writer.abort() } catch { /* already cleaned */ }
             }
           }
         } else {
@@ -509,7 +577,9 @@ function PlaygroundApp(): React.ReactNode {
         } else {
           const streamed = await packProjectStreaming(plan, { store: getLocalAssetStore(), bridge })
           bytes = streamed.bytes
-          if (opfsFallback) notices = [{ code: 'OPFS_FALLBACK' }]
+          // StreamingPackResult 没有 notices 通道（缺资产是 MISSING_ASSET 抛出），
+          // 这里只能报 OPFS 回退；等流式打包有了诊断通道再合并。
+          notices = opfsFallback ? [{ code: 'OPFS_FALLBACK' }] : []
         }
       } else {
         const built = await buildPackRequestAsync(document, projectExtras, previewBytes, new Date(), { resolveLocalAsset: (key) => getLocalAssetStore().getBlob(key) })
@@ -521,8 +591,18 @@ function PlaygroundApp(): React.ReactNode {
         bytes = await bridge.pack(built.request)
       }
       downloadProject(opfsFile ?? bytes, asCopy)
-      baselineDocumentRef.current = currentDocumentRef.current
-      setProjectDirty(false)
+      // 基线必须是这次真正打包的那份文档：保存过程中文档还能继续被编辑。
+      if (currentDocumentRef.current === document) {
+        baselineDocumentRef.current = document
+        dirtyDocumentIdsRef.current.delete(document.id)
+        setProjectDirty(false)
+      } else if (currentDocumentRef.current.id === document.id) {
+        // 同一文档在打包期间又被编辑：新基线是打包出去的那份，之后的改动继续算 dirty。
+        baselineDocumentRef.current = document
+        dirtyDocumentIdsRef.current.add(document.id)
+        setProjectDirty(true)
+      }
+      // 打包期间已切到别的文档：这次保存的文档是干净的，但当前文档的基线与脏标记不能动。
       setProjectStatus('saved')
       if (opfsFile) void refreshOpfsCache()
       if (notices.some((notice) => notice.code === 'OPFS_FALLBACK')) setProjectNotice(i18n.t('editor.project.opfsFallback'))
@@ -590,6 +670,10 @@ function PlaygroundApp(): React.ReactNode {
       setHdrNotice(documentHasHighBitDepthAsset(applied.document))
       baselineDocumentRef.current = applied.document
       openedDocumentRef.current = applied.document
+      // 打开新工程后旧的选区输出文档不再属于当前工程，留着会污染文档列表。
+      setSelectionOutputDocuments([])
+      setSelectionOutputDocumentId(null)
+      dirtyDocumentIdsRef.current.clear()
       resetProtectionRef.current = true
       setImportedDocument(applied.document)
       setProjectExtras(applied.extras)
@@ -612,11 +696,14 @@ function PlaygroundApp(): React.ReactNode {
   }
 
   function handlePlaygroundReset(): void {
-    setHdrNotice(false)
     if (!confirmDiscardIfDirty()) return
+    setHdrNotice(false)
     resetProtectionRef.current = true
     setImportedDocument(undefined)
     setProjectExtras(undefined)
+    setSelectionOutputDocuments([])
+    setSelectionOutputDocumentId(null)
+    dirtyDocumentIdsRef.current.clear()
     setProjectDirty(false)
     setProjectStatus('idle')
     setProjectError(null)
@@ -630,12 +717,15 @@ function PlaygroundApp(): React.ReactNode {
   }
 
   function handleScenarioChange(next: typeof scenario): void {
-    setHdrNotice(false)
     if (next === scenario) return
     if (!confirmDiscardIfDirty()) return
+    setHdrNotice(false)
     resetProtectionRef.current = true
     setImportedDocument(undefined)
     setProjectExtras(undefined)
+    setSelectionOutputDocuments([])
+    setSelectionOutputDocumentId(null)
+    dirtyDocumentIdsRef.current.clear()
     setProjectDirty(false)
     setProjectStatus('idle')
     setProjectError(null)
@@ -694,22 +784,34 @@ function PlaygroundApp(): React.ReactNode {
             setSelectionOutputDocuments((previous) => [...previous, created])
             setSelectionOutputDocumentId(created.id)
           }}
-          layoutStorage={createBrowserLayoutStorage(localStorage)}
+          layoutStorage={playgroundLayoutStorage}
           onDiagnostic={setDiagnostic}
           onDocumentChange={(next) => {
             currentDocumentRef.current = next
             const reset = resetProtectionRef.current
             resetProtectionRef.current = false
             mergeSessionProtection(next, reset)
-            if (next === baselineDocumentRef.current) return
+            // 只有「正在编辑的文档恰好就是基线」才算干净：工作台重新挂载时会拿初始文档
+            // 再触发一次 onDocumentChange，若此时用户其实停在别的文档上，直接删脏标记
+            // 会把基线文档未保存的改动说成已保存。
+            if (next === baselineDocumentRef.current && next.id === activeDocument.id) {
+              dirtyDocumentIdsRef.current.delete(next.id)
+              setProjectDirty(false)
+              return
+            }
             if (initialLoadPendingRef.current) {
               initialLoadPendingRef.current = false
               try {
-                if (JSON.stringify(next) === JSON.stringify(baselineDocumentRef.current)) return
+                if (JSON.stringify(next) === JSON.stringify(baselineDocumentRef.current)) {
+                  dirtyDocumentIdsRef.current.delete(next.id)
+                  setProjectDirty(false)
+                  return
+                }
               } catch {
                 // 序列化失败时保守标记 dirty。
               }
             }
+            dirtyDocumentIdsRef.current.add(next.id)
             setProjectDirty(true)
             setProjectStatus('idle')
           }}
@@ -735,8 +837,20 @@ function documentHasHighBitDepthAsset(document: EditorDocument): boolean {
   return Object.values(document.assets).some((asset) => asset.source.kind === 'data' && parsePngIhdrFromDataUrl(asset.source.data)?.highBitDepth === true)
 }
 
+/** 只按真实签名判定格式（PNG magic / JPEG SOI），不信扩展名与 file.type。 */
+function detectImportFormat(bytes: Uint8Array): { mimeType: 'image/png' | 'image/jpeg'; jpeg: boolean } | undefined {
+  if (bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    return { mimeType: 'image/png', jpeg: false }
+  }
+  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return { mimeType: 'image/jpeg', jpeg: true }
+  }
+  return undefined
+}
+
 async function inspectImageWithBrowser(bytes: Uint8Array, mimeType: string): Promise<{ width: number; height: number }> {
-  const blob = new Blob([bytes], { type: mimeType })
+  // Uint8Array<ArrayBufferLike> 不是 BlobPart：拷进一个确定 ArrayBuffer 支撑的视图。
+  const blob = new Blob([new Uint8Array(bytes)], { type: mimeType })
   const url = URL.createObjectURL(blob)
   try {
     const image = new globalThis.Image()

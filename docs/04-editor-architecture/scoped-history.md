@@ -1,9 +1,9 @@
 # 分层 History 与编辑子会话
 
-- 状态：目标规范，当前尚未实现独立子栈
-- 更新：2026-10-12
+- 状态：部分实现（Mask 精修参数草稿已用 `HistoryScopeManager` + `ScopedDraftHistory`；变形/贴图子会话与 `EditorProvider` 子 History 路由未接入）
+- 更新：2026-12-02
 - 产品决策：[ADR 0007](../adr/0007-scoped-edit-history.md)
-- 交付：E1 契约、E2 Mask 子会话、E7 贴图子会话
+- 交付：E1 契约（已实现）、E2 Mask 子会话（部分：精修参数草稿）、E7 贴图子会话（未接入）
 
 ## 1. 历史所有权
 
@@ -16,7 +16,11 @@ Mask 子会话：进入基线 → 画笔 → 修边 → Undo/Redo → 确认    
 Texture 子会话：进入基线 → 导入贴图 → 透视/网格 → Undo/Redo → 确认 ┘
 ```
 
-HistoryTransaction.children 可用于显示主事务的内部步骤，但不能代替独立子栈。核心已提供 HistoryScopeManager 原型：各 scope 有独立 HistoryManager，record/undo/redo/invalidate 会推进 sessionRevision，isCurrent 用于拒绝过期任务；已关闭的 scope 不再有效，scopeId 在 manager 生命周期中不可复用，避免旧任务误命中新会话。ScopedDraftHistory 把不可变草稿值快照与子栈 Undo/Redo 绑定。AI Job 契约提供 isAiJobCurrentInScope，使用活跃 scope registry 校验任务，因此 Undo/Redo、显式失效或关闭都会让旧任务过期。Mask 精修面板首个接入此模式：参数草稿有独立 Undo/Redo，确认后一次写入主文档，取消丢弃草稿；Processor target 与完整 EditorProvider 子 History 路由仍待统一接入。不能以一直保持父事务打开并嵌套 beginTransaction 来伪造子栈。
+HistoryTransaction.children 可用于显示主事务的内部步骤，但不能代替独立子栈。核心已提供 HistoryScopeManager 原型：各 scope 有独立 HistoryManager，record/undo/redo/invalidate 会推进 sessionRevision，isCurrent 用于拒绝过期任务；已关闭的 scope 不再有效，scopeId 在 manager 生命周期中不可复用，避免旧任务误命中新会话。ScopedDraftHistory 把不可变草稿值快照与子栈 Undo/Redo 绑定。AI Job 契约提供 isAiJobCurrentInScope，使用活跃 scope registry 校验任务，因此 Undo/Redo、显式失效或关闭都会让旧任务过期。Mask 精修面板首个接入此模式：参数草稿有独立 Undo/Redo，确认后一次写入主文档，取消丢弃草稿；Processor target 与完整 EditorProvider 子 History 路由仍待统一接入。
+
+代码坐标：契约在 `src/core/contracts/history-scope.ts` 与 `src/core/contracts/scoped-draft-history.ts`，
+接入点在 `src/react/plugins/builtin/masks-panel.tsx`（精修参数草稿）与 `src/react/plugins/builtin/layers-panel.tsx`（蒙版编辑器 scope manager）；
+`src/react/warp`、`src/react/texture` 目前没有任何 scope 引用——这两处仍是主栈。不能以一直保持父事务打开并嵌套 beginTransaction 来伪造子栈。
 
 ## 2. Scope 和数据
 

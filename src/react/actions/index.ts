@@ -16,4 +16,4 @@ export {
   warpEntryGate,
 } from './layer-entry.js'
 export type { LayerEntryFailure, LayerEntryGate } from './layer-entry.js'
-export { builtinActionRegistry, createBuiltinActions } from './builtin.js'
+export { createBuiltinActions } from './builtin.js'

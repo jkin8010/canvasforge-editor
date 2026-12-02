@@ -543,6 +543,7 @@ cacheManage: {
       importVideoUnavailable: 'Video import is not supported',
       hdrNotice: 'HDR/16-bit original preserved byte-for-byte; canvas preview and PNG export are SDR 8-bit.',
     importFailed: 'Image import failed.',
+      importUnsupportedFormat: 'Only PNG and JPEG images can be imported.',
       comparisonLabel: 'Fixture comparison',
       comparison: {
         source: 'Source',

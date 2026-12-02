@@ -12,7 +12,7 @@
  * 无论走哪条，`record` 都要写清路径与参数——「降位深」是有损动作，必须可追溯。
  */
 
-import type { Png16Image } from '../../processor/png16.js'
+import type { Png16Image } from './png16-types.js'
 import { linearToSrgb8, reinhardToneMapExposed, srgb16ToLinear } from './transfer.js'
 
 export type DownconvertToneMap = 'none' | 'reinhard'

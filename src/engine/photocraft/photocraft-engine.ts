@@ -2,14 +2,14 @@ import type { EditorDocument, Unregister } from '../../core/index.js'
 import { applyDocumentPatches } from '../../core/document/apply-document-patches.js'
 import type {
   DocumentPatch,
-  EditorEngine,
   EngineCapabilityId,
   EngineEventMap,
   ExportOptions,
   HitTestResult,
   Point,
   ViewportState,
-} from '../index.js'
+} from '../types.js'
+import type { EditorEngine } from '../contract.js'
 import { EDITOR_CONTRACT_VERSION } from '../../version.js'
 import {
   PHOTOCRAFT_CAPABILITIES,

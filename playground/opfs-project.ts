@@ -28,8 +28,8 @@ export interface OpfsProjectHandle {
     write(chunk: Uint8Array): Promise<void>
     /** 关闭临时文件并原子移动到目标名；失败时绝不删除已有目标文件。 */
     close(): Promise<void>
-    /** 放弃本次写入：只清理临时文件，保留已有目标文件。 */
-    discard(): Promise<void>
+    /** 放弃本次写入：只清理临时文件，保留已有目标文件（名字对齐 OpfsProjectWriter.abort）。 */
+    abort(): Promise<void>
   }
 }
 
@@ -162,7 +162,8 @@ export async function openOpfsProjectWriter(projectId: string, options: { readon
           try { await directory.removeEntry(backupName) } catch { /* best effort */ }
         }
       },
-      async discard() {
+      // 名字要对齐库里的 OpfsProjectWriter.abort()：写到一半放弃并清理临时文件。
+      async abort() {
         open = false
         try { await stream.abort() } catch { /* already closed */ }
         try { await directory.removeEntry(tempFileName) } catch { /* already gone */ }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createEmptyDocument, type EditorDocument } from '../../src/core/index.js'
 import { composeDocumentImage } from '../../src/react/selection/selection-wand.js'
-import { resolveClippingBase } from '../../src/react/clipping/clipping.js'
+import { clippingLayers, resolveClippingBase } from '../../src/react/clipping/clipping.js'
 
 /** CLIP-RENDER-01：base 解析 + alpha 裁剪语义。 */
 
@@ -53,6 +53,16 @@ describe('resolveClippingBase', () => {
     document.layers.hidden = { ...document.layers.base, id: 'hidden', name: 'Hidden', visible: false } as never
     ;(document.layers.clip as unknown as { clipping: { enabled: boolean } }).clipping = { enabled: true }
     expect(resolveClippingBase(document, 'clip')).toEqual({ enabled: true, baseLayerId: 'base' })
+  })
+
+  it('never hands consumers a base it could not resolve', () => {
+    const document = fixture()
+    // 正常解析：出现在列表里，且 base 真实存在。
+    expect(clippingLayers(document)).toEqual([{ layerId: 'clip', baseLayerId: 'base' }])
+    // base 被写成一个不存在的 id：解析带 CLIPPING_BASE_MISSING 诊断，绝不能出现在列表里。
+    ;(document.layers.clip as unknown as { clipping: { enabled: boolean; baseLayerId: string } }).clipping = { enabled: true, baseLayerId: 'ghost' }
+    expect(clippingLayers(document)).toEqual([])
+    expect(resolveClippingBase(document, 'clip')).toMatchObject({ diagnostic: { code: 'CLIPPING_BASE_MISSING' } })
   })
 })
 

@@ -28,6 +28,10 @@ React UI / canvas overlays / accessibility / Playground
 - Locale 解析顺序：显式用户选择 → 宿主注入 locale → 浏览器 locale → 项目默认 `zh-CN`。不支持的 locale 按语言子标签回退，再回退 `zh-CN`；缺失 key 在开发/测试报错，生产可回退到 `en-US` 并上报诊断，不显示裸 key。
 - 统一采用稳定命名空间：`editor.*`、`tool.<tool-id>.*`、`panel.<panel-id>.*`、`plugin.<plugin-id>.*`。插件可注册/懒加载自己的 locale bundle，不能覆盖核心命名空间；卸载插件应释放其资源，不影响 Editor 核心语言。
 - 文案支持插值、复数、上下文变体和富文本安全边界；数量、百分比、尺寸和日期按 locale 格式化。快捷键符号、文件扩展名、颜色值、图层/文档用户内容等非翻译数据不经过翻译。
+- 入口分两层：`src/i18n/index.ts`（包内 `./i18n` 之外，由 `./react` 间接带出）包含 React `I18nProvider`
+  与 hooks；`src/i18n/headless.ts`（包内 `./i18n` 子路径）只导出 `createI18n`、类型与内建语言包，不引入
+  React。CLI、MCP server、SSR 与测试用后者，避免为一个文案把 React 拉进无头进程。
+- `createI18n` 在没有任何 bundle 时抛 `I18N_NO_BUNDLES`，而不是静默把界面渲染成一屏 key。
 - UI locale 与图像颜色、坐标、排序/序列化和稳定错误 code 分离。Core/Processor 返回可本地化的稳定错误码和参数，UI 在展示层翻译；日志保留 code，避免依赖英文错误消息匹配。
 - 图标、颜色、布局和画布手势不是文案翻译的替代品；文本变长时支持布局伸缩、截断提示和窄窗口，无障碍标签必须跟随 locale 更新。
 

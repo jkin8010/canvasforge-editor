@@ -125,7 +125,7 @@ describe('OPFS atomic project replace', () => {
     const opened = await openOpfsProjectWriter('doc', { failWriteAt: 1 }, directory as never)
     expect(opened).toBeDefined()
     await expect(opened!.writer.write(new Uint8Array([1, 2, 3]))).rejects.toThrow('OPFS_WRITE_FAILED')
-    await opened!.writer.discard()
+    await opened!.writer.abort()
     expect(directory.files.get('doc.mopng')?.data).toEqual(new Uint8Array([9, 8, 7]))
     expect([...directory.files.keys()]).toEqual(['doc.mopng'])
   })

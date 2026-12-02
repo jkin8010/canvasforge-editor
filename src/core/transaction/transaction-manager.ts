@@ -1,6 +1,6 @@
 import type { EditorDocument } from '../document/index.js'
 import type { CommandContext } from '../commands/types.js'
-import type { DocumentPatch } from '../../engine/types.js'
+import type { DocumentPatch } from '../document/patch.js'
 import { HistoryManager } from '../history/history-manager.js'
 import type { HistoryTransaction } from '../history/history-types.js'
 import type { OpenTransaction, TransactionOptions } from './types.js'

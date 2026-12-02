@@ -1,14 +1,13 @@
-import {
-  RustWasmImageProcessor,
-  rasterBytes,
-  type AssetResult,
-  type ImageProcessor,
-  type RustWasmProcessorBackend,
-  type ProcessorOperation,
-  type ProcessorCapability,
-  type RustWasmAsset,
-} from '../index.js'
-import type { ExportInput } from '../types.js'
+import { RustWasmImageProcessor, type ImageProcessor } from '../image-processor.js'
+import { rasterBytes } from '../raster-input.js'
+import type { RustWasmAsset } from '../rust-wasm-backend.js'
+import type {
+  AssetResult,
+  ProcessorOperation,
+  ProcessorCapability,
+  RustWasmProcessorBackend,
+  ExportInput,
+} from '../types.js'
 import {
   createRustWasmLoader,
   type RustWasmModule,

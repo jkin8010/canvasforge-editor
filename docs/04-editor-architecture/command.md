@@ -1,6 +1,6 @@
 # Command 与 History
 
-- 状态：部分实现（History 合并与跳转已落地，统一 Action Registry 未做）
+- 状态：部分实现（History 合并、跳转与统一 Action Registry 已落地；Typing/Brush 手势合并、Conflict Policy 与分层子栈未做）
 - 最后代码核对：2026-12-01
 - 事实来源：`src/core/commands`、`src/react/editor`、`tests/core/command-manager.test.ts`
 - 关联：[History 交互规范](../03-interaction/history.md)、[Canonical Document Model](document-model.md)
@@ -26,10 +26,13 @@
 
 ## 尚未实现
 
-- 面向所有功能的统一 Action Registry
 - Typing 与 Brush Stroke 的 Command Merge（Transform 已按合并键自动合并）
 - Persistence、协作或 Agent Patch 的 Conflict Policy
-- 独立 Mask/贴图/动画 HistoryScope、草稿确认与取消；完整跨文档操作和高级 Macro
+- 独立 Mask/贴图/动画 HistoryScope 的完整接入、草稿确认与取消；完整跨文档操作和高级 Macro
+
+统一 Action Registry 已在 0.3.0-alpha 落地（`src/react/actions/registry.ts`、`src/react/actions/builtin.ts`、
+`src/react/workspace/menu-bar.tsx`）。它与本文的 Command 是两层：Action 负责入口、门禁与展示，
+Command 负责文档补丁与 History——动作最终仍落到 `CommandManager.execute`。
 
 ## 执行流程
 
