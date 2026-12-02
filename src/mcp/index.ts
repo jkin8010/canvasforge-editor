@@ -7,7 +7,7 @@
 
 export { createEditorMcpServer } from './server.js'
 export type { EditorMcpServerOptions, EditorMcpServerHandle } from './server.js'
-export type { EditorToolState } from './tools/document.js'
+export type { EditorMcpMode, EditorToolState } from './types.js'
 export { HeadlessEditorSession } from './session.js'
 export type { HeadlessSessionOpenOptions, ApplyResult } from './session.js'
 export {

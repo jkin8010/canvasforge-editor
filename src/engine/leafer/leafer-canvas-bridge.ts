@@ -27,8 +27,8 @@ import type { DrawingStyle, LeaferDrawingTool, MaskBrushStyle } from '../rendere
 import { DEFAULT_RESIZE_MODE, type ResizeMode } from './resize-mode.js'
 import { maskBrushPreviewStrokeWidth } from './mask-brush-preview.js'
 import { createVectorMaskDataUrl, createVectorMaskedLayerDataUrl, escapeSvg, paintColor, paintToLeaferFill, svgNumber } from './vector-mask-svg.js'
-import { invertAffine2D, layerDocumentMatrix, multiplyAffine2D } from '../../react/selection/mask-projection.js'
-import { resolveClippingBase } from '../../react/clipping/clipping.js'
+import { invertAffine2D, layerDocumentMatrix, multiplyAffine2D } from '../../core/layers/mask-projection.js'
+import { resolveClippingBase } from '../../core/layers/clipping.js'
 
 export interface LeaferCanvasBridge extends EditorRendererAdapter {}
 

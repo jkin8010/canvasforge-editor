@@ -1,5 +1,5 @@
 import type { DocumentAsset, EditorDocument, EditorLayer } from './types.js'
-import type { DocumentPatch } from '../../engine/types.js'
+import type { DocumentPatch } from './patch.js'
 import type { SelectionState } from '../selection/selection-types.js'
 
 export type MaskOrigin = 'ai' | 'human' | 'mixed'

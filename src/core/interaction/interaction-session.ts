@@ -1,4 +1,4 @@
-import type { DocumentPatch } from '../../engine/types.js'
+import type { DocumentPatch } from '../document/patch.js'
 
 export type InteractionMode = 'move' | 'resize' | 'rotate' | 'skew' | 'workflow'
 

@@ -8,15 +8,10 @@
  */
 
 import type { ProcessorSource } from './types.js'
+import type { Png16Image } from '../core/color/png16-types.js'
 
-export interface Png16Image {
-  readonly width: number
-  readonly height: number
-  readonly channels: 3 | 4
-  readonly bitDepth: 16
-  /** 逐行、逐像素、逐通道线性排列的样本。 */
-  readonly samples: Uint16Array
-}
+/** 形状定义在 core（降位深要用它）；此处再导出以保持既有 import 路径可用。 */
+export type { Png16Image }
 
 export type Png16ErrorCode =
   | 'INVALID_SIGNATURE'

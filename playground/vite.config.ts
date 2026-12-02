@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'node:path'
-import { wasmFreshnessGuardPlugin } from './wasm-artifact-guard'
+import { wasmFreshnessGuardPlugin } from './wasm-artifact-guard.js'
 
 export default defineConfig({
   root: resolve(__dirname),

@@ -266,3 +266,25 @@ describe('out-of-range mask projection', () => {
     expect(alphaAt(6, 6)).toBe(255)
   })
 })
+
+describe('degenerate matrices', () => {
+  it('keeps the sign of a near-zero determinant instead of flipping orientation', () => {
+    // 负的近似零行列式（极扁的镜像缩放）：夹到 +1e-12 会让逆矩阵整体反号，
+    // 下游把每个像素都映射到蒙版外，静默得到全透明蒙版。
+    const inverted = invertAffine2D({ a: -1e-13, b: 0, c: 0, d: 1, e: 0, f: 0 })
+    // a = d/safe：safe 为负 ⇒ a 为负。修复前 a 会被算成 +1e12（方向翻转的巨量缩放）。
+    expect(inverted.a).toBeLessThan(0)
+    expect(inverted.d).toBeGreaterThan(0)
+    const positive = invertAffine2D({ a: 1e-13, b: 0, c: 0, d: 1, e: 0, f: 0 })
+    expect(positive.a).toBeGreaterThan(0)
+  })
+
+  it('stops walking a cyclic parent chain instead of hanging', () => {
+    // applyDocumentPatches 不校验图层树：外部补丁可以写出 parentId 互指的文档。
+    const document = documentWith(
+      layer('a', 'group', { width: 4, height: 4 }, { x: 0, y: 0 }, { parentId: 'b' }),
+      layer('b', 'group', { width: 4, height: 4 }, { x: 0, y: 0 }, { parentId: 'a' }),
+    )
+    expect(layerDocumentMatrix(document, 'a')).toEqual({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 })
+  })
+})

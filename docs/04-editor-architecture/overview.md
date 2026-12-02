@@ -1,7 +1,7 @@
 # Editor 总体架构
 
 - 状态：部分实现
-- 最后代码核对：2026-10-12（非重新执行全部测试）
+- 最后代码核对：2026-12-02（非重新执行全部测试）
 - 事实来源：`src/`、`tests/` 与 ADR
 - 关联：[文档模型](document-model.md)、[Engine Contract](engine.md)、[插件](plugin.md)、[React 工作区](react-workspace.md)
 
@@ -33,6 +33,27 @@ React Workspace ──────────► Plugin Registry
 ```
 
 依赖只允许向下。Core 不得导入 React、Fabric、Next.js、宿主服务或产品 Store。
+
+这条规则有机器守卫：`tests/meta/layering.test.ts` 会扫描 `src/core`、`src/engine`、`src/processor`
+的 import 说明符，任何跨层反向引用（core→engine/processor/react/i18n/mcp、engine→react/i18n/mcp、
+processor→react/i18n/mcp）都会让测试失败。同一份 `tsconfig.json` 的 `include` 也覆盖 `playground/**`：
+演示工程不是「随便写写」的旁支，它必须和 `src/` 走同一套严格模式，否则运行期才炸的契约漂移
+（`writer.discard()` vs `abort()`、不存在的 `streamed.notices`）会一直藏到人工点开为止。
+2026-12-02 依据这两条清掉了三处既有分层违规与 29 处 playground 类型漂移：
+
+- `DocumentPatch` 形状从 `src/engine/types.ts` 下沉到 `src/core/document/patch.ts`（`engine/types.ts`
+  仅再导出）；否则 command / history / transaction 全都在反向依赖 engine；
+- 蒙版投影数学 `src/core/layers/mask-projection.ts` 与裁剪蒙版语义 `src/core/layers/clipping.ts`
+  从 `src/react/**` 下沉到 core（`react` 侧保留同名再导出文件），断开 `engine ↔ react` 的模块环；
+- `Png16Image` 形状下沉到 `src/core/color/png16-types.ts`，降位深不再从 processor 取类型。
+
+同一个文件还守另一条规矩：`barrel hygiene` 组禁止 `src/{core,engine,processor}` 的成员 import 本层
+`index` 桶（例如 `src/core/layers/clipping.ts` 写 `from '../index.js'`）。桶反向依赖自己的成员会造出
+模块环，也让 tree-shaking 失效；成员之间一律对具体模块说话。
+
+`i18n` 是唯一横跨表现层与无头场景的层：`src/i18n/index.ts` 仍带 React `I18nProvider`，而
+`src/i18n/headless.ts`（包内 `./i18n` 子路径）只导出 `createI18n`、类型与语言包，供 CLI、MCP 与
+SSR 侧在不起 React 的前提下取文案。
 
 ## 核心规则
 

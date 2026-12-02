@@ -15,7 +15,6 @@ vi.mock('../../src/i18n/index.js', () => ({
 
 import { ActionCandidates } from '../../src/react/plugins/builtin/action-candidates.js'
 import { resetDesignActionsForTests } from '../../src/core/actions/types.js'
-import { resetBuiltinDesignActionFlagForTests } from '../../src/core/actions/builtin/index.js'
 
 const TRANSFORM = {
   x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0, skewX: 0, skewY: 0,
@@ -37,7 +36,6 @@ function makeDocument(layer: 'rect' | 'text'): any {
 describe('ActionCandidates', () => {
   beforeEach(() => {
     resetDesignActionsForTests()
-    resetBuiltinDesignActionFlagForTests()
     applyPatches.mockReset()
     mockSelection = ['l1']
   })

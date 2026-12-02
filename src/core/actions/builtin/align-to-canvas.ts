@@ -10,7 +10,7 @@
  */
 
 import type { EditorDocument, EditorLayer } from '../../document/index.js'
-import type { DocumentPatch } from '../../../engine/types.js'
+import type { DocumentPatch } from '../../document/patch.js'
 import { registerDesignAction, type DesignActionContext } from '../types.js'
 
 export type AlignMode = 'left' | 'center-h' | 'right' | 'top' | 'center-v' | 'bottom'
