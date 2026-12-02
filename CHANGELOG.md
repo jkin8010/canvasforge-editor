@@ -138,6 +138,14 @@
 - 更新 `docs/04-editor-architecture/{command,react-workspace,overview}.md` 与
   `docs/03-interaction/history.md` 的实现清单（History Panel、合并窗口、跳转语义）。
 
+## [0.1.2-alpha] - 2026-12-01
+
+将 npm 包默认 README 切换为英文，并提供 `README.zh-CN.md` 中文入口。
+
+## [0.1.1-alpha] - 2026-12-01
+
+发布流程与 npm Trusted Publishing 对齐，补齐 `release.yml`、环境绑定和当前版本元数据；功能基线沿用 0.1.0-alpha。
+
 ## [0.1.0-alpha] - 2026-12-01
 
 首个公开 alpha 基线。仓库从零建立独立 Git 历史，版本号自此重新编号。
@@ -166,3 +174,5 @@
 [0.3.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.0-alpha
 [0.2.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.2.0-alpha
 [0.1.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.0-alpha
+[0.1.2-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.2-alpha
+[0.1.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.1-alpha
