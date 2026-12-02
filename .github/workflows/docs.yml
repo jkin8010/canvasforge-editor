@@ -63,12 +63,30 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Install wasm-bindgen-cli (locked version)
+      # wasm-bindgen-cli 的版本由 Cargo.lock 决定；cargo install 现场编译一遍要 3~4 分钟，
+      # 编译期失败和真正的代码失败在日志里长得一样。按版本缓存二进制，只有换版本才重编。
+      - name: Resolve wasm-bindgen version
+        id: wasm_bindgen
         run: |
           LOCK=$(find . -name Cargo.lock -not -path "*/node_modules/*" -not -path "*/target/*" | head -1)
           VER=$(grep -A1 '^name = "wasm-bindgen"$' "$LOCK" | grep '^version' | head -1 | sed 's/.*"\(.*\)".*/\1/')
           echo "wasm-bindgen $VER"
-          cargo install wasm-bindgen-cli --version "$VER" --locked
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Cache wasm-bindgen-cli
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/wasm-bindgen
+          key: wasm-bindgen-cli-${{ runner.os }}-${{ steps.wasm_bindgen.outputs.version }}
+
+      - name: Install wasm-bindgen-cli (locked version)
+        run: |
+          VER="${{ steps.wasm_bindgen.outputs.version }}"
+          if command -v wasm-bindgen >/dev/null && wasm-bindgen --version | grep -q "^wasm-bindgen $VER$"; then
+            echo "wasm-bindgen $VER already cached"
+          else
+            cargo install wasm-bindgen-cli --version "$VER" --locked
+          fi
 
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
