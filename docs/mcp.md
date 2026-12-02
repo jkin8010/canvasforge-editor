@@ -49,6 +49,8 @@ Claude Desktop / 任意 MCP host：
 | `editor_export_asset` | 导出内联资产的原始字节（base64） | 仅 data URL 资产 |
 | `editor_export_png` | 把图片图层合成为 PNG | 仅图片图层；形状/文本层会报 `UNSUPPORTED_LAYER` |
 | `editor_export_gif` | 把若干帧 PNG 合成为 GIF | 有损；帧尺寸必须一致 |
+| `editor_list_actions` | 列出当前选区可执行的设计动作（语义化操作，如「左对齐」） | 只读；缺省以顶层图层为目标 |
+| `editor_apply_action` | 应用一个设计动作 | 动作展开成补丁后一次提交，可撤销；找不到返回 `ACTION_NOT_FOUND` |
 
 所有写操作都接受 `expectedRevision`，与当前 revision 不一致时返回 `STALE_REVISION`。
 
@@ -137,5 +139,10 @@ Rust 侧没有字体文件与光栅化器，硬做只能得到「形状对、字
 ## 尚未提供
 
 - APNG 导出（MCP 侧；客户端已有 APNG 导出能力）
-- 形状/文本图层渲染
 - HTTP 传输（当前只有 stdio）
+- 蒙版/裁剪、混合模式、旋转、渐变、字距与色彩管理的渲染：`buildRenderRequest` 只构造
+  纯色填充/描边的图片、形状与文本图层（文本需 `fontBase64`），其余情况整单失败并列出原因。
+
+设计动作（`editor_list_actions` / `editor_apply_action`）与 React 侧的 Action Registry
+（`src/react/actions`，驱动菜单与快捷键）是两套名字相近但不同层的概念：前者是文档级语义操作，
+后者是 UI 入口与门禁；不要在文档里混用。
