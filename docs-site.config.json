@@ -1,0 +1,93 @@
+{
+  "title": "CanvasForge Editor",
+  "eyebrow": "库文档 · API 参考 · Playground",
+  "description": "把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。",
+  "lang": "zh-CN",
+  "repo": "https://github.com/jkin8010/canvasforge-editor",
+  "branch": "main",
+  "sections": [
+    {
+      "id": "guide",
+      "label": "使用指南",
+      "description": "从装配第一个工作区到扩展插件，按接入顺序读。",
+      "dir": "docs/guide",
+      "route": "guide/",
+      "order": [
+        "getting-started",
+        "concepts",
+        "react-workspace",
+        "core-model",
+        "engine",
+        "processor",
+        "export",
+        "extensions",
+        "testing"
+      ]
+    },
+    {
+      "id": "api",
+      "label": "API 参考",
+      "description": "从源码类型声明实时抽取的符号参考，随版本更新。",
+      "route": "api/"
+    },
+    {
+      "id": "architecture",
+      "label": "架构设计",
+      "description": "文档模型、命令边界、插件架构、渲染一致性与像素契约。",
+      "dir": "docs/04-editor-architecture",
+      "route": "architecture/",
+      "order": [
+        "overview",
+        "document-model",
+        "command",
+        "plugin",
+        "engine",
+        "react-workspace",
+        "scoped-history",
+        "automation-boundary"
+      ]
+    },
+    {
+      "id": "interaction",
+      "label": "交互设计",
+      "description": "工具、选择、笔刷与撤销的交互规则。",
+      "dir": "docs/03-interaction",
+      "route": "interaction/"
+    },
+    {
+      "id": "ia",
+      "label": "信息架构",
+      "description": "面板、菜单与信息层级的组织方式。",
+      "dir": "docs/02-information-architecture",
+      "route": "information-architecture/"
+    },
+    {
+      "id": "adr",
+      "label": "架构决策记录",
+      "description": "每条决策当时的约束、备选与代价。",
+      "dir": "docs/adr",
+      "route": "adr/"
+    },
+    {
+      "id": "reference",
+      "label": "项目文档",
+      "description": "MCP 服务端、更新日志、路线图与协作规范。",
+      "files": [
+        "docs/README.md",
+        "docs/mcp.md",
+        "CHANGELOG.md",
+        "ROADMAP.md",
+        "CONTRIBUTING.md",
+        "SECURITY.md"
+      ],
+      "route": "reference/",
+      "titles": {
+        "mcp": "MCP 服务端",
+        "changelog": "更新日志",
+        "roadmap": "路线图",
+        "contributing": "贡献指南",
+        "security": "安全策略"
+      }
+    }
+  ]
+}

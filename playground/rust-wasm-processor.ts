@@ -28,13 +28,22 @@ import {
 // 失败注入缝：只在 playground 装全局句柄，生产不引入。
 installProcessorFailureInjectionGlobal()
 
-/** wasm 产物由 playground 的 publicDir 直接服务（见 vite.config.ts）。 */
+/**
+ * wasm 产物由 playground 的 publicDir 直接服务（见 vite.config.ts）。
+ *
+ * 必须以 document.baseURI 为基准解析，不能用 '/xxx' 这种根绝对路径：文档站把
+ * playground 挂在 /playground/ 这样的子路径下，根绝对路径会指到站点根而 404。
+ */
+function wasmAssetUrl(file: string): string {
+  return new URL(file, document.baseURI).href
+}
+
 function resolveWasmUrl(): string {
-  return new URL('/rust_wasm_processor_bg.wasm', window.location.origin).href
+  return wasmAssetUrl('rust_wasm_processor_bg.wasm')
 }
 
 function resolveJsUrl(): string {
-  return new URL('/rust_wasm_processor.js', window.location.origin).href
+  return wasmAssetUrl('rust_wasm_processor.js')
 }
 
 export function createRustWasmProcessor(

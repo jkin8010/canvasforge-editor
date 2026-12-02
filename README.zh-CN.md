@@ -1,4 +1,19 @@
-# @jkin8010/canvasforge-editor
+<p align="center">
+  <img src="docs/assets/logo.png" alt="CanvasForge Editor" width="140" height="140">
+</p>
+
+<h1 align="center">CanvasForge Editor</h1>
+
+<p align="center"><code>@jkin8010/canvasforge-editor</code></p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@jkin8010/canvasforge-editor"><img alt="npm 版本" src="https://img.shields.io/npm/v/@jkin8010/canvasforge-editor?style=flat-square&color=22d3ee&logo=npm&logoColor=0b0c0f"></a>
+  <a href="https://www.npmjs.com/package/@jkin8010/canvasforge-editor"><img alt="npm 月下载量" src="https://img.shields.io/npm/dm/@jkin8010/canvasforge-editor?style=flat-square&color=22d3ee&logo=npm&logoColor=0b0c0f"></a>
+  <a href="https://www.npmjs.com/package/@jkin8010/canvasforge-editor"><img alt="npm 总下载量" src="https://img.shields.io/npm/dt/@jkin8010/canvasforge-editor?style=flat-square&color=f59e0b&logo=npm&logoColor=0b0c0f"></a>
+  <a href="https://jkin8010.github.io/canvasforge-editor/"><img alt="在线文档" src="https://img.shields.io/badge/文档-在线-0b0c0f?style=flat-square"></a>
+  <img alt="许可证" src="https://img.shields.io/badge/license-Apache--2.0-0b0c0f?style=flat-square">
+  <img alt="node" src="https://img.shields.io/badge/node-%3E%3D20-0b0c0f?style=flat-square">
+</p>
 
 引擎无关、Headless 优先的图像编辑器内核：React 工作台 + Rust/WASM 像素管线。
 
@@ -6,6 +21,12 @@
 对外暴露类型化契约——宿主（包括 AI Agent）可以在不接触引擎对象、不接触原始像素字节的前提下操作文档。
 
 > English: [README.md](README.md)
+
+文档站：**<https://jkin8010.github.io/canvasforge-editor/>** ·
+[Playground](https://jkin8010.github.io/canvasforge-editor/playground/?runtime=wasm) ·
+[API 参考](https://jkin8010.github.io/canvasforge-editor/api/)。
+站点由仓库内容在 CI 中生成（见 `.github/workflows/docs.yml`），发布到 `gh-pages` 分支，因此每个发布版本都留下一份 `/v<version>/` 快照：
+Pages 源选 *Deploy from a branch* 的 `gh-pages` / `(root)`，分支根部是最新站点，其余目录是历次发布的版本。
 
 ![Editor workspace example](docs/assets/editor-workspace-example.png)
 

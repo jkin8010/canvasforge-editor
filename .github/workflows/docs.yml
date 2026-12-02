@@ -1,0 +1,119 @@
+name: Docs
+
+# 文档站与 Playground 的构建/发布：
+# - main 上文档、源码、playground 变更 → 重建并把结果发布到 gh-pages 分支
+# - 发布版本（release published 或 tag v*）→ 额外产出 /v<version>/ 快照
+# - gh-pages 用分支式发布而不是 pages artifact：artifact 每次整份替换会抹掉旧版本快照
+# - 手动触发用于排查
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths:
+      - 'docs/**'
+      - 'docs-site.config.json'
+      - 'scripts/docs/**'
+      - 'playground/**'
+      - 'src/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'Cargo.lock'
+      - 'experiments/rust-wasm-image-processor/**'
+      - '.github/workflows/docs.yml'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+# 发布到 gh-pages 分支需要写权限，其余步骤只读。
+permissions:
+  contents: write
+
+# 同一时刻只允许一个发布在跑：gh-pages 是累加的，并发提交会互相冲掉。
+concurrency:
+  group: docs-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Playground 会随站点一起发布，它的 WASM 产物是 gitignored 的生成物，必须现场重建。
+      - name: Install Rust wasm target
+        uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-bindgen-cli (locked version)
+        run: |
+          LOCK=$(find . -name Cargo.lock -not -path "*/node_modules/*" -not -path "*/target/*" | head -1)
+          VER=$(grep -A1 '^name = "wasm-bindgen"$' "$LOCK" | grep '^version' | head -1 | sed 's/.*"\(.*\)".*/\1/')
+          echo "wasm-bindgen $VER"
+          cargo install wasm-bindgen-cli --version "$VER" --locked
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # 文档站是公开产物：先过公开边界检查，避免把内部信息发布出去。
+      - name: Public boundary check
+        run: pnpm publiccheck
+
+      - name: Build Rust/WASM processor
+        run: pnpm wasm:build
+
+      - name: Resolve version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "current=$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "release" ] || [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "snapshot=$VERSION" >> "$GITHUB_OUTPUT"
+          else
+            echo "snapshot=" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 站点挂在 Pages 的仓库子路径下；base 从仓库名推，仓库改名也不会 404。
+      - name: Build docs site
+        env:
+          DOCS_BASE: /${{ github.event.repository.name }}/
+          DOCS_VERSION: ${{ steps.version.outputs.current }}
+          DOCS_SNAPSHOT_VERSION: ${{ steps.version.outputs.snapshot }}
+        run: node scripts/docs/build.mjs --with-playground
+
+      - name: Assert site output
+        run: |
+          for f in docs-dist/index.html docs-dist/search-index.json docs-dist/playground/index.html; do
+            test -s "$f" || { echo "missing site file: $f"; exit 1; }
+          done
+          test -s "docs-dist/v${{ steps.version.outputs.snapshot }}/index.html" -o -z "${{ steps.version.outputs.snapshot }}" || {
+            echo "missing version snapshot"; exit 1; }
+
+      # 保留历史快照，把本次构建写到 gh-pages 根部，并重写 versions.json。
+      - name: Publish to gh-pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CURRENT_VERSION: ${{ steps.version.outputs.current }}
+          DOCS_DIR: docs-dist
+        run: bash scripts/docs/publish-gh-pages.sh
+
+      - name: Job summary
+        run: |
+          REPO=${GITHUB_REPOSITORY#*/}
+          OWNER=${GITHUB_REPOSITORY%%/*}
+          {
+            echo "### 文档站已发布"
+            echo ""
+            echo "- 最新：https://${OWNER}.github.io/${REPO}/"
+            if [ -n "${{ steps.version.outputs.snapshot }}" ]; then
+              echo "- 版本快照：https://${OWNER}.github.io/${REPO}/v${{ steps.version.outputs.snapshot }}/"
+            fi
+            echo "- Playground：https://${OWNER}.github.io/${REPO}/playground/?runtime=wasm"
+          } >> "$GITHUB_STEP_SUMMARY"
