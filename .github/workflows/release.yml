@@ -4,6 +4,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: "dist-tag（缺省 latest；发到 alpha 等独立通道时 npmjs.com 页面不会跟随）"
+        required: false
+        default: latest
 
 permissions:
   contents: read
@@ -61,7 +66,14 @@ jobs:
         # 走 OIDC trusted publishing 时不需要任何 token。
         # 若改用长期 token：在仓库 Secrets 配置 NPM_TOKEN，并取消下一行注释。
         # env: { NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} }
+        env:
+          DIST_TAG_INPUT: ${{ inputs.dist_tag }}
         run: |
-          # 预发布版不发到 latest：0.1.0-alpha 这类版本必须显式 dist-tag。
-          TAG=$(node -p "require('./package.json').version.includes('-') ? 'alpha' : 'latest'")
+          # npmjs.com 的包页面、裸 npm install <pkg> 与页面上的 README 都跟随 latest。
+          # 预发布固定发到 alpha 时 latest 会停在第一次发布上，页面长期显示旧版本
+          # （0.1.0-alpha 就是这种情况），所以默认连预发布也发到 latest：
+          # 预发布身份已经由版本号里的 -alpha 表达，不再用 dist-tag 表达。
+          TAG="${DIST_TAG_INPUT:-latest}"
+          VERSION=$(node -p "require('./package.json').version")
+          echo "publishing $VERSION with dist-tag $TAG"
           npm publish --access public --provenance --tag "$TAG"

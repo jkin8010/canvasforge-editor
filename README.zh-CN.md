@@ -29,6 +29,13 @@ pnpm add @jkin8010/canvasforge-editor
 
 运行要求：React 与 React DOM 由宿主提供（peer dependency，`>=18.3 <20`）；构建与工具链要求 Node.js 20+。
 
+发布跟随 npm 的 `latest` dist-tag，所以上面的命令拿到的是最新构建，即使版本号仍带 `-alpha` 后缀。
+需要可复现时请锁定精确版本：
+
+```bash
+pnpm add @jkin8010/canvasforge-editor@0.4.0-alpha
+```
+
 ## 快速开始
 
 ```tsx
