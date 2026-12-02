@@ -20,9 +20,13 @@ const status = document.querySelector<HTMLElement>('#status')
 const diagnostics = document.querySelector<HTMLElement>('#diagnostics')
 const canvas = document.querySelector<HTMLCanvasElement>('#canvas')
 const facadeMode = new URLSearchParams(location.search).get('facade')
+const DEMO_WIDTH = 640
+const DEMO_HEIGHT = 360
+const DEMO_EXPORT_NAME = 'rust-wasm-smoke.png'
 const loadFacade = facadeMode === 'wasm'
   ? createRustWasmLoader(async () => {
-      const modulePath = '../generated/rust_wasm_processor.js'
+      // 以本模块为锚点解析产物路径，避免相对路径随页面 URL 深度漂移。
+      const modulePath = new URL('../generated/rust_wasm_processor.js', import.meta.url).href
       return await import(/* @vite-ignore */ modulePath) as unknown as RustWasmModule
     })
   : undefined
@@ -33,14 +37,14 @@ try {
   const result = await bridge.init(canvas)
   status.textContent = `Ready · ${result.version}`
   if (facadeMode === 'wasm') {
-    await bridge.openDocument(JSON.stringify({ name: 'WASM Smoke', width: 640, height: 360, background: [255, 255, 255, 255] }))
-    const rgba = await bridge.render({ x: 0, y: 0, width: 640, height: 360 })
-    canvas.width = 640
-    canvas.height = 360
-    canvas.getContext('2d')?.putImageData(new ImageData(new Uint8ClampedArray(rgba), 640, 360), 0, 0)
-    const exported = await bridge.export({ name: 'rust-wasm-smoke.png' })
+    await bridge.openDocument(JSON.stringify({ name: 'WASM Smoke', width: DEMO_WIDTH, height: DEMO_HEIGHT, background: [255, 255, 255, 255] }))
+    const rgba = await bridge.render({ x: 0, y: 0, width: DEMO_WIDTH, height: DEMO_HEIGHT })
+    canvas.width = DEMO_WIDTH
+    canvas.height = DEMO_HEIGHT
+    canvas.getContext('2d')?.putImageData(new ImageData(new Uint8ClampedArray(rgba), DEMO_WIDTH, DEMO_HEIGHT), 0, 0)
+    const exported = await bridge.export({ name: DEMO_EXPORT_NAME })
     await bridge.openDocument(exported)
-    const importedRgba = await bridge.render({ x: 0, y: 0, width: 640, height: 360 })
+    const importedRgba = await bridge.render({ x: 0, y: 0, width: DEMO_WIDTH, height: DEMO_HEIGHT })
     diagnostics.textContent = `Real Rust/WASM CPU render · ${rgba.byteLength} RGBA bytes · PNG export ${exported.byteLength} bytes · PNG import ${importedRgba.byteLength} RGBA bytes`
   } else {
     diagnostics.textContent = 'The injected facade is ready for document, command, render and export probes.'

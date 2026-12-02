@@ -4,6 +4,66 @@
 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+主题：把架构评审里“能验证、改动可控”的问题就地修掉，并用测试钉住分层。
+
+### Added
+
+- `tests/meta/layering.test.ts`：扫描 `src/{core,engine,processor}` 的 import 说明符，禁止 core→engine /
+  processor / react / i18n / mcp、engine→react / i18n / mcp、processor→react / i18n / mcp 的反向依赖。
+- `src/core/document/patch.ts`：`DocumentPatch` / `DocumentPathSegment` 的唯一定义处；`engine/types.ts`
+  与 `core/document/index.ts` 均再导出，既有 import 路径不变。
+- `src/core/color/png16-types.ts`：`Png16Image` 定义下沉，`src/processor/png16.ts` 再导出。
+- `src/core/layers/mask-projection.ts`、`src/core/layers/clipping.ts`：从 `src/react/**` 下沉的纯文档数学；
+  `src/react/selection/mask-projection.ts`、`src/react/clipping/clipping.ts` 保留为再导出壳。
+- `playground/main.tsx` 新增 `detectImportFormat`（PNG magic / JPEG SOI 判格式）与 `editor.playground.importUnsupportedFormat`
+  文案（en/zh 同步）。
+- `experiments/rust-wasm-image-processor/scripts/build-wasm.mjs` 增加 `cargo` / `wasm-bindgen` 预检，
+  缺工具时给出安装提示并以退出码 1 结束。
+- `src/i18n/headless.ts` 与 `./i18n` 子路径导出：无 React 的 i18n 入口（`createI18n` / 类型 / bundles），
+  比 `./react` 更轻，适合 CLI、MCP 与 SSR 侧复用。
+- `src/mcp/types.ts`：`EditorMcpMode` / `EditorToolState` 的唯一定义处，断开
+  `server.ts ↔ tools/document.ts` 的类型环。
+- `tests/meta/layering.test.ts` 的 `barrel hygiene` 组：`src/{core,engine,processor}` 的成员不得 import
+  本层 `index` 桶（桶反向依赖成员会成环，也让 tree-shaking 失效）。
+- `src/core/actions` 的 `onDesignActionsReset(hook)`：内置动作注册标志跟随注册表生命周期，
+  不再需要测试专用的 `resetBuiltinDesignActionFlagForTests`。
+- `tests/i18n/bundles.test.ts`：`BASE_LOCALE_BUNDLES` 与 `SUPPORTED_LOCALES` 一一对应、headless 入口不含 React。
+
+### Fixed
+
+- `src/engine/leafer/leafer-canvas-bridge.ts` 改从 `src/core/layers/*` 取投影与裁剪数学，断开
+  `engine ↔ react` 的既有模块环。
+- `src/core/color/downconvert.ts` 不再从 `processor/png16` 取类型（processor ↔ core 的类型级环）。
+- `src/mcp/server.ts` 改用 core 的 `ensureBuiltinDesignActions()`，删掉自己那套 `builtinActionsRegistered`
+  flag；注册表被测试重置后不会再出现“flag 说已注册、注册表其实为空”。
+- `src/i18n/bundles/index.ts` 的 `export type { enUS as EnUSMessages }` 改为
+  `export type EnUSMessages = typeof enUS`（前者导出的是 const 的“类型含义”，实际不可用）。
+- `src/react/layout/use-workspace-layout.ts`：读取已保存布局的 effect 只依赖 `storage`，回调与 i18n 走 ref；
+  保存失败也改走 i18n 键（`editor.layout.saveFailed`）。
+- `playground/main.tsx`：`layoutStorage` 提到模块级稳定引用（原先每次渲染新建，布局被反复重置）；
+  导入按真实签名判格式并对失败收敛状态（不再留下已亮的 HDR 提示或卡在 loading）；
+  脏标记改为逐文档记录，切换文档不再把未保存改动说成“未修改”；
+  750ms 资产缓存轮询按内容签名去重，内容没变不再重渲染整棵树；
+  `projectFailure` 复位 `projectStatus`；`ProjectIoBridgeError` 经 `playground/project-io.ts` 再导出。
+- `src/i18n/service.ts` 的 `createI18n` 在没有任何 bundle 时抛 `I18N_NO_BUNDLES`：此前会静默把整屏文案
+  渲染成 key。
+- `src/engine/{leafer,photocraft}` 不再 import 自己的 `../index.js` 桶，`EditorEngine` 直接取自
+  `src/engine/contract.ts`；`src/core/layers/*` 与 `src/processor/rust-wasm/worker.ts` 同样改为直连具体模块。
+- `src/react/actions/index.ts` 不再导出全局单例 `builtinActionRegistry`：进程级可变单例不该出现在公开面上，
+  `createBuiltinActions()` 仍可自行装配。
+- `package.json`：删掉空的 `repository.directory`，补 `sideEffects: ["**/*.css"]`（样式不再被误判可摇掉）、
+  `./i18n` 与 `./package.json` 子路径导出。
+- `playground/main.tsx`：保存后的基线改为「真正写出去的那份文档」，保存期间的新改动不再被误判为已保存；
+  流式保存的 notices 不再被覆盖（保留 `OPFS_FALLBACK`）；OPFS 写入失败会 `console.warn` 说明回退；
+  复位/切换场景/打开工程都清空选区输出文档；处理器状态监听改为 `Set`，多订阅者不再互相顶掉；
+  `activeDocumentRef` 的写入移出 render 体。
+- `experiments/rust-wasm-image-processor/scripts/build-wasm.mjs`：crate 名从 `Cargo.toml` 读取、`wasm-bindgen`
+  版本取自 `Cargo.lock`、工具探测改为 `--version`（Windows 无 `which`）、等 `close` 而非 `exit` 以免截断输出。
+- `experiments/rust-wasm-image-processor/scripts/benchmark-selection.mjs`：产物缺失时不再于 import 阶段崩
+  （改为带提示的动态 import），计时统一为「1 次热身 + 2 次取最小」。
+
 ## [0.3.0-alpha] - 2026-12-02
 
 主题：动作只有一份定义——菜单、快捷键与宿主扩展都读同一张表。

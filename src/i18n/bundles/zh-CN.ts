@@ -530,6 +530,7 @@ cacheManage: {
       importVideoUnavailable: '当前不支持视频导入',
       hdrNotice: '已逐字节保留 HDR/16-bit 原图；画布预览与 PNG 导出均为 SDR 8-bit。',
     importFailed: '图片导入失败。',
+      importUnsupportedFormat: '只支持导入 PNG 与 JPEG 图片。',
       comparisonLabel: 'Fixture 对比',
       comparison: {
         source: '原图',
