@@ -23,6 +23,13 @@ import { EditorContext, type DrawingStyleSettings, type EditorContextValue, type
 import { useEditorSession } from '../session/editor-session-context.js'
 import { isActiveEditorKeyboardScope, registerEditorKeyboardScope } from './editor-keyboard-scope.js'
 import { isEditableTarget, isTextEntryTarget } from './text-entry.js'
+import {
+  detectShortcutPlatform,
+  findShortcutAction,
+  getDefaultActionRegistry,
+  isActionEnabled,
+  runAction,
+} from '../actions/index.js'
 
 /** 入口提示自动消失的时长：用户已经看到过，不该永久占住参数栏。 */
 const ENTRY_NOTICE_DISMISS_MS = 8000
@@ -993,33 +1000,60 @@ export function EditorProvider({
     setSelection([])
   }, [applyPatches, selection, setSelection])
 
-  // Keyboard shortcuts: Ctrl+Z (undo), Ctrl+Shift+Z / Ctrl+Y (redo)
+  /*
+   * 快捷键分发：键位来自 ActionDescriptor（与菜单同一份描述，见 src/react/actions）。
+   *
+   * 早先这里手写了第二张键位表（Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y / Cmd+A / Cmd+Shift+I / Cmd+D），
+   * 结果是菜单改键位、这里不改就失效，反过来也一样。现在只认注册表：
+   * 「这个组合键属于哪个动作」由 findShortcutAction 回答，能跑就跑同一个 run()。
+   *
+   * 仍在捕获阶段：画布/运行时控件与浏览器自身会抢 Delete、Cmd+A 这类按键，
+   * 冒泡阶段再处理就只能拿到"已经被别人吃掉"的事件。
+   */
+  const shortcutRegistry = useMemo(() => getDefaultActionRegistry(), [])
+  const shortcutPlatform = useMemo(() => detectShortcutPlatform(), [])
+  const contextRef = useRef<EditorContextValue | null>(null)
+
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent): void {
       if (!isActiveEditorKeyboardScope(keyboardScopeId)) return
-      const isUndo = (e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey
-      const isRedo = (e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))
-      if (isUndo) {
-        e.preventDefault()
-        undo()
-      } else if (isRedo) {
-        e.preventDefault()
-        redo()
-      } else if (isResizeModeShortcut(e)) {
+      if (isResizeModeShortcut(e)) {
         // Only the foreground keyboard scope toggles its own engine, so a nested
         // mask editor never changes the main workspace mode (or vice versa).
         e.preventDefault()
         engine?.setResizeMode?.(nextResizeMode(resizeModeRef.current))
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !isEditableTarget(e.target) && !isLassoDraftKeyboardActive()) {
+        return
+      }
+      const context = contextRef.current
+      const action = context === null ? undefined : findShortcutAction(shortcutRegistry.list(), e, shortcutPlatform)
+      if (action !== undefined && context !== null) {
+        /*
+         * 文本录入里不劫持编辑/选区快捷键（输入的 Cmd+A / Cmd+Z 属于输入框自己）；
+         * 只拦住 Cmd+D —— 浏览器会把它变成「添加收藏」，用户看到的是凭空冒出的书签。
+         */
+        if (isTextEntryTarget(e.target)) {
+          if (action.id === 'select.deselect') e.preventDefault()
+          return
+        }
+        /*
+         * 禁用时不抢按键：浏览器/系统该有的行为（比如空历史下的 Cmd+Z）仍然可用。
+         * 抢了却什么都不做，就是"按下去没反应"的那类静默失败。
+         */
+        if (!isActionEnabled(action, context)) return
+        e.preventDefault()
+        void runAction(action, context).catch((error: unknown) => {
+          console.error('[canvasforge] shortcut "' + action.id + '" failed', error)
+        })
+        return
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && !isEditableTarget(e.target) && !isLassoDraftKeyboardActive()) {
         e.preventDefault()
         void deleteSelection()
       }
     }
-    // Capture the shortcut before canvas/runtime controls or browser widgets can
-    // consume Delete/Backspace. Text inputs are still explicitly exempted below.
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [deleteSelection, engine, keyboardScopeId, undo, redo])
+  }, [deleteSelection, engine, keyboardScopeId, shortcutPlatform, shortcutRegistry])
 
   /**
    * Selection Draft 操作面。`begin` 生成单调 requestId（迟到结果据此被取代），
@@ -1929,39 +1963,11 @@ export function EditorProvider({
     }
   }, [applyPatches, contentSelection, editTarget, getCurrentDocument, maskSelections, readCoverageFromAsset, selection, selectionDraftActions, setPixelSelection])
 
-  // CUT-06 选区快捷键：Cmd/Ctrl+Shift+I 反选、Cmd/Ctrl+A 全选、Cmd/Ctrl+D 取消选择。
-  useEffect(() => {
-    // FIX-SHORTCUT：只有"文本录入类"控件才豁免；`<select>`/checkbox/range 等非文本控件
-    // 不吞快捷键。用户切完场景/泊位后焦点常在 select 上——旧实现直接 return，
-    // 导致 Cmd+D 被浏览器抢成"添加收藏"、Cmd+A 变成页面全选（看起来无反应）。
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (!isActiveEditorKeyboardScope(keyboardScopeId)) return
-      if (!(event.metaKey || event.ctrlKey) || event.altKey) return
-      const key = event.key.toLowerCase()
-      if (isTextEntryTarget(event.target)) {
-        // 文本录入中不劫持 A/I；但必须拦住 Cmd/Ctrl+D 的浏览器"添加收藏"。
-        if (!event.shiftKey && key === 'd') event.preventDefault()
-        return
-      }
-      if (event.shiftKey && key === 'i') {
-        event.preventDefault()
-        void selectionCommands.invertSelection()
-        return
-      }
-      if (event.shiftKey) return
-      if (key === 'a') {
-        event.preventDefault()
-        void selectionCommands.selectAll()
-        return
-      }
-      if (key === 'd') {
-        event.preventDefault()
-        selectionCommands.deselect()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown, true)
-    return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [keyboardScopeId, selectionCommands])
+  /*
+   * 选区快捷键（Cmd+A / Cmd+Shift+I / Cmd+D）不在这里另开一张表：
+   * 它们已经是 select.all / select.invert / select.deselect 三个动作的 shortcut，
+   * 由上面的分发器统一执行。
+   */
 
 
 
@@ -2064,6 +2070,11 @@ export function EditorProvider({
       beginInteraction, appendInteractionPatches, commitInteraction, cancelInteraction, hasOpenInteraction,
       undo, redo, jumpToHistory],
   )
+
+  /* 分发器在事件里读 ref：把它放依赖里会让每次状态变化都重装监听，且闭包仍可能落后一帧。 */
+  useEffect(() => {
+    contextRef.current = value
+  }, [value])
 
   return (
     <EditorContext.Provider value={value}>

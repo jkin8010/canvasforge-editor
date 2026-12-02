@@ -116,6 +116,28 @@ export function matchesShortcut(
   return event.key === expected
 }
 
+/**
+ * 键盘事件是否命中这条动作的任一键位（主键位 + 备用键位）。
+ *
+ * 单列出来是因为分发器（菜单栏、EditorProvider）都要用同一个判定：
+ * 谁自己写一份「有没有 shortcut」的判断，备用键位就会在另一条路径上失效。
+ */
+export function matchesActionShortcut(
+  action: { readonly shortcut?: ActionShortcut; readonly aliases?: readonly ActionShortcut[] },
+  event: {
+    readonly key: string
+    readonly metaKey: boolean
+    readonly ctrlKey: boolean
+    readonly shiftKey: boolean
+    readonly altKey: boolean
+    readonly code?: string
+  },
+  platform: ShortcutPlatform,
+): boolean {
+  if (action.shortcut !== undefined && matchesShortcut(action.shortcut, event, platform)) return true
+  return action.aliases?.some((alias) => matchesShortcut(alias, event, platform)) ?? false
+}
+
 /** 单字符键对应的物理键位（KeyboardEvent.code），只在 alt 改写 key 时兜底。 */
 function physicalCode(key: string): string | undefined {
   if (/^[a-z]$/i.test(key)) return 'Key' + key.toUpperCase()

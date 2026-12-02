@@ -359,6 +359,29 @@ describe('MenuBar', () => {
     expect(event).toBe(false)
   })
 
+  it('runs a key that only exists as an alias, without rendering a second row', async () => {
+    const run = vi.fn()
+    const registry = createActionRegistry([
+      {
+        id: 'edit.redo',
+        labelKey: 'editor.action.redo',
+        group: 'edit',
+        shortcut: { key: 'z', mod: true, shift: true },
+        aliases: [{ key: 'y', mod: true }],
+        run,
+      },
+    ])
+    const { button, item } = renderBar({ registry, platform: 'other' })
+    fireEvent.click(button('edit'))
+
+    // 备用键位只参与分发：菜单右侧仍然只写主键位，也不会多出一行同样的项。
+    expect(item('edit.redo')?.querySelector('.canvasforge-menu-item-shortcut')?.textContent).toBe('Ctrl+Shift+Z')
+
+    const event = fireEvent.keyDown(window, { key: 'y', ctrlKey: true })
+    await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1))
+    expect(event).toBe(false)
+  })
+
   it('leaves the key alone when the action is disabled', () => {
     const run = vi.fn()
     const registry = createActionRegistry([

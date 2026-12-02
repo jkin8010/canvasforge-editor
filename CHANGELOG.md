@@ -6,7 +6,32 @@
 
 ## [Unreleased]
 
-_（暂无）_
+主题：0.4.0-alpha — 键位表收回注册表（ROADMAP 0.4 第 2 项）。
+
+### Added
+
+- `src/react/actions/dispatch.ts`：`findShortcutAction(actions, event, platform)` —— 按注册顺序返回第一个键位命中的动作，
+  只回答"这个组合属于谁"，门禁仍由 `isActionEnabled` / `runAction` 判定。
+- `src/react/actions/default-registry.ts`：`getDefaultActionRegistry()` 进程内单例。菜单栏与 provider 必须看到同一份动作，
+  各自 `createActionRegistry(createBuiltinActions())` 会让 Host 追加的动作只在一侧生效。
+- `ActionDescriptor.aliases`：只参与分发、不参与渲染的备用键位（`edit.redo` 的 `Ctrl+Y`）。写成第二个动作会让菜单
+  出现两行同样的项，违反"一个操作只出现在一处"。
+- `matchesActionShortcut(action, event, platform)`：主键位 + 备用键位的统一判定，两个分发器共用。
+
+### Changed
+
+- `src/react/editor/editor-provider.tsx`：删掉两处手写键位表（Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y 与 Cmd+A / Cmd+Shift+I / Cmd+D），
+  改为读取注册表并调用与菜单相同的 `runAction`。捕获阶段监听、作用域判定、Delete/Backspace 与 resize-mode 切换保持不变。
+  文本录入控件里现在对全部动作让开（此前只有选区动作让开，输入框里的 ⌘Z 会被当成文档撤销），只保留拦截 ⌘D 的浏览器"添加收藏"。
+- `src/react/workspace/menu-bar.tsx`：缺省注册表改取 `getDefaultActionRegistry()`；快捷键匹配改用 `findShortcutAction`，
+  因此 `Ctrl+Y` 这条别名在宿主注入的场景下也生效。
+
+### Tests
+
+- `tests/react/shortcut-dispatch.test.ts`：分发器按主键位/备用键位/注册顺序命中，未命中返回 `undefined`；
+  默认注册表是同一实例且带 `edit.redo` 的 `Ctrl+Y` 别名。
+- `tests/react/shortcut.test.ts`：`matchesActionShortcut` 的主键位、别名、别名不越界（⌘Y 不命中撤销）。
+- `tests/react/menu-bar.test.tsx`：别名键位能执行，且菜单只渲染主键位、不出现第二行。
 
 ## [0.3.1-alpha] - 2026-12-02
 

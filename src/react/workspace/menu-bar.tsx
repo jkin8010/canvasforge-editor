@@ -5,14 +5,13 @@ import { useEditor } from '../editor/editor-context.js'
 import { isActiveEditorKeyboardScope } from '../editor/editor-keyboard-scope.js'
 import { isTextEntryTarget } from '../editor/text-entry.js'
 import {
-  createActionRegistry,
-  createBuiltinActions,
   detectShortcutPlatform,
+  findShortcutAction,
   formatAriaShortcut,
   formatShortcut,
+  getDefaultActionRegistry,
   isActionChecked,
   isActionEnabled,
-  matchesShortcut,
   runAction,
   type ActionDescriptor,
   type ActionRegistry,
@@ -55,8 +54,12 @@ export function MenuBar({
 }: MenuBarProps): React.ReactNode {
   const { t } = useI18n()
   const editor = useEditor()
+  /*
+   * 缺省用进程内共享的内置注册表：EditorProvider 的快捷键分发读的是同一个实例，
+   * 否则「菜单里有、快捷键按不动」这条分叉会在 Host 追加动作后重新出现。
+   */
   const registry = useMemo(
-    () => injectedRegistry ?? createActionRegistry(createBuiltinActions()),
+    () => injectedRegistry ?? getDefaultActionRegistry(),
     [injectedRegistry],
   )
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
@@ -190,9 +193,7 @@ export function MenuBar({
        * 不预设"必须带修饰键"：ActionShortcut 里 mod 是可选的，fmt 也照样渲染 Shift+Del / F2。
        * 这里只管"描述符能命中就执行"，否则菜单上写着、按下去没反应——正是本监听要消灭的那类分叉。
        */
-      const descriptor = registry.list().find((action) => (
-        action.shortcut !== undefined && matchesShortcut(action.shortcut, event, shortcutPlatform)
-      ))
+      const descriptor = findShortcutAction(registry.list(), event, shortcutPlatform)
       if (descriptor === undefined) return
       /* 禁用时不抢按键：浏览器/系统该有的行为（比如 ⌘A 全选文本）仍然可用。 */
       if (!isActionEnabled(descriptor, editor)) return

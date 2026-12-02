@@ -104,12 +104,19 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 
 ### 快捷键分发
 
-菜单右侧画出来的组合必须真的能按，所以 `MenuBar` 自己也挂了 window（**冒泡阶段**）的 `keydown`，
-按 `ActionDescriptor.shortcut` 找第一个命中且可用的动作执行：
+键位只有一份来源：`ActionDescriptor.shortcut`（以及只参与分发的 `aliases`）。两个分发器读同一个
+`getDefaultActionRegistry()` 单例——`EditorProvider` 在**捕获**阶段抢先处理内建组合（画布/浏览器会吞掉
+Delete、⌘A 这类按键，冒泡阶段只剩"已经被别人吃掉"的事件），`MenuBar` 在冒泡阶段兜住宿主注入的动作。
+两边都用 `findShortcutAction` 找"这个组合属于谁"，再走同一个 `runAction`，因此不存在两处并行维护的键位表。
+
+`aliases` 只参与分发、不参与渲染：重做的主键位是 `⇧⌘Z`，`Ctrl+Y` 是 Windows 侧的肌肉记忆，
+写成第二个动作会让菜单出现两行同样的项。菜单右侧永远只画主键位。
+
+`MenuBar` 一侧的规则：
 
 - `event.defaultPrevented || event.repeat` 直接返回。`editor-provider.tsx` 的全局监听在**捕获**阶段，
-  且对 undo/redo/选区/删除这些内建组合 `preventDefault` 过；捕获先于冒泡，于是内建组合到不了这里，
-  不会执行两遍，而宿主注入的动作用的是同一条通路（`matchesShortcut` 判定 `mod`：mac 看 `metaKey`，其余看 `ctrlKey`）；
+  且对内建组合 `preventDefault` 过；捕获先于冒泡，于是内建组合到不了这里，不会执行两遍，
+  而宿主注入的动作用的是同一条通路（`matchesActionShortcut` 判定 `mod`：mac 看 `metaKey`，其余看 `ctrlKey`）；
 - 不强制带修饰键：描述符命中就执行——`F2`、`Shift+Delete` 既然画在菜单上，就必须真的能按；
   裸键（`j`）与长按（`repeat`）命不中，自然落到原处；
 - 文本录入控件里让开（`src/react/editor/text-entry.ts` 的 `isTextEntryTarget`），
@@ -144,9 +151,9 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 ## 尚未实现
 
 - **Command Palette**：动作已经可用同一份 registry 驱动，但还没有唤起入口、模糊搜索与最近使用排序。
-- **内建键位仍写在 provider 里**：`editor-provider.tsx` 的 Ctrl+Z / Ctrl+Shift+Z / Delete 仍直接调用 context 方法。
-  语义与菜单一致（同一方法），`MenuBar` 的分发器只处理无人认领的组合；但键位表尚未统一由
-  `ActionDescriptor.shortcut` 派生，两处仍需同步维护。
+- **两个按键仍写在 provider 里**：`Delete` / `Backspace`（删除选中图层）与 `isResizeModeShortcut`
+  不是 `ActionDescriptor` 的一部分——前者要求"没有文本焦点且没有进行中的套索草稿"，后者要切的是
+  本工作台的引擎模式。它们留在 provider 的捕获阶段，但已不再与任何菜单文案重复，因此没有第二张表可漂移。
 - **完整产品菜单**：Filter 等成群动作要等对应能力落地后再进菜单；为空菜单预留条目会让用户点到"不可用的产品"。
 - **Context Menu 归并**：图层右键菜单仍是独立实现，尚未接入 registry。
 
