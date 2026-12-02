@@ -23,6 +23,16 @@ import { EditorContext, type DrawingStyleSettings, type EditorContextValue, type
 import { useEditorSession } from '../session/editor-session-context.js'
 import { isActiveEditorKeyboardScope, registerEditorKeyboardScope } from './editor-keyboard-scope.js'
 import { isEditableTarget, isTextEntryTarget } from './text-entry.js'
+import {
+  detectShortcutPlatform,
+  findShortcutAction,
+  getDefaultActionRegistry,
+  isActionEnabled,
+  runAction,
+  type ActionRegistry,
+  type ShortcutEvent,
+  type ShortcutPlatform,
+} from '../actions/index.js'
 
 /** 入口提示自动消失的时长：用户已经看到过，不该永久占住参数栏。 */
 const ENTRY_NOTICE_DISMISS_MS = 8000
@@ -137,12 +147,34 @@ interface EditorProviderProps {
   warpCandidateProvider?: WarpCandidateProvider
   /** SELECT-MASK-OUTPUT-01：Selection→Mask「新文档」输出由宿主持久化/切换。 */
   onRequestNewDocument?(document: EditorDocument): void
+  /**
+   * 快捷键分发读的注册表；缺省是进程内共享的内置注册表（`getDefaultActionRegistry()`）。
+   *
+   * 宿主注入自己的注册表时**必须**同时交给本 provider 与菜单栏（`EditorWorkspace`
+   * 的 `actionRegistry` 已经两处都传）：只注入一边，就会出现"菜单里没有、快捷键却能按"
+   * 或者"菜单里有、快捷键按不动"——正是 0.3.x 消灭的那条分叉。
+   */
+  actionRegistry?: ActionRegistry
+  /** 动作失败的出口；缺省写 console.error。菜单栏接受同一个钩子。 */
+  onActionError?(error: unknown, actionId: string): void
   children: ReactNode
 }
 
 /** 1×1 全透明 PNG：网格变形会话期间用它顶替源图层，避免原图与变形预览重影。 */
 const TRANSPARENT_PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
+
+/**
+ * ⌘/Ctrl+D（不带 Shift/Alt）：浏览器用它打开「添加收藏」对话框。
+ *
+ * 文本录入里必须拦掉：编辑器不接管这个组合键，但也不该让用户按出一个系统弹窗。
+ * 判定只看按键与修饰键，不看注册表命中——动作被换掉时这条保护仍然在。
+ */
+function isBookmarkGesture(event: ShortcutEvent, platform: ShortcutPlatform): boolean {
+  if (event.shiftKey || event.altKey) return false
+  const modPressed = platform === 'mac' ? event.metaKey : event.ctrlKey
+  return modPressed && event.key.toLowerCase() === 'd'
+}
 
 export function EditorProvider({
   engineFactory,
@@ -156,6 +188,8 @@ export function EditorProvider({
   onApplyPatchesReady,
   warpCandidateProvider,
   onRequestNewDocument,
+  actionRegistry,
+  onActionError,
   children,
 }: EditorProviderProps): ReactNode {
   const session = useEditorSession()
@@ -993,33 +1027,82 @@ export function EditorProvider({
     setSelection([])
   }, [applyPatches, selection, setSelection])
 
-  // Keyboard shortcuts: Ctrl+Z (undo), Ctrl+Shift+Z / Ctrl+Y (redo)
+  /*
+   * 快捷键分发：键位来自 ActionDescriptor（与菜单同一份描述，见 src/react/actions）。
+   *
+   * 早先这里手写了第二张键位表（Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y / Cmd+A / Cmd+Shift+I / Cmd+D），
+   * 结果是菜单改键位、这里不改就失效，反过来也一样。现在只认注册表：
+   * 「这个组合键属于哪个动作」由 findShortcutAction 回答，能跑就跑同一个 run()。
+   *
+   * 仍在捕获阶段：画布/运行时控件与浏览器自身会抢 Delete、Cmd+A 这类按键，
+   * 冒泡阶段再处理就只能拿到"已经被别人吃掉"的事件。
+   */
+  const shortcutRegistry = actionRegistry ?? getDefaultActionRegistry()
+  const shortcutPlatform = useMemo(() => detectShortcutPlatform(), [])
+  const contextRef = useRef<EditorContextValue | null>(null)
+
   useEffect(() => {
+    function reportFailure(error: unknown, actionId: string): void {
+      if (onActionError) {
+        onActionError(error, actionId)
+        return
+      }
+      console.error('[canvasforge] shortcut "' + actionId + '" failed', error)
+    }
+
     function onKeyDown(e: KeyboardEvent): void {
       if (!isActiveEditorKeyboardScope(keyboardScopeId)) return
-      const isUndo = (e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey
-      const isRedo = (e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))
-      if (isUndo) {
-        e.preventDefault()
-        undo()
-      } else if (isRedo) {
-        e.preventDefault()
-        redo()
-      } else if (isResizeModeShortcut(e)) {
+      /* 更靠前的捕获监听已经把这次按键处理掉了：再跑一遍就是一次按键两个动作。 */
+      if (e.defaultPrevented) return
+      if (isResizeModeShortcut(e)) {
         // Only the foreground keyboard scope toggles its own engine, so a nested
         // mask editor never changes the main workspace mode (or vice versa).
         e.preventDefault()
         engine?.setResizeMode?.(nextResizeMode(resizeModeRef.current))
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !isEditableTarget(e.target) && !isLassoDraftKeyboardActive()) {
+        return
+      }
+      /* 按住不放的自动重复丢弃：撤销按一次撤一次，长按不该连撤二十步（与菜单栏一致）。 */
+      if (e.repeat) return
+      const context = contextRef.current
+      /*
+       * 文本录入里不劫持编辑/选区快捷键（输入的 Cmd+A / Cmd+Z 属于输入框自己）；
+       * 只拦住 ⌘/Ctrl+D —— 浏览器会把它变成「添加收藏」，用户看到的是凭空冒出的书签。
+       * 这条判定按按键做、不按命中的动作 id：Host 换掉 select.deselect 之后，
+       * 书签对话框不该重新冒出来。
+       */
+      if (isTextEntryTarget(e.target)) {
+        if (isBookmarkGesture(e, shortcutPlatform)) e.preventDefault()
+        return
+      }
+      if (context !== null) {
+        /* 门禁交给查找：禁用的候选不该遮住后面同键位、但确实可用的动作。 */
+        const action = findShortcutAction(shortcutRegistry.list(), e, shortcutPlatform, (candidate) =>
+          isActionEnabled(candidate, context),
+        )
+        if (action !== undefined) {
+          e.preventDefault()
+          void runAction(action, context).catch((error: unknown) => reportFailure(error, action.id))
+          return
+        }
+      }
+      /*
+       * 没有可执行的动作，但这个键位确实被某个禁用动作占着：选区类按键（⌘A / ⇧⌘I）
+       * 不能交还给浏览器——⌘A 会把整页文字高亮，「反选」也没有原生对应物。
+       * 其余按键（空历史下的 ⌘Z、⌘Y）让原生行为照旧：抢了却什么都不做才是静默失败。
+       */
+      const disabled = context === null ? undefined : findShortcutAction(shortcutRegistry.list(), e, shortcutPlatform)
+      if (disabled !== undefined && disabled.group === 'select') {
+        e.preventDefault()
+        return
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && !isEditableTarget(e.target) && !isLassoDraftKeyboardActive()) {
         e.preventDefault()
         void deleteSelection()
       }
     }
-    // Capture the shortcut before canvas/runtime controls or browser widgets can
-    // consume Delete/Backspace. Text inputs are still explicitly exempted below.
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [deleteSelection, engine, keyboardScopeId, undo, redo])
+  }, [deleteSelection, engine, keyboardScopeId, onActionError, shortcutPlatform, shortcutRegistry])
 
   /**
    * Selection Draft 操作面。`begin` 生成单调 requestId（迟到结果据此被取代），
@@ -1929,39 +2012,11 @@ export function EditorProvider({
     }
   }, [applyPatches, contentSelection, editTarget, getCurrentDocument, maskSelections, readCoverageFromAsset, selection, selectionDraftActions, setPixelSelection])
 
-  // CUT-06 选区快捷键：Cmd/Ctrl+Shift+I 反选、Cmd/Ctrl+A 全选、Cmd/Ctrl+D 取消选择。
-  useEffect(() => {
-    // FIX-SHORTCUT：只有"文本录入类"控件才豁免；`<select>`/checkbox/range 等非文本控件
-    // 不吞快捷键。用户切完场景/泊位后焦点常在 select 上——旧实现直接 return，
-    // 导致 Cmd+D 被浏览器抢成"添加收藏"、Cmd+A 变成页面全选（看起来无反应）。
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (!isActiveEditorKeyboardScope(keyboardScopeId)) return
-      if (!(event.metaKey || event.ctrlKey) || event.altKey) return
-      const key = event.key.toLowerCase()
-      if (isTextEntryTarget(event.target)) {
-        // 文本录入中不劫持 A/I；但必须拦住 Cmd/Ctrl+D 的浏览器"添加收藏"。
-        if (!event.shiftKey && key === 'd') event.preventDefault()
-        return
-      }
-      if (event.shiftKey && key === 'i') {
-        event.preventDefault()
-        void selectionCommands.invertSelection()
-        return
-      }
-      if (event.shiftKey) return
-      if (key === 'a') {
-        event.preventDefault()
-        void selectionCommands.selectAll()
-        return
-      }
-      if (key === 'd') {
-        event.preventDefault()
-        selectionCommands.deselect()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown, true)
-    return () => window.removeEventListener('keydown', onKeyDown, true)
-  }, [keyboardScopeId, selectionCommands])
+  /*
+   * 选区快捷键（Cmd+A / Cmd+Shift+I / Cmd+D）不在这里另开一张表：
+   * 它们已经是 select.all / select.invert / select.deselect 三个动作的 shortcut，
+   * 由上面的分发器统一执行。
+   */
 
 
 
@@ -2064,6 +2119,16 @@ export function EditorProvider({
       beginInteraction, appendInteractionPatches, commitInteraction, cancelInteraction, hasOpenInteraction,
       undo, redo, jumpToHistory],
   )
+
+  /*
+   * 分发器在事件里读 ref：把它放依赖里会让每次状态变化都重装监听，且闭包仍可能落后一帧。
+   * 用 layout effect（而不是 passive）是为了在本帧绘制前就把值换掉：否则 commit 与 effect
+   * 之间落进来的按键会读到上一帧的 context（旧的 history.canUndo / selection / cropFrame），
+   * 门禁和 run() 都按过期状态判定。
+   */
+  useLayoutEffect(() => {
+    contextRef.current = value
+  }, [value])
 
   return (
     <EditorContext.Provider value={value}>

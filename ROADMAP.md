@@ -54,9 +54,8 @@ npm 版本序列是 0.1.2-alpha → 0.3.0-alpha。原因见 `CHANGELOG.md` 里 0
 刻意不做：**File 菜单**。文档生命周期（新建/打开/保存/导出）属于 Host，编辑器只提供动作与面板，
 不替宿主编排流程——这与 `automation-boundary.md` 的职责划分一致。
 
-已知遗留（不在本版范围，已排进 0.4）：`editor-provider.tsx` 的 Ctrl+Z / Delete 等键位仍直接调 context，
-未由 `ActionDescriptor.shortcut` 派生；图层右键菜单仍是独立实现，未接 `ActionRegistry`；
-Command Palette 未做。
+已知遗留（不在本版范围，已排进 0.4）：图层右键菜单仍是独立实现，未接 `ActionRegistry`；
+Command Palette 未做。（键位表派生已在 0.4 分支落地，见下方 0.4 第 2 项。）
 
 ## 0.3.1-alpha（已发布，2026-12-02）
 
@@ -75,8 +74,10 @@ Command Palette 未做。
 按文档既有缺口排序，不改变已冻结契约。快捷键分发本身已在 0.3 交付，0.4 要做的是把键位表收回注册表：
 
 1. **Command Palette**：动作已由同一份 registry 驱动，缺唤起入口、模糊搜索与最近使用排序。
-2. **键位表派生**：`editor-provider.tsx` 的 Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y / Delete 迁到
-   `ActionDescriptor.shortcut` 驱动的分发器，删掉两处并行维护的键位表。
+2. **键位表派生**（**已实现**）：`editor-provider.tsx` 的两处手写键位表已删除，撤销/重做/全选/反选/取消选择
+   全部走 `ActionDescriptor.shortcut`（重做另有只参与分发的 `Ctrl+Y` 别名），两个分发器共用
+   `getDefaultActionRegistry()` 与 `findShortcutAction`。`Delete` / `Backspace` 与 resize-mode 切换留在 provider：
+   前者依赖文本焦点与套索草稿状态，后者切的是引擎模式，都不是菜单项。
 3. **Context Menu 归并**：图层右键菜单改用 `ActionRegistry`，与菜单栏共用门禁与禁用理由。
 4. **Mask / 贴图的独立 HistoryScope**：Mask 精修参数草稿已有子栈（`masks-panel.tsx`），
    还要接像素编辑、贴图会话与 `EditorProvider` 的子 History 路由。

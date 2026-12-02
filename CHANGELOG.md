@@ -6,7 +6,46 @@
 
 ## [Unreleased]
 
-_（暂无）_
+主题：0.4.0-alpha — 键位表收回注册表（ROADMAP 0.4 第 2 项）。
+
+### Added
+
+- `src/react/actions/dispatch.ts`：`findShortcutAction(actions, event, platform, isEnabled?)` —— 按注册顺序返回第一个
+  键位命中**且可用**的动作。门禁作为查找条件（而不是命中之后再判）：禁用的候选不该遮住后面同键位、确实可用的动作，
+  否则那条键会变成"按下去什么都不做"。`ShortcutEvent` 的形状也从这里收敛到 `shortcut.ts`，三处内联拷贝合并成一处。
+- `src/react/actions/default-registry.ts`：`getDefaultActionRegistry()` 直接返回 `builtinActionRegistry`，不再另建副本
+  —— 两份"内置动作"并存时，按旧文档 register 到 `builtinActionRegistry` 的动作对两个分发器都不可见。
+- `ActionDescriptor.aliases`：只参与分发、不参与渲染的备用键位（`edit.redo` 的 `Ctrl+Y`）。写成第二个动作会让菜单
+  出现两行同样的项，违反"一个操作只出现在一处"。
+- `matchesActionShortcut(action, event, platform)`：主键位 + 备用键位的统一判定，两个分发器共用。
+
+### Changed
+
+- `src/react/editor/editor-provider.tsx`：删掉两处手写键位表（Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y 与 Cmd+A / Cmd+Shift+I / Cmd+D），
+  改为读取注册表并调用与菜单相同的 `runAction`。捕获阶段监听、作用域判定、Delete/Backspace 与 resize-mode 切换保持不变。
+  文本录入控件里现在对全部动作让开（此前只有选区动作让开，输入框里的 ⌘Z 会被当成文档撤销），只保留拦截 ⌘D 的浏览器"添加收藏"
+  ——且这条按**按键**判定，不再按 `select.deselect` 这个 id（Host 换掉该动作后书签对话框不该重新冒出来）。
+  新增 `actionRegistry` / `onActionError` 两个 prop：Host 注入的注册表同时喂给菜单栏与这里，动作失败走与菜单同一个出口。
+  监听补上 `event.defaultPrevented` 与 `event.repeat`（与菜单栏一致：一次按键一个动作，长按不连撤）；
+  context 快照改用 `useLayoutEffect`，避免 commit 与 effect 之间落进来的按键按上一帧的门禁判定；
+  禁用的**选区类**动作仍然吞掉按键（⌘A 交还给浏览器就是整页文字高亮），其余禁用键让原生行为照旧，
+  Delete/Backspace 兜底不再被禁用的同键位动作挡住。
+- `src/react/workspace/menu-bar.tsx`：缺省注册表改取 `getDefaultActionRegistry()`；快捷键匹配改用 `findShortcutAction`，
+  因此 `Ctrl+Y` 这条别名在宿主注入的场景下也生效；门禁同样交给查找（禁用的候选不再遮住可用的同键位动作）。
+  `registry` 的文档改为"共享实例可变，Host 应注入工作台级注册表"，不再声称缺省避开 `builtinActionRegistry`。
+- `src/react/workspace/editor-workspace.tsx`：把 `actionRegistry` 与 `onActionError` 一并传给 `EditorProvider`，
+  注入注册表时菜单与快捷键不再各读一份。
+
+### Tests
+
+- `tests/react/shortcut-dispatch.test.ts`：分发器按主键位/备用键位/注册顺序命中，未命中返回 `undefined`；
+  默认注册表是同一实例且带 `edit.redo` 的 `Ctrl+Y` 别名。
+- `tests/react/shortcut.test.ts`：`matchesActionShortcut` 的主键位、别名、别名不越界（⌘Y 不命中撤销）。
+- `tests/react/menu-bar.test.tsx`：别名键位能执行，且菜单只渲染主键位、不出现第二行；禁用的同键位动作不再遮住可用的那条。
+- `tests/react/editor-provider-shortcuts.test.tsx`：注入的注册表真的被 provider 使用（不是进程内默认表）；
+  禁用的 `select.all` 仍然 `preventDefault` 且不执行；`repeat` 与已 `defaultPrevented` 的事件都不执行。
+- `tests/react/shortcut-dispatch.test.ts`：`isEnabled` 谓词跳过禁用候选并命中后面的可用动作；
+  `getDefaultActionRegistry()` 与 `builtinActionRegistry` 是同一实例。
 
 ## [0.3.1-alpha] - 2026-12-02
 
