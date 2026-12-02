@@ -21,11 +21,15 @@ import { APPLICATION_MENUS, type ApplicationMenu } from './menu-model.js'
 
 export interface MenuBarProps {
   /**
-   * 动作注册表；缺省是本工作台自己的内置注册表（Host 可注入自己的）。
+   * 动作注册表；缺省是进程内共享的内置注册表（`getDefaultActionRegistry()`）。
    *
-   * 缺省不用那个全进程共享的 builtinActionRegistry：Host 在 effect 里 register 时，
-   * StrictMode/HMR 的第二次调用会撞上重复 ID 抛错，而且注册会泄漏到别的工作台
-   * （mask 弹窗里内嵌的那一个）。
+   * 缺省值与 `EditorProvider` 的快捷键分发是同一个实例——两边各建一个，
+   * Host 往其中一个追加动作后另一半就看不见，于是"菜单里有、快捷键按不动"。
+   *
+   * 这份共享实例是**可变**的：Host 应当注入自己的工作台级注册表
+   * （`<EditorWorkspace actionRegistry>` 会同时传给菜单栏与 provider），
+   * 不要直接 register 到共享实例上——会泄漏到嵌套的 Mask 弹窗工作台，
+   * 并在 StrictMode/HMR 重跑 effect 时撞上重复 ID 抛错。
    */
   registry?: ActionRegistry
   /** 快捷键文本的平台覆盖；缺省按 navigator 探测（测试要能固定它）。 */
@@ -57,6 +61,8 @@ export function MenuBar({
   /*
    * 缺省用进程内共享的内置注册表：EditorProvider 的快捷键分发读的是同一个实例，
    * 否则「菜单里有、快捷键按不动」这条分叉会在 Host 追加动作后重新出现。
+   * 注入时必须同时交给 EditorWorkspace（它会一起传给 provider）——只换菜单栏这一边，
+   * 结果是"菜单里没有、快捷键却能按"的相反分叉。
    */
   const registry = useMemo(
     () => injectedRegistry ?? getDefaultActionRegistry(),
@@ -193,10 +199,14 @@ export function MenuBar({
        * 不预设"必须带修饰键"：ActionShortcut 里 mod 是可选的，fmt 也照样渲染 Shift+Del / F2。
        * 这里只管"描述符能命中就执行"，否则菜单上写着、按下去没反应——正是本监听要消灭的那类分叉。
        */
-      const descriptor = findShortcutAction(registry.list(), event, shortcutPlatform)
+      /*
+       * 门禁作为查找条件：禁用的候选不该遮住后面同键位、但确实可用的动作。
+       * 只有真的没人能跑，才把按键交还给浏览器/系统。
+       */
+      const descriptor = findShortcutAction(registry.list(), event, shortcutPlatform, (candidate) =>
+        isActionEnabled(candidate, editor),
+      )
       if (descriptor === undefined) return
-      /* 禁用时不抢按键：浏览器/系统该有的行为（比如 ⌘A 全选文本）仍然可用。 */
-      if (!isActionEnabled(descriptor, editor)) return
       event.preventDefault()
       void runAction(descriptor, editor).catch((error: unknown) => {
         if (onActionError) {

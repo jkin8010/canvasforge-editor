@@ -104,10 +104,20 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 
 ### 快捷键分发
 
-键位只有一份来源：`ActionDescriptor.shortcut`（以及只参与分发的 `aliases`）。两个分发器读同一个
-`getDefaultActionRegistry()` 单例——`EditorProvider` 在**捕获**阶段抢先处理内建组合（画布/浏览器会吞掉
-Delete、⌘A 这类按键，冒泡阶段只剩"已经被别人吃掉"的事件），`MenuBar` 在冒泡阶段兜住宿主注入的动作。
-两边都用 `findShortcutAction` 找"这个组合属于谁"，再走同一个 `runAction`，因此不存在两处并行维护的键位表。
+键位只有一份来源：`ActionDescriptor.shortcut`（以及只参与分发的 `aliases`）。`EditorProvider` 在**捕获**阶段
+抢先处理内建组合（画布/浏览器会吞掉 Delete、⌘A 这类按键，冒泡阶段只剩"已经被别人吃掉"的事件），
+`MenuBar` 在冒泡阶段兜住宿主注入的动作。两边都用 `findShortcutAction` 找"这个组合属于谁"，再走同一个
+`runAction`，因此不存在两处并行维护的键位表。
+
+注册表也必须是同一份：缺省是 `getDefaultActionRegistry()`（就是 `builtinActionRegistry`，不再另建副本），
+宿主注入时由 `EditorWorkspace` 的 `actionRegistry` 一并传给菜单栏与 `EditorProvider`。只换一边，
+就会出现"菜单里没有、快捷键却能按"或反过来的分叉。共享实例是**可变**的（`register` 会生效），
+所以宿主应当注入自己的工作台级注册表，而不是往共享实例里加——那样会泄漏到嵌套的 Mask 弹窗，
+并在 StrictMode/HMR 重跑 effect 时撞上重复 ID。
+
+门禁是**查找条件**而不只是执行前的判断：`findShortcutAction(..., isEnabled)` 会跳过当前不可用的候选，
+第一个命中的动作保证能跑。命中之后再判禁用，会让一条先注册、暂时不可用的动作永久遮住后面同键位、
+却确实可用的动作——那条键就变成"按下去什么都不做"。
 
 `aliases` 只参与分发、不参与渲染：重做的主键位是 `⇧⌘Z`，`Ctrl+Y` 是 Windows 侧的肌肉记忆，
 写成第二个动作会让菜单出现两行同样的项。菜单右侧永远只画主键位。
@@ -130,6 +140,17 @@ Delete、⌘A 这类按键，冒泡阶段只剩"已经被别人吃掉"的事件�
   先按本 bar 的 `data-canvasforge-workspace-scope` 查 `isActiveEditorKeyboardScope(id)`，为假整条让开——
   蒙版弹窗的 Save/Discard 挂在外层 DOM 上，焦点在 body 时会误派发；两个工作台都无焦点时也会各执行一次；
 - 禁用动作不抢按键（不禁用则 `preventDefault`），失败走 `onActionError`，缺省 `console.error`。
+
+`EditorProvider` 一侧的规则：
+
+- 作用域为假、`event.defaultPrevented`、`event.repeat` 一律先返回：一次按键只出一个动作，长按不连撤；
+- 文本录入里对全部动作让开，只拦 ⌘/Ctrl+D 的"添加收藏"——按按键判定，不按动作 id；
+- 注册表由 `actionRegistry` prop 注入（缺省共享实例），context 快照用 `useLayoutEffect` 同步，
+  否则 commit 与 effect 之间落进来的按键会按上一帧的 `history.canUndo` / `selection` 判定；
+- 没有可执行动作时再看这个键被谁占着：**选区类**（`group: 'select'`）即使禁用也要 `preventDefault`
+  ——⌘A 交还给浏览器就是整页文字高亮；其余按键（空历史下的 ⌘Z）让原生行为照旧；
+- Delete/Backspace 兜底排在注册表之后：禁用的同键位动作不会挡住删除，
+  而启用中的裸键动作（`F2`、`Shift+Delete`）先执行并 `preventDefault`。
 
 ### 参数栏的入口提示
 

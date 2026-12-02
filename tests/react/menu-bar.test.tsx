@@ -382,6 +382,33 @@ describe('MenuBar', () => {
     expect(event).toBe(false)
   })
 
+  it('does not let a disabled action shadow an enabled one on the same key', async () => {
+    const disabledRun = vi.fn()
+    const enabledRun = vi.fn()
+    const registry = createActionRegistry([
+      {
+        id: 'host.disabled',
+        labelKey: 'editor.action.disabled',
+        group: 'edit',
+        shortcut: { key: 'j', mod: true },
+        isEnabled: () => false,
+        run: disabledRun,
+      },
+      {
+        id: 'host.enabled',
+        labelKey: 'editor.action.enabled',
+        group: 'edit',
+        shortcut: { key: 'j', mod: true },
+        run: enabledRun,
+      },
+    ])
+    renderBar({ registry })
+    // 禁用的那条先注册：门禁必须发生在查找里，否则按键被吞掉、后面的动作永远轮不到。
+    expect(fireEvent.keyDown(window, { key: 'j', metaKey: true })).toBe(false)
+    await vi.waitFor(() => expect(enabledRun).toHaveBeenCalledTimes(1))
+    expect(disabledRun).not.toHaveBeenCalled()
+  })
+
   it('leaves the key alone when the action is disabled', () => {
     const run = vi.fn()
     const registry = createActionRegistry([

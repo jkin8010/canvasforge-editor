@@ -1,18 +1,18 @@
 import type { ActionRegistry } from './registry.js'
-import { createActionRegistry } from './registry.js'
-import { createBuiltinActions } from './builtin.js'
-
-let defaultRegistry: ActionRegistry | undefined
+import { builtinActionRegistry } from './builtin.js'
 
 /**
- * 内置动作的唯一注册表实例（进程内单例）。
+ * 内置动作的缺省注册表——就是 `builtinActionRegistry` 本身，不另建实例。
  *
- * 菜单栏与 EditorProvider 的快捷键分发必须看到同一份动作：两边各建一个注册表看似无害，
- * 但 Host 往其中一个追加动作后，另一个就会「菜单里有、快捷键按不动」。
- * 用单例而不是模块顶层常量，是为了让「没渲染菜单栏」的场景（例如只跑画布）
- * 不必为建表付出代价；注册表本身是不可变的动作集合，复用没有状态泄漏。
+ * 早先这里自己 create 了一份：结果是进程里同时存在两份「内置动作」，
+ * Host 按旧文档往 `builtinActionRegistry` 追加的动作，两个分发器（菜单栏、EditorProvider）
+ * 都看不见——正是「菜单里有、快捷键按不动」那条分叉换了个位置长回来。
+ *
+ * 注意这是**可变**注册表（register / unregister 会生效）。Host 想追加动作应当注入
+ * 自己的注册表（`<EditorWorkspace actionRegistry>` → `<EditorProvider actionRegistry>`），
+ * 不要改这份共享实例：改动会泄漏到同进程的每个工作台（包括 Mask 弹窗里嵌套的那个），
+ * 并在 StrictMode / HMR 重跑 effect 时撞上重复 ID 抛错。
  */
 export function getDefaultActionRegistry(): ActionRegistry {
-  defaultRegistry ??= createActionRegistry(createBuiltinActions())
-  return defaultRegistry
+  return builtinActionRegistry
 }

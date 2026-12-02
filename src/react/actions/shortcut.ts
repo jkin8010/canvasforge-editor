@@ -1,6 +1,22 @@
-import type { ActionShortcut } from './types.js'
+import type { ActionDescriptor, ActionShortcut } from './types.js'
 
 export type ShortcutPlatform = 'mac' | 'other'
+
+/**
+ * 键位匹配用的最小事件形状。
+ *
+ * 只声明判定真正读的字段：KeyboardEvent 与 React 的合成事件都能直接传进来，
+ * 测试也不必伪造整个事件对象。分发器（dispatch.ts）复用它，
+ * 于是新增字段（例如 `repeat`）只需改这里一处。
+ */
+export interface ShortcutEvent {
+  readonly key: string
+  readonly metaKey: boolean
+  readonly ctrlKey: boolean
+  readonly shiftKey: boolean
+  readonly altKey: boolean
+  readonly code?: string
+}
 
 /**
  * 平台探测：只在浏览器里判断，SSR/Node 下按非 mac 处理（文本仍可渲染）。
@@ -83,14 +99,7 @@ export function formatShortcut(shortcut: ActionShortcut, platform: ShortcutPlatf
  */
 export function matchesShortcut(
   shortcut: ActionShortcut,
-  event: {
-    readonly key: string
-    readonly metaKey: boolean
-    readonly ctrlKey: boolean
-    readonly shiftKey: boolean
-    readonly altKey: boolean
-    readonly code?: string
-  },
+  event: ShortcutEvent,
   platform: ShortcutPlatform,
 ): boolean {
   const modPressed = platform === 'mac' ? event.metaKey : event.ctrlKey
@@ -123,15 +132,8 @@ export function matchesShortcut(
  * 谁自己写一份「有没有 shortcut」的判断，备用键位就会在另一条路径上失效。
  */
 export function matchesActionShortcut(
-  action: { readonly shortcut?: ActionShortcut; readonly aliases?: readonly ActionShortcut[] },
-  event: {
-    readonly key: string
-    readonly metaKey: boolean
-    readonly ctrlKey: boolean
-    readonly shiftKey: boolean
-    readonly altKey: boolean
-    readonly code?: string
-  },
+  action: Pick<ActionDescriptor, 'shortcut' | 'aliases'>,
+  event: ShortcutEvent,
   platform: ShortcutPlatform,
 ): boolean {
   if (action.shortcut !== undefined && matchesShortcut(action.shortcut, event, platform)) return true
