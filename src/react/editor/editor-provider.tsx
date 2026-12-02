@@ -22,6 +22,10 @@ import type { HistoryState } from '../../core/commands/types.js'
 import { EditorContext, type DrawingStyleSettings, type EditorContextValue, type MaskBrushSettings, type ProcessorResultTarget, type SelectionDraftActions } from './editor-context.js'
 import { useEditorSession } from '../session/editor-session-context.js'
 import { isActiveEditorKeyboardScope, registerEditorKeyboardScope } from './editor-keyboard-scope.js'
+import { isEditableTarget, isTextEntryTarget } from './text-entry.js'
+
+/** 入口提示自动消失的时长：用户已经看到过，不该永久占住参数栏。 */
+const ENTRY_NOTICE_DISMISS_MS = 8000
 import { isResizeModeShortcut, nextResizeMode } from './resize-mode-shortcut.js'
 import { ResizeModeToast, type ResizeModeNotice } from '../workspace/resize-mode-toast.js'
 import { DEFAULT_RESIZE_MODE, type ResizeMode } from '../../engine/types.js'
@@ -57,6 +61,7 @@ import { coverageToPngDataUrl } from '../selection/selection-overlay-geometry.js
 import { createDocumentSelectionConfirmPayload, documentSelectionAssetId } from '../selection/selection-document-space.js'
 import { createMaskSelectionConfirmPayload } from '../selection/selection-mask-confirm.js'
 import { resolveEditTarget, type SelectionEditTarget } from '../selection/selection-edit-target.js'
+import { resolveSelectionScope, type ResolvedSelectionScope } from './selection-scope.js'
 import { isLassoDraftKeyboardActive } from '../selection/selection-lasso-keyboard.js'
 import {
   createSelectionToMaskOutputPayloadAsync,
@@ -379,6 +384,29 @@ export function EditorProvider({
     return [{ assetId: maskAssetId, label: `${layer?.name ?? layerId} · mask` }]
   }, [document, textureState.draft?.layerId])
   // TEX-01：贴图预览需要已解码的纹理图片；按当前草稿的纹理资产加载一次。
+  /*
+   * 入口提示是瞬时反馈：reducer 不会自己清 noticeKey，一条旧失败会一直挂在参数栏上。
+   * 8 秒后自动清掉——它只在用户刚点完菜单的那几秒有意义，之后留着只会压住别的信息。
+   * 用 status 无关的清理：applyFailed 也写 noticeKey，同样属于"看过就该散"的提示。
+   */
+  const warpNoticeKey = warpState.noticeKey
+  useEffect(() => {
+    if (warpNoticeKey === null || warpNoticeKey === undefined) return
+    const timer = setTimeout(() => {
+      setWarpState((state) => warpSessionReducer(state, { type: 'notice', noticeKey: null }))
+    }, ENTRY_NOTICE_DISMISS_MS)
+    return () => clearTimeout(timer)
+  }, [warpNoticeKey])
+
+  const textureNoticeKey = textureState.noticeKey
+  useEffect(() => {
+    if (textureNoticeKey === null || textureNoticeKey === undefined) return
+    const timer = setTimeout(() => {
+      setTextureState((state) => textureSessionReducer(state, { type: 'notice', noticeKey: null }))
+    }, ENTRY_NOTICE_DISMISS_MS)
+    return () => clearTimeout(timer)
+  }, [textureNoticeKey])
+
   const [texturePreviewImage, setTexturePreviewImage] = useState<HTMLImageElement | null>(null)
   /**
    * WARP-02：变形预览用的**源图层图片**。
@@ -599,6 +627,8 @@ export function EditorProvider({
   const editorI18nRef = useRef(editorI18n)
   editorI18nRef.current = editorI18n
   const commandManagerRef = useRef<CommandManager | null>(null)
+  /** 正在进行的 jumpToHistory；非空时忽略新的跳转请求（面板按钮在被逐条倒带期间仍然可点）。 */
+  const jumpToHistoryRef = useRef<Promise<void> | null>(null)
   const interactionSessionRef = useRef(new InteractionSessionStore())
   const interactionQueueRef = useRef<InteractionPatchQueue>({
     pending: null,
@@ -706,13 +736,23 @@ export function EditorProvider({
         return
       }
       const returnsToPointer = Boolean(payload.label?.startsWith('Draw ') && payload.label !== 'Draw text')
-      void manager.execute(
+      const commit = (): Promise<void> => manager.execute(
         { id: 'engine-interaction', label: payload.label ?? 'Edit', execute: async () => {} },
         payload.patches,
-      ).then(() => {
-        refreshHistory()
-        if (returnsToPointer) setActiveToolId('canvasforge.placeholder.pointer')
-      })
+      )
+      /*
+       * 手势在倒带中途提交时，beginTransaction 会拒绝（历史操作互斥），补丁就永远进不了
+       * History——文档改了、历史没有，这正是最难查的失步。等倒带落定后再提交，失败也不
+       * 留在无人 await 的 rejection 里。
+       */
+      const pendingJump = jumpToHistoryRef.current
+      const settle = pendingJump === null ? commit() : pendingJump.then(commit, commit)
+      void settle
+        .then(() => {
+          refreshHistory()
+          if (returnsToPointer) setActiveToolId('canvasforge.placeholder.pointer')
+        })
+        .catch(refreshHistory)
     })
   }, [engine, refreshHistory])
 
@@ -722,6 +762,12 @@ export function EditorProvider({
       if (interactionSessionRef.current.current) return
       // 只有真正的指针手势才开交互事务：见 pointerGestureActiveRef 的注释。
       if (!pointerGestureActiveRef.current) return
+      /*
+       * 倒带期间 beginInteraction 会同步抛错（TransactionManager 的 in-flight 守卫）。
+       * 这里在引擎的 emit 循环内：异常会打断手势事件分发，后续 interactionCommitted 还会走
+       * 到一条注定被拒的 execute，留下一个永不进 History 的编辑。所以直接不开会话。
+       */
+      if (jumpToHistoryRef.current !== null) return
       const manager = commandManagerRef.current
       if (!manager) return
       const label = payload.mode === 'resize'
@@ -729,7 +775,12 @@ export function EditorProvider({
         : payload.mode === 'rotate'
           ? translateOptional(editorI18nRef.current, 'editor.history.rotateLayer', 'Rotate layer')
           : translateOptional(editorI18nRef.current, 'editor.history.moveLayer', 'Move layer')
-      const id = manager.beginInteraction({ label })
+      /*
+       * 连续 Transform 合并：同一模式 + 同一批图层在合并窗口内的下一次手势并进
+       * 同一条 History entry。窗口判断在 HistoryManager 里，UI 只负责给稳定的合并键。
+       */
+      const layerKey = payload.layerIds ? [...payload.layerIds].sort().join(',') : ''
+      const id = manager.beginInteraction({ label, mergeKey: `transform:${payload.mode}:${layerKey}` })
       setInteractionSession(interactionSessionRef.current.begin({
         id,
         label,
@@ -757,14 +808,45 @@ export function EditorProvider({
   const undo = useCallback(() => {
     const manager = commandManagerRef.current
     if (!manager) return
-    void manager.undo().then(refreshHistory)
+    // 倒带期间 core 会拒绝单步撤销；这里先挡住，免得按钮点出一串未处理的 rejection。
+    if (jumpToHistoryRef.current !== null) return
+    // 失败也要刷新：撤销可能走了一半（补丁落地、游标没推），面板不能继续显示旧的 currentIndex。
+    void manager.undo().then(refreshHistory).catch(refreshHistory)
   }, [refreshHistory])
 
   const redo = useCallback(() => {
     const manager = commandManagerRef.current
     if (!manager) return
-    void manager.redo().then(refreshHistory)
+    if (jumpToHistoryRef.current !== null) return
+    void manager.redo().then(refreshHistory).catch(refreshHistory)
   }, [refreshHistory])
+
+  /**
+   * 跳到某一历史状态。
+   *
+   * 两件事必须在这里兜住：
+   * 1. 冲入的重复点击直接忽略——逐条倒带中间有 await，两次并发 jumpTo 会交错弹栈；
+   * 2. 失败也要 refreshHistory()——jumpTo 可能已经走了一半，面板不能继续显示旧的
+   *    currentIndex。错误继续抛给调用方，由面板决定怎么提示，不在这里吞掉。
+   */
+  const jumpToHistory = useCallback(
+    async (index: number) => {
+      const manager = commandManagerRef.current
+      if (!manager) throw new Error('History is not available yet')
+      // 重复请求必须拒绝而不是静默返回：调用方（History Panel）把「已解决」当成跳转成功，
+      // 静默返回会让最后一次点击看起来完成了，实际文档停在别处。
+      if (jumpToHistoryRef.current !== null) throw new Error('A history jump is already in progress')
+      const jump = manager.jumpTo(index)
+      jumpToHistoryRef.current = jump
+      try {
+        await jump
+      } finally {
+        jumpToHistoryRef.current = null
+        refreshHistory()
+      }
+    },
+    [refreshHistory],
+  )
 
   const applyPatches = useCallback(
     async (patches: readonly DocumentPatch[], label = 'Edit') => {
@@ -928,7 +1010,7 @@ export function EditorProvider({
         // mask editor never changes the main workspace mode (or vice versa).
         e.preventDefault()
         engine?.setResizeMode?.(nextResizeMode(resizeModeRef.current))
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !isTextInput(e.target) && !isLassoDraftKeyboardActive()) {
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !isEditableTarget(e.target) && !isLassoDraftKeyboardActive()) {
         e.preventDefault()
         void deleteSelection()
       }
@@ -1161,6 +1243,17 @@ export function EditorProvider({
         noDimension: 'editor.warp.notice.failed',
         svgSource: 'editor.warp.notice.failed',
       }
+      /*
+       * 两个会话的入口提示都渲染在同一条参数栏里，旧提示不会被 reducer 自动清。
+       * 新失败必须先清掉另一侧的提示，否则「最新一次失败」可能被一条更老的提示盖住，
+       * 用户看到的理由与刚才点的菜单项对不上。
+       */
+      /* 只清「入口提示」：另一侧若正开着草稿，它的 noticeKey 可能是 applyFailed 的原因。 */
+            setTextureState((state) => (
+        state.status === 'idle' || state.status === 'applied'
+          ? textureSessionReducer(state, { type: 'notice', noticeKey: null })
+          : state
+      ))
       setWarpState((state) => warpSessionReducer(state, {
         type: 'notice',
         noticeKey: reasonKey[entry.reason] ?? 'editor.warp.notice.failed',
@@ -1245,6 +1338,11 @@ export function EditorProvider({
     const candidateIds = [editTarget?.layerId, ...selection].filter((id): id is string => typeof id === 'string')
     const layerId = candidateIds.find((id) => current.layers[id]?.type === 'image')
     if (!layerId) {
+      setWarpState((state) => (
+        state.status === 'idle' || state.status === 'applied'
+          ? warpSessionReducer(state, { type: 'notice', noticeKey: null })
+          : state
+      ))
       setTextureState((state) => textureSessionReducer(state, { type: 'notice', noticeKey: 'editor.texture.notice.noLayer' }))
       return false
     }
@@ -1252,6 +1350,11 @@ export function EditorProvider({
     const width = asset?.width ?? 0
     const height = asset?.height ?? 0
     if (!(width > 0 && height > 0)) {
+      setWarpState((state) => (
+        state.status === 'idle' || state.status === 'applied'
+          ? warpSessionReducer(state, { type: 'notice', noticeKey: null })
+          : state
+      ))
       setTextureState((state) => textureSessionReducer(state, { type: 'notice', noticeKey: 'editor.texture.notice.failed' }))
       return false
     }
@@ -1270,6 +1373,11 @@ export function EditorProvider({
         svgSource: 'editor.texture.notice.svgSource',
         missingDimension: 'editor.texture.notice.failed',
       }
+      setWarpState((state) => (
+        state.status === 'idle' || state.status === 'applied'
+          ? warpSessionReducer(state, { type: 'notice', noticeKey: null })
+          : state
+      ))
       setTextureState((state) => textureSessionReducer(state, {
         type: 'notice',
         noticeKey: reasonKey[entry.reason] ?? 'editor.texture.notice.failed',
@@ -1379,6 +1487,13 @@ export function EditorProvider({
   const cancelCrop = useCallback((): void => {
     setCropFrame(null)
     setCropNoticeKey(null)
+    /*
+     * Trim 模式共用一个 `cropFrame`：只清框不退出 Trim，会让参数栏停在 Trim 模式却没有草稿，
+     * 之后按 Enter 走到 `applyTrim()` 拿 null 静默失败。Escape 的既有语义就是两个都退，
+     * 菜单里的「取消裁切」必须与之等价。
+     */
+    setTrimEditing(false)
+    setTrimNoticeKey(null)
   }, [])
 
   /** CUT-07-TRIM-01：写入/更新 Trim 元数据（只改 extensionData，不动画布/图层）。 */
@@ -1631,26 +1746,9 @@ export function EditorProvider({
   }, [getCurrentDocument])
 
   const selectionCommands = useMemo<SelectionCommands>(() => {
-    const scopeOf = (): {
-      readonly document: ReturnType<typeof getCurrentDocument>
-      readonly isMaskScope: boolean
-      readonly layerId: string | undefined
-      readonly maskAssetId: string | undefined
-      readonly width: number
-      readonly height: number
-    } | undefined => {
-      const document = getCurrentDocument()
-      const target = editTargetRef.current
-      if (target?.kind === 'mask') {
-        const layer = document.layers[target.layerId]
-        if (!layer || layer.type !== 'image') return undefined
-        const maskAssetId = layer.mask?.assetId ?? layer.assetId
-        const asset = document.assets[maskAssetId]
-        if (!asset?.width || !asset?.height) return undefined
-        return { document, isMaskScope: true, layerId: target.layerId, maskAssetId, width: asset.width, height: asset.height }
-      }
-      return { document, isMaskScope: false, layerId: undefined, maskAssetId: undefined, width: document.canvas.width, height: document.canvas.height }
-    }
+    // 作用域解析只有一份（selection-scope.ts）：菜单门禁读同一个函数，不会与命令分叉。
+    const scopeOf = (): ResolvedSelectionScope | undefined =>
+      resolveSelectionScope(getCurrentDocument(), editTargetRef.current)
     const beginPreviewWithCoverage = (
       coverage: SelectionRasterType,
       scope: NonNullable<ReturnType<typeof scopeOf>>,
@@ -1836,18 +1934,11 @@ export function EditorProvider({
     // FIX-SHORTCUT：只有"文本录入类"控件才豁免；`<select>`/checkbox/range 等非文本控件
     // 不吞快捷键。用户切完场景/泊位后焦点常在 select 上——旧实现直接 return，
     // 导致 Cmd+D 被浏览器抢成"添加收藏"、Cmd+A 变成页面全选（看起来无反应）。
-    const isTextEntry = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false
-      if (target.isContentEditable || target.tagName === 'TEXTAREA') return true
-      if (target.tagName !== 'INPUT') return false
-      const type = (target as HTMLInputElement).type
-      return type === '' || /^(text|search|email|number|password|url|tel)$/.test(type)
-    }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (!isActiveEditorKeyboardScope(keyboardScopeId)) return
       if (!(event.metaKey || event.ctrlKey) || event.altKey) return
       const key = event.key.toLowerCase()
-      if (isTextEntry(event.target)) {
+      if (isTextEntryTarget(event.target)) {
         // 文本录入中不劫持 A/I；但必须拦住 Cmd/Ctrl+D 的浏览器"添加收藏"。
         if (!event.shiftKey && key === 'd') event.preventDefault()
         return
@@ -1966,11 +2057,12 @@ export function EditorProvider({
       hasOpenInteraction,
       undo,
       redo,
+      jumpToHistory,
     }),
     [runtimeDocument, getCurrentDocument, engine, engineFactory, resizeMode, scopedProcessor, history, interactionSession, selection, setSelection, pixelSelection, selectionDraft, selectionDraftActions, marqueeShape, selectionMode, objectSelectionProviders, objectSelection, objectSelectionActions, wandOptions, backgroundPreview, backgroundPreviewOptions, cropFrame, cropAspectRatio, cropNoticeKey, applyCrop, cancelCrop, trimEditing, trimNoticeKey, applyTrim, clearTrim, convertTrim, selectionCommands, editTarget, selectionNoticeKey, confirmedSelection, selectionRefineSession, beginSelectionRefine, closeSelectionRefine, applySelectionCoverage, translateSelection, warpState, warpControlId, dispatchWarp, beginWarp, cancelWarp, applyWarp, proposeWarpCandidate, setWarpCandidateProvider, warpCandidateBusy, textureState, texturePreviewImage, warpSourceImage, textureMaskOptions, texturePickerOpen, openTexturePicker, closeTexturePicker, dispatchTexture, beginTexture, cancelTexture, applyTexture, activeToolId, drawingStyle, setDrawingStyle, maskBrushSettings, setMaskBrushSettings, applyPatches,
       applyProcessorResult, channelPreview, setChannelPreview, clearChannelPreview,
       beginInteraction, appendInteractionPatches, commitInteraction, cancelInteraction, hasOpenInteraction,
-      undo, redo],
+      undo, redo, jumpToHistory],
   )
 
   return (
@@ -2024,13 +2116,7 @@ function cancelScheduledFrame(frame: number): void {
   else globalThis.clearTimeout(frame)
 }
 
-function isTextInput(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false
-  return target.isContentEditable
-    || target.tagName === 'INPUT'
-    || target.tagName === 'TEXTAREA'
-    || target.tagName === 'SELECT'
-}
+
 
 /**
  * 历史标签的 i18n 取值：Provider 之外（旧测试/宿主未包 I18nProvider）退回英文常量，

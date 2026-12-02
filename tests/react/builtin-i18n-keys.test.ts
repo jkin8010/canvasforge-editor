@@ -5,6 +5,7 @@ import type { PanelDefinition, ToolPresentationDefinition } from '../../src/reac
 import { createI18n, createMemoryLocaleStorage } from '../../src/i18n/index.js'
 import { adjustmentsPanelDefinition } from '../../src/react/plugins/builtin/adjustments-panel.js'
 import { channelsPanelDefinition } from '../../src/react/plugins/builtin/channels-panel.js'
+import { historyPanelDefinition } from '../../src/react/plugins/builtin/history-panel.js'
 import { layersPanelDefinition } from '../../src/react/plugins/builtin/layers-panel.js'
 import { masksPanelDefinition } from '../../src/react/plugins/builtin/masks-panel.js'
 import { propertiesPanelDefinition } from '../../src/react/plugins/builtin/properties-panel.js'
@@ -16,6 +17,7 @@ import { imageToolPresentation } from '../../src/react/plugins/builtin/image-too
 const PANELS: readonly PanelDefinition[] = [
   adjustmentsPanelDefinition,
   channelsPanelDefinition,
+  historyPanelDefinition,
   layersPanelDefinition,
   masksPanelDefinition,
   propertiesPanelDefinition,

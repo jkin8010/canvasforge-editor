@@ -1,11 +1,11 @@
 # @jkin8010/canvasforge-editor
 
-> English: [README.md](README.md)
-
 引擎无关、Headless 优先的图像编辑器内核：React 工作台 + Rust/WASM 像素管线。
 
 `@jkin8010/canvasforge-editor` 把编辑状态放在一份可序列化的 canonical document 里，把渲染引擎挡在适配器边界之外，
 对外暴露类型化契约——宿主（包括 AI Agent）可以在不接触引擎对象、不接触原始像素字节的前提下操作文档。
+
+> English: [README.md](README.md)
 
 ![Editor workspace example](docs/assets/editor-workspace-example.png)
 
@@ -18,6 +18,8 @@
 - **React 工作台。** 布局、图层、属性、选区、停靠与主题以组件形式提供，而不是必须 fork 的整体。
 - **Rust/WASM 处理器。** Mask 与边缘精修、纯色键、Guided Matting、去色以 WASM 运行，同一套算法后续可复用于浏览器之外。
 - **类型化 Agent Bridge。** 带版本的 wire 契约、请求校验，以及只公布「当前文档状态真正支持的操作」的 Capability Registry。
+- **动作只有一份定义。** 菜单、快捷键与宿主扩展读同一张 `ActionDescriptor` 表：禁用状态必须带理由，
+  重复注册原子失败，宿主可用自己的 registry 换表或隐藏菜单栏。
 
 ## 安装
 
@@ -51,7 +53,7 @@ export function App() {
 也可以按固定 Git tag 或 commit 引入，不依赖任何私有 registry：
 
 ```bash
-pnpm add github:jkin8010/canvasforge-editor#v0.1.2-alpha
+pnpm add github:jkin8010/canvasforge-editor#v0.3.0-alpha
 ```
 
 ## 包入口

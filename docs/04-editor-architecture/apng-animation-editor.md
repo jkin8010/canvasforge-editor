@@ -1,9 +1,13 @@
 # APNG 游戏动画编辑工作流
 
-- 状态：目标规范，待 E6.1 实施
-- 更新：2026-10-12
+- 状态：已实现（帧平铺/画廊/播放器、帧 Trim、锚点对齐、APNG 导出与 .mopng 往返）；本文的批处理子 scope 走草稿-确认机制
+- 最后代码核对：2026-12-02（`src/react/apng-*.ts`、`src/react/plugins/builtin/apng-{player,panel}.tsx`、`tests/react/apng-*.test.*`）
 - 产品用途：PNG/APNG 游戏动画素材检查、批量处理及角色锚点/重心对齐
 - 依赖：[Rust 文件读写](../adr/0008-rust-file-codecs.md)、[分层 History](scoped-history.md)、E5 PNG Trim
+- 事实来源：`src/react/apng-info.ts`、`apng-frame.ts`、`apng-timeline.ts`、`apng/apng-playback.ts`、`apng-player.ts`、`apng-trim.ts`、`apng-export.ts`；解析与重编码在 `src/processor/apng-{types,frame-types}.ts`
+
+本文原先标「目标规范、待 E6.1 实施」，与代码不符：帧模型、播放器、Trim、对齐与导出都已有实现与测试。
+仍属计划的是游戏引擎 pivot sidecar 输出与「局部帧优化」（见第 7 节末）。
 
 ## 1. 三种展示方式
 

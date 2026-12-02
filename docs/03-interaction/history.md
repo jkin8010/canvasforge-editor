@@ -1,8 +1,8 @@
 # History 交互
 
-- 状态：部分实现，待研究验证
-- 最后验证：2026-07-15
-- 事实来源：`CommandManager`、React Undo/Redo 与快捷键
+- 状态：部分实现（History Panel、合并与跳转已落地；分层子栈仍是目标）
+- 最后验证：2026-12-01
+- 事实来源：`CommandManager`、`HistoryManager`、React Undo/Redo 与快捷键、History Panel
 - 技术参考：[Command 与 History](../04-editor-architecture/command.md)
 
 ## 已确认目标（2026-10-12）
@@ -15,15 +15,20 @@
 - 支持 `Ctrl/Cmd+Z`、`Ctrl/Cmd+Shift+Z` 和 `Ctrl/Cmd+Y`。
 - 新 Command 会清空 Redo Branch。
 - Selection、Viewport 和 Layout 不进入 Document History。
-- 当前没有 History Panel、Entry Rename、Branch 或 Persistent History。
+- History Panel（`canvasforge.builtin.history`）显示完整时间线：当前项高亮，已撤销项降对比度但仍可点击回放。
+- 点击任意一行 = 跳到那一步（`jumpToHistory(index)`），`-1` 是初始状态；跳转逐条倒带/重放，不是直接替换状态。
+- 连续同类编辑在 800ms 窗口内合并成一条 Entry（Typing 同键、连续 Transform 同图层同模式），
+  合并条目显示次数徽标；撤销一次即回退整段合并。窗口与合并键规则见
+  [Command 与 History](../04-editor-architecture/command.md)。
+- 尚无 Entry Rename、Branch 可视化或 Persistent History。
 
 ## 产品规则待研究
 
-- Text Input、Transform、Brush 与 Slider 如何合并 Entry？
+- Text Input 与连续 Transform 已按合并键合并（800ms 窗口）；Brush Stroke 与 Slider 的窗口与分段规则仍未定。
 - AI Multi-step Task 是一个 Entry、多个 Patch，还是可展开 Group？
 - 用户能否只接受或撤销 AI Result 的一部分？
 - Save、Reload、Collaboration 与 Conflict 是否保留 History？
-- History Panel 是否是核心任务区域还是高级恢复工具？
+- History Panel 目前固定停靠在右下方；是否升为核心的常驻任务区域仍待判断。
 
 ## 最低原则
 

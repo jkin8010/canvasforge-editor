@@ -219,6 +219,14 @@ export interface EditorContextValue {
   hasOpenInteraction(): boolean
   undo(): void
   redo(): void
+  /**
+   * 跳到 History 里的任意 entry（`-1` = 初始状态）。
+   *
+   * 逐条倒带/重放，与 Photoshop 的 History 面板一致：中间每一步都真实应用补丁。
+   * 越界、非整数、或有交互事务开着时 reject——面板只发合法下标，静默失败会让
+   * 用户以为"点了没反应"。
+   */
+  jumpToHistory(index: number): Promise<void>
 }
 
 export const EditorContext = createContext<EditorContextValue | null>(null)

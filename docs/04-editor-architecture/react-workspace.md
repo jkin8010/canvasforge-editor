@@ -73,13 +73,14 @@ interface EditorWorkspaceProps {
 - Desktop Minimum-size Guard、Panel Error Boundary、Engine Retry
 - Playground 当前默认 Leafer，可选择 Fabric 和可选 WASM；浏览器测试入口需按实际参数校验
 - Image/Mask Brush 工具及 Masks/Channels/Adjustments 面板基础
+- History Panel：完整时间线、任意一步跳转、已撤销项回放与合并徽标
+- Application Menu（Edit/Select/Image/Layer/View）与统一 Action Registry；Host 可用 `showMenuBar` / `actionRegistry` 覆盖
 
 ## 尚未实现或不完整
 
-- Application Menu
+- Command Palette；快捷键仍直连 context，未由 `ActionDescriptor.shortcut` 派生
 - Mask 叠加/强度、独立编辑子会话及正式 Rust 文件输出闭环
 - 完整 Crop/Mosaic/其他滤镜和高级交互
-- History Panel；事务基础和所有 UI 手势合并需分别验收
 - Panel 自由拖拽与 Floating
 - Mobile 与 Tablet Layout
 - 产品 Persistence、Asset、AI 和 Telemetry Service

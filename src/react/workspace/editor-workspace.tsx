@@ -10,6 +10,7 @@ import { useWorkspaceLayout } from '../layout/use-workspace-layout.js'
 import { MemoryLayoutStorage } from '../layout/memory-layout-storage.js'
 import { LocalStorageLayoutStorage, resolveLocalStorage } from '../layout/local-storage-layout-storage.js'
 import type { LayerActionsMenuConfig } from '../plugins/builtin/layer-actions-menu.js'
+import type { ActionRegistry } from '../actions/index.js'
 import { ReactPluginHost } from '../plugins/react-plugin-host.js'
 import type { PanelDefinition, ReactEditorPlugin, ToolPresentationDefinition } from '../plugins/types.js'
 import { createMoveToolPlugin } from '../plugins/builtin/move-tool.js'
@@ -30,6 +31,7 @@ import { createApngPanelPlugin } from '../plugins/builtin/apng-panel.js'
 import { createAdjustmentsPanelPlugin } from '../plugins/builtin/adjustments-panel.js'
 import { createMasksPanelPlugin } from '../plugins/builtin/masks-panel.js'
 import { createChannelsPanelPlugin } from '../plugins/builtin/channels-panel.js'
+import { createHistoryPanelPlugin } from '../plugins/builtin/history-panel.js'
 import { EditorSessionProvider } from '../session/editor-session-provider.js'
 import { useEditor } from '../editor/editor-context.js'
 import { useEditorSession } from '../session/editor-session-context.js'
@@ -72,6 +74,21 @@ export interface EditorWorkspaceProps {
    * 用户无法判断哪个才是"正确"的那个。
    */
   showExportControls?: boolean
+  /**
+   * 是否显示顶部 Application Menu，默认显示。
+   *
+   * 与 `showExportControls` 同一条纪律：Host 若自建全局菜单就传 `false`，
+   * 否则同一个动作会出现两个入口。
+   */
+  showMenuBar?: boolean
+  /** 菜单读取的动作注册表；缺省是内置注册表（Host 可注入自己的动作）。 */
+  actionRegistry?: ActionRegistry
+  /**
+   * 菜单动作失败的上报出口。
+   *
+   * 不暴露的话 Host 只能看 console：自己接的日志、toast、诊断面板都收不到动作失败。
+   */
+  onActionError?(error: unknown, actionId: string): void
   layoutStorage?: LayoutStorage
   className?: string
   theme?: 'dark' | 'light'
@@ -126,6 +143,9 @@ function ShellConnector({
   onActiveToolChange,
   hiddenPanelIds,
   showExportControls,
+  showMenuBar,
+  actionRegistry,
+  onActionError,
   layerMenu,
 }: {
   host: ReactPluginHost
@@ -147,6 +167,12 @@ function ShellConnector({
   onActiveToolChange?(toolId: string | null): void
   hiddenPanelIds?: readonly string[]
   showExportControls?: boolean
+  /** 是否显示顶部 Application Menu（缺省显示）。 */
+  showMenuBar?: boolean
+  /** 菜单动作注册表（缺省内置）。 */
+  actionRegistry?: ActionRegistry
+  /** 菜单动作失败的上报出口。 */
+  onActionError?(error: unknown, actionId: string): void
   /**
    * 画布右键菜单的裁剪配置。
    *
@@ -194,6 +220,9 @@ function ShellConnector({
       initialViewport={initialViewport}
       onViewportChange={onViewportChange}
       {...(showExportControls === undefined ? {} : { showExportControls })}
+      {...(showMenuBar === undefined ? {} : { showMenuBar })}
+      {...(actionRegistry === undefined ? {} : { actionRegistry })}
+      {...(onActionError === undefined ? {} : { onActionError })}
       {...(layerMenu === undefined ? {} : { layerMenu })}
     />
   )
@@ -205,6 +234,9 @@ export function EditorWorkspace({
   plugins,
   builtinPluginOptions,
   showExportControls,
+  showMenuBar,
+  actionRegistry,
+  onActionError,
   layoutStorage,
   className,
   theme,
@@ -319,6 +351,7 @@ export function EditorWorkspace({
       createAdjustmentsPanelPlugin(),
       createMasksPanelPlugin(),
       createChannelsPanelPlugin(),
+      createHistoryPanelPlugin(),
     ]
     void h.start([...builtin, ...(plugins ?? [])])
     return () => {
@@ -375,6 +408,9 @@ export function EditorWorkspace({
                 initialViewport={viewportSessions[activeDocument.id]}
                 onViewportChange={rememberViewport}
                 {...(showExportControls === undefined ? {} : { showExportControls })}
+                {...(showMenuBar === undefined ? {} : { showMenuBar })}
+                {...(actionRegistry === undefined ? {} : { actionRegistry })}
+                {...(onActionError === undefined ? {} : { onActionError })}
                 {...(layersMenu === undefined ? {} : { layerMenu: layersMenu })}
                 onEngineReady={onEngineReady}
                 onActiveToolChange={onActiveToolChange}

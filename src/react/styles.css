@@ -6,6 +6,11 @@
   --canvasforge-line: #3a3d40;
   --canvasforge-text: #e8e5df;
   --canvasforge-muted: #99958d;
+  /*
+   * 菜单里的快捷键提示：暗色主题下与 muted 同值——比 muted 更深会让 hover 到
+   * surface-2 (#292c2f) 时掉到约 3.9:1，不到 AA；浅色主题在下面单独覆盖成 #666666。
+   */
+  --canvasforge-hint: #99958d;
   --canvasforge-accent: #e0523d;
   --canvasforge-tool-rail: 48px;
   --canvasforge-options-height: 42px;
@@ -55,6 +60,7 @@
 .canvasforge-layers-panel,
 .canvasforge-adjustments-panel,
 .canvasforge-masks-panel,
+.canvasforge-history-panel,
 .canvasforge-png-metadata,
 .canvasforge-apng-panel {
   scrollbar-width: thin;
@@ -219,6 +225,137 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
+}
+
+/*
+ * 顶部应用菜单。
+ *
+ * 菜单条与参数栏是两层工具栏，靠底色与一条分隔线区分；菜单浮层必须能盖住
+ * 画布与 dock。画布里的浮层（裁切框 6、蒙版笔刷预览 8）不是菜单条的子节点，
+ * 它们和菜单条在同一层叠上下文里比较，所以 9 能盖住画布；而确认遮罩自身 z-index 是 10，
+ * 却嵌在 fixed、z-index 1000 的蒙版编辑弹窗里（自成层叠上下文）——菜单条低于它是
+ * 靠 9 < 1000，不是 9 < 10。
+ */
+.canvasforge-menu-bar {
+  position: relative;
+  z-index: 9;
+  flex: 0 0 auto;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+  background: var(--canvasforge-surface-1);
+  border-bottom: 1px solid var(--canvasforge-line);
+  font-size: 11px;
+}
+
+.canvasforge-menu {
+  position: relative;
+  display: flex;
+}
+
+/*
+ * 前缀 .canvasforge-editor-workspace 不能省：工作台通用的
+ * `.canvasforge-editor-workspace button` 是 (0,1,1)，裸类选择器 (0,1,0) 赢不了——
+ * 菜单按钮会带着通用按钮的边框和底色出现，菜单条看上去像一排方框。
+ */
+.canvasforge-editor-workspace .canvasforge-menu-button {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--canvasforge-text);
+  font: inherit;
+  cursor: default;
+}
+
+/*
+ * 必须带上 .canvasforge-menu-bar：通用 hover 规则是 (0,3,1)——:not() 会把它参数里的
+ * :disabled 也算进去——只有 (0,3,0) 的选择器赢不了它，浅色主题 hover 会掉进写死的深底
+ * #34383c，配 #1a1a1a 文字约 1.3:1，几乎读不出来。
+ */
+.canvasforge-editor-workspace .canvasforge-menu-bar .canvasforge-menu-button:hover,
+.canvasforge-editor-workspace .canvasforge-menu-bar .canvasforge-menu-button[aria-expanded='true'] {
+  background: var(--canvasforge-surface-2);
+}
+
+/*
+ * 焦点环同理要赢过 (0,2,1) 的通用 :focus-visible：否则 outline-offset 取全局的 +1px，
+ * 在 overflow-y:auto 的浮层里首/末项的环会被滚动边缘裁掉一半。
+ */
+.canvasforge-editor-workspace .canvasforge-menu-button:focus-visible,
+.canvasforge-menu-popover .canvasforge-menu-item:focus-visible {
+  outline: 2px solid var(--canvasforge-accent);
+  outline-offset: -1px;
+}
+
+.canvasforge-menu-popover {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 20;
+  min-width: 208px;
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--canvasforge-surface-0);
+  border: 1px solid var(--canvasforge-line);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+}
+
+.canvasforge-menu-popover .canvasforge-menu-item {
+  /* 桌面菜单不是按钮：不跟随工作台通用的 button { cursor: pointer } 与 :disabled 的 not-allowed。 */
+  cursor: default;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--canvasforge-text);
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.canvasforge-menu-popover .canvasforge-menu-item:not(:disabled):hover {
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-menu-popover .canvasforge-menu-item:disabled {
+  color: var(--canvasforge-muted);
+  opacity: 0.7;
+}
+
+.canvasforge-menu-popover .canvasforge-menu-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.canvasforge-menu-popover .canvasforge-menu-item-shortcut {
+  flex: 0 0 auto;
+  /*
+   * 快捷键提示是 11px 的可见文本（不是纯装饰），要过 WCAG AA 4.5:1。
+   * 深色主题的 muted 够用，浅色主题里 #888 配白底只有 ~3.5:1，所以单独给一个提示色。
+   */
+  color: var(--canvasforge-hint);
+  font-variant-numeric: tabular-nums;
+}
+
+.canvasforge-menu-popover .canvasforge-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--canvasforge-line);
 }
 
 .canvasforge-context-options {
@@ -886,7 +1023,8 @@
 .canvasforge-channels-panel,
 /* FIX-PANEL-SCROLL：独立面板同样必须是自身滚动容器，否则内容被泊位裁掉。 */
 .canvasforge-png-metadata,
-.canvasforge-apng-panel {
+.canvasforge-apng-panel,
+.canvasforge-history-panel {
   flex: 1;
   min-height: 0;
   min-width: 0;
@@ -1548,6 +1686,113 @@
   outline-offset: -2px;
 }
 
+/* History Panel */
+.canvasforge-history-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/*
+ * 空态说明与「初始状态」行会同时出现：说明本身不抢高度，否则会把唯一可点的那一行
+ * 顶到面板底部，看起来像布局错位（面板根已经是滚动容器，列表自己再滚一层）。
+ */
+.canvasforge-history-panel > .canvasforge-placeholder-text {
+  flex: none;
+  margin: 0;
+}
+
+.canvasforge-history-error {
+  flex: none;
+  margin: 0 4px 4px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--canvasforge-surface-1);
+  color: var(--canvasforge-accent);
+  font-size: 11px;
+}
+
+.canvasforge-history-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  /* 滚动条属性不继承：真正滚动的是这一层列表，样式必须写在这里，不能只给面板根。 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(153, 149, 141, 0.52) transparent;
+}
+
+.canvasforge-history-item {
+  display: flex;
+}
+
+.canvasforge-history-entry {
+  /*
+   * 一行 = 一个可跳转状态。整行可点而不是只点文字：
+   * History 面板的点击区域要够大，扫一眼就能回退到任意一步。
+   */
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--canvasforge-text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.canvasforge-history-entry:hover {
+  background: var(--canvasforge-surface-2);
+}
+
+.canvasforge-history-entry:focus-visible {
+  outline: 1px solid var(--canvasforge-accent);
+  outline-offset: -1px;
+}
+
+.canvasforge-history-entry[data-active='true'] {
+  background: var(--canvasforge-surface-3);
+  box-shadow: inset 2px 0 0 var(--canvasforge-accent);
+}
+
+/* 已撤销的 entry 仍然可点（重放），所以只降对比度，不禁用。 */
+.canvasforge-history-entry.is-undone {
+  color: var(--canvasforge-muted);
+}
+
+.canvasforge-history-entry.is-undone:hover {
+  color: var(--canvasforge-text);
+}
+
+.canvasforge-history-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvasforge-history-merge {
+  flex: none;
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--canvasforge-surface-1);
+  color: var(--canvasforge-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+
 /* Properties Panel */
 .canvasforge-properties-panel {
   display: flex;
@@ -1992,6 +2237,7 @@ button.canvasforge-property-input {
   --canvasforge-line: #d0d0d0;
   --canvasforge-text: #1a1a1a;
   --canvasforge-muted: #888888;
+  --canvasforge-hint: #666666;
   --canvasforge-accent: #e0523d;
 }
 

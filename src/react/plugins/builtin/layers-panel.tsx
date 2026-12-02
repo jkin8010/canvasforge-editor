@@ -1255,6 +1255,9 @@ function LayersPanelInternal(_: PanelProps): React.ReactNode {
                 key={maskEditorDocument.id}
                 engineFactory={editor.engineFactory}
                 plugins={MASK_EDITOR_PLUGINS}
+                /* 子文档没有文档级菜单动作：内嵌工作台若带菜单栏，会出现"撤销的是哪个文档"
+                   这类无解问题，也会盖住弹窗自己的按钮行。 */
+                showMenuBar={false}
                 layoutStorage={maskEditorLayoutStorage}
                 processor={maskEditorMode === 'raster' ? maskEditorProcessor : undefined}
                 document={maskEditorDocument}
