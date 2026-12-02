@@ -12,7 +12,7 @@ import {
   type RgbaImage,
   type WandAssetResolver,
 } from '../selection/selection-wand.js'
-import { resolveClippingBase } from './clipping.js'
+import { resolveClippingBase } from '../../core/layers/clipping.js'
 
 export const CLIPPING_RASTER_MAX_PIXELS = 16 * 1024 * 1024
 export const CLIPPING_RASTER_MAX_DIMENSION = 4096

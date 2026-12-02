@@ -47,8 +47,8 @@ import {
   layerDocumentMatrix,
   layerLocalMatrix as sharedLayerLocalMatrix,
   projectMaskIntoLeafSpace,
-} from './mask-projection.js'
-import { resolveClippingBase } from '../clipping/clipping.js'
+} from '../../core/layers/mask-projection.js'
+import { resolveClippingBase } from '../../core/layers/clipping.js'
 
 export interface RgbaImage {
   readonly width: number

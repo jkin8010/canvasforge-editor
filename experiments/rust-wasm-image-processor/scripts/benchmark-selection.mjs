@@ -103,7 +103,8 @@ function isMissingArtifact(error) {
   const code = error?.code
   if (code === 'ERR_MODULE_NOT_FOUND' || code === 'ENOENT') return true
   const message = error instanceof Error ? error.message : String(error ?? '')
-  return message.includes('/generated/rust_wasm_processor')
+  // Windows 的错误消息里是反斜杠路径：先归一化再比，否则会漏判成「非产物缺失」。
+  return message.replace(/\\/g, '/').includes('/generated/rust_wasm_processor')
 }
 
 let generated
@@ -139,8 +140,13 @@ function measure(run) {
   let best = Number.POSITIVE_INFINITY
   for (let index = 0; index < RUNS; index += 1) {
     const started = performance.now()
-    output = run()
-    best = Math.min(best, performance.now() - started)
+    const candidate = run()
+    const elapsed = performance.now() - started
+    // 保留最快那次的输出：ms 与 checksum 必须描述同一次执行，否则结果不可复现。
+    if (elapsed < best) {
+      best = elapsed
+      output = candidate
+    }
   }
   return { ms: best, output }
 }

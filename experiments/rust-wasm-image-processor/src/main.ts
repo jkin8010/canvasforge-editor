@@ -26,7 +26,9 @@ const DEMO_EXPORT_NAME = 'rust-wasm-smoke.png'
 const loadFacade = facadeMode === 'wasm'
   ? createRustWasmLoader(async () => {
       // 以本模块为锚点解析产物路径，避免相对路径随页面 URL 深度漂移。
-      const modulePath = new URL('../generated/rust_wasm_processor.js', import.meta.url).href
+      // @vite-ignore 同样要挡住 new URL 的静态改写：否则产物会被发射成 dist/assets/ 里的哈希副本，
+      // 它内部的 wasm 相对路径就指向不存在的文件，只有生产构建会坏。
+      const modulePath = new URL(/* @vite-ignore */ '../generated/rust_wasm_processor.js', import.meta.url).href
       return await import(/* @vite-ignore */ modulePath) as unknown as RustWasmModule
     })
   : undefined

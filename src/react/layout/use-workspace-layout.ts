@@ -197,7 +197,7 @@ export function useWorkspaceLayout(
     } catch (cause) {
       reportSaveFailure(cause)
     }
-  }, [storage])
+  }, [reportSaveFailure, storage])
 
   return {
     layout,

@@ -1,6 +1,6 @@
 import type { EditorDocument } from '../../core/index.js'
 import type { DocumentPatch } from '../../engine/types.js'
-import { applyAffine2D, layerLocalMatrix } from '../selection/mask-projection.js'
+import { applyAffine2D, layerLocalMatrix } from '../../core/layers/mask-projection.js'
 
 /**
  * E5-PNGTRIM-01：把 Rust `trim_png_bounds` 结果映射到图像图层的补丁。
