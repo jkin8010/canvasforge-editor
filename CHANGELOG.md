@@ -6,7 +6,13 @@
 
 ## [Unreleased]
 
-_（暂无）_
+### Changed
+
+- 发布通道改回 npm 的 `latest`：此前 `.github/workflows/release.yml` 把带 `-alpha` 的版本一律发到
+  `alpha` dist-tag，`latest` 就停在第一次发布会（0.1.0-alpha）上——npmjs.com 的包页面、裸
+  `npm install @jkin8010/canvasforge-editor` 和页面上的 README 全部跟随 `latest`，于是长期显示 /
+  安装旧版本。现在默认发 `latest`（预发布身份由版本号里的 `-alpha` 表达），`workflow_dispatch`
+  保留 `dist_tag` 输入用于一次性发到独立通道。`tests/meta/release-workflow.test.ts` 钉住该策略。
 
 ## [0.4.0-alpha] - 2026-12-02
 

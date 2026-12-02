@@ -37,6 +37,13 @@ pnpm add @jkin8010/canvasforge-editor
 React and React DOM are peer dependencies (`>=18.3 <20`) supplied by the host.
 Building and tooling require Node.js 20+.
 
+Releases follow npm's `latest` dist-tag, so the command above installs the newest build even while the
+version still carries a `-alpha` suffix. Pin an exact version when you need reproducibility:
+
+```bash
+pnpm add @jkin8010/canvasforge-editor@0.4.0-alpha
+```
+
 ## Quick start
 
 ```tsx
