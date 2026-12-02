@@ -47,7 +47,10 @@ Integration Plugin 拥有 API Client、Authentication、Retry Policy 和相关 U
 
 当前 React Presentation Registry 支持 Tool 和 Panel。Tool 提供 ID、Label、Icon、Order 与可选 Options Component；Panel 提供 ID、Title、Component、Default Dock 与尺寸约束。
 
-已内置 Move、Text、Shape Tool Presentation，以及 Layers、Properties Panel。完整 Core Tool Registry、Action Registry、Menu、Shortcut 与 Serializer Contribution 仍待实现或扩展。
+已内置 Move、Text、Shape Tool Presentation，以及 Layers、Properties Panel。Action Registry、Application Menu
+与快捷键分发已由 `src/react/actions` 与 `src/react/workspace/menu-bar.tsx` 提供（0.3.0-alpha），
+插件可通过 `actionRegistry` 注入自己的动作。完整 Core Tool Registry、Serializer Contribution
+与 Tool/Panel 的动态 Contribution 仍待实现或扩展。
 
 ## 失败隔离
 

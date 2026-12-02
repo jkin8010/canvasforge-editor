@@ -10,10 +10,11 @@
 ## 0.1.0-alpha（已发布，2026-12-01）
 
 Canonical Document、Engine Contract、Leafer 适配、CommandManager / Undo / Redo、React Workspace、
-Mask 与 WASM 处理器、`.mopng` 容器、Agent Bridge v1、MCP 六个工具组、APNG / GIF / WebP 导出。
+Mask 与 WASM 处理器、`.mopng` 容器、Agent Bridge v1、MCP 六个工具组（document / layer / asset / render /
+action / proposal，共 16 个工具，清单见 `docs/mcp.md`）、APNG / GIF / WebP 导出。
 详见 `CHANGELOG.md`。
 
-## 0.2.0-alpha（已发布，2026-12-01）
+## 0.2.0-alpha（已交付，随 0.3.0-alpha 一并发布）
 
 主题：**编辑历史从"能撤销"变成"能看清、能跳转、能合并"**。
 
@@ -29,7 +30,11 @@ Mask 与 WASM 处理器、`.mopng` 容器、Agent Bridge v1、MCP 六个工具�
 合并窗口默认 `DEFAULT_HISTORY_MERGE_WINDOW_MS = 800`，可用 `HistoryManagerOptions { now, mergeWindowMs }` 覆盖
 （测试用它把时间钉死，生产代码走默认值）。
 
-## 0.3.0-alpha（本次迭代）
+版本说明：0.2.0-alpha **没有独立 tag，也没有单独上 npm**。它在 0.3.0-alpha 发布时一并上线，
+npm 版本序列是 0.1.2-alpha → 0.3.0-alpha。原因见 `CHANGELOG.md` 里 0.2.0-alpha 标题下的说明——
+这批能力与 0.3.0 的菜单/动作注册表在同一批分支上，分开打 tag 会得到两个内容重叠的发行版。
+
+## 0.3.0-alpha（已发布，2026-12-02）
 
 主题：**动作只有一份定义——菜单、快捷键与宿主扩展都读同一张表**。
 
@@ -49,18 +54,30 @@ Mask 与 WASM 处理器、`.mopng` 容器、Agent Bridge v1、MCP 六个工具�
 刻意不做：**File 菜单**。文档生命周期（新建/打开/保存/导出）属于 Host，编辑器只提供动作与面板，
 不替宿主编排流程——这与 `automation-boundary.md` 的职责划分一致。
 
+已知遗留（不在本版范围，已排进 0.4）：`editor-provider.tsx` 的 Ctrl+Z / Delete 等键位仍直接调 context，
+未由 `ActionDescriptor.shortcut` 派生；图层右键菜单仍是独立实现，未接 `ActionRegistry`；
+Command Palette 未做。
+
 ## 0.4.0-alpha（计划，未实现）
 
-按文档既有缺口排序，不改变已冻结契约：
+按文档既有缺口排序，不改变已冻结契约。快捷键分发本身已在 0.3 交付，0.4 要做的是把键位表收回注册表：
 
-1. **Command Palette** 与快捷键分发：目前快捷键仍直连 context，尚未由 `ActionDescriptor.shortcut` 派生。
-2. **Mask / 贴图的独立 HistoryScope**：`scoped-history.md` 目标规范，目前与文档编辑同栈。
-3. **持久化与 Asset 插件**（产品级 Persistence / Asset Service）。
-4. **Panel 自由拖拽与 Floating**、Mobile/Tablet Layout。
-5. **导出前 Rust 预览**（render-parity 方案 3.2）。
+1. **Command Palette**：动作已由同一份 registry 驱动，缺唤起入口、模糊搜索与最近使用排序。
+2. **键位表派生**：`editor-provider.tsx` 的 Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y / Delete 迁到
+   `ActionDescriptor.shortcut` 驱动的分发器，删掉两处并行维护的键位表。
+3. **Context Menu 归并**：图层右键菜单改用 `ActionRegistry`，与菜单栏共用门禁与禁用理由。
+4. **Mask / 贴图的独立 HistoryScope**：Mask 精修参数草稿已有子栈（`masks-panel.tsx`），
+   还要接像素编辑、贴图会话与 `EditorProvider` 的子 History 路由。
+5. **Typing / Brush Stroke 的手势合并**：Transform 已按合并键自动合并，文本输入与画笔仍是一笔一条 entry。
+6. **持久化与 Asset 插件**（产品级 Persistence / Asset Service）。
+7. **Panel 自由拖拽与 Floating**、Mobile/Tablet Layout。
+8. **导出前 Rust 预览**（render-parity 方案 3.2）。
 
 ## 待澄清（未排期）
 
 - ~~`apng-animation-editor.md` 标为「目标规范」~~：已在 0.3.0 对齐为「已实现」，并在文中标出仍属计划的 pivot sidecar 与局部帧优化。
 - MCP 侧 `editor_export_apng` 与形状/文本图层渲染：`docs/mcp.md`「尚未提供」。
 - `local-warp-and-agent-edit.md` 的 WARP-04（AI 候选 + Mask 限定 E2E）与 Rust 侧 `edgeMode: transparent`。
+- 文档仍列为缺口、但尚未进版本计划：完整 Crop / Mosaic / 滤镜流程（`react-workspace.md`）、
+  文档级导出与异步任务一致性（`overview.md`）、Mask 叠加/强度与正式 Rust 文件输出闭环。
+  这些是产品流程，需要先定交互再做，不进 0.4。

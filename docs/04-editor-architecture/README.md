@@ -7,18 +7,20 @@
 本目录描述编辑器的技术边界与实现状态。凡标注「已实现」的条目，都能在代码与测试中找到对应；
 标注「目标」的条目是设计意图，不以文档为完成证据。
 
+下表状态必须与每篇文档开头的「状态」行一致；两者不一致时以子文档与代码为准，并回改本表。
+
 ## 全局视图
 
 | 文档 | 状态 | 内容 |
 | --- | --- | --- |
-| [总体架构](overview.md) | 已实现 | 分层、依赖方向与模块职责 |
+| [总体架构](overview.md) | 部分实现 | 分层、依赖方向与模块职责；未完成项见该文「尚未完成」 |
 | [Canonical Document Model](document-model.md) | 已实现 | `EditorDocument`、Revision、事务语义 |
 | [Engine Contract](engine.md) | 已实现 | 引擎适配边界与共享 Contract Test Suite |
-| [Plugin](plugin.md) | 已实现 | Typed Service Token、生命周期与 Host Plugin |
-| [React Workspace](react-workspace.md) | 已实现 | 工作台、Dock、面板与布局持久化 |
+| [Plugin](plugin.md) | 部分实现 | Typed Service Token 与生命周期已实现；Tool/Serializer Contribution 待补 |
+| [React Workspace](react-workspace.md) | 部分实现 | 工作台、Dock 与布局持久化；Menu/Panel 缺口见该文 |
 | [I18n 架构](i18n-architecture.md) | 已实现 | 语言协商、bundle 组织与文案约束 |
-| [Scoped History](scoped-history.md) | 已实现 | 作用域编辑历史与撤销粒度 |
-| [Command](command.md) | 已实现 | 命令、幂等与快捷键绑定 |
+| [Scoped History](scoped-history.md) | 部分实现 | Mask 精修参数草稿已有独立子栈；变形/贴图与 Provider 路由待接 |
+| [Command](command.md) | 部分实现 | 命令、合并、跳转与 Action Registry 已落地；手势合并与 Conflict Policy 待做 |
 | [Application Menu 与 Action Registry](../02-information-architecture/menu.md) | 已实现 | 五菜单、动作注册表与键盘模型 |
 
 ## 像素与导出
@@ -26,10 +28,10 @@
 | 文档 | 状态 | 内容 |
 | --- | --- | --- |
 | [Rust/WASM Processor 架构](rust-wasm-image-processor-architecture.md) | 已实现 | 处理器协议、错误模型与产物生成 |
-| [Rust/WASM 复用架构](rust-wasm-reuse-architecture.md) | 已实现 | 同一套算法在浏览器外复用的边界 |
-| [Image Composition Contract](image-composition-contract.md) | 已实现 | Mask、合成与导出的像素契约 |
+| [Rust/WASM 复用架构](rust-wasm-reuse-architecture.md) | 拟议基线 | 同一套算法在浏览器外复用的边界 |
+| [Image Composition Contract](image-composition-contract.md) | 目标规范 | Mask、合成与导出的像素契约；Adapter/Processor 待按此统一 |
 | [渲染一致性](render-parity.md) | 部分实现 | 预览与导出两条光栅化路径的差异来源 |
-| [HDR 管线契约](hdr-pipeline-contract.md) | 已实现 | 16-bit PNG 的读入、保留与降位规则 |
+| [HDR 管线契约](hdr-pipeline-contract.md) | 契约冻结 | 16-bit PNG 的读入、保留与降位规则；实现分批推进 |
 | [PNG 兼容矩阵](png-compatibility-matrix.md) | 已实现 | 各类 PNG 变体的支持情况 |
 | [APNG 动画编辑器](apng-animation-editor.md) | 已实现 | 帧、时间轴、对齐与导出 |
 | [局部网格变形与 Agent 编辑](local-warp-and-agent-edit.md) | 部分实现 | 网格变形与候选结果确认流程 |
