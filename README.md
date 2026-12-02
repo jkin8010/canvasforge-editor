@@ -61,7 +61,7 @@ export function App() {
 You can also consume a fixed Git tag or commit without any private registry:
 
 ```bash
-pnpm add github:jkin8010/canvasforge-editor#v0.3.1-alpha
+pnpm add github:jkin8010/canvasforge-editor#v0.4.0-alpha
 ```
 
 ## Entry points

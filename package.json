@@ -1,6 +1,6 @@
 {
   "name": "@jkin8010/canvasforge-editor",
-  "version": "0.3.1-alpha",
+  "version": "0.4.0-alpha",
   "description": "Engine-agnostic, headless-first React image editor core: canonical document model, Leafer adapter, Rust/WASM pixel pipeline, typed agent bridge and MCP boundary",
   "keywords": [
     "image-editor",

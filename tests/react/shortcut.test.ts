@@ -1,7 +1,7 @@
 // 0.3.0-alpha：快捷键文本格式化与平台探测。
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { detectShortcutPlatform, formatAriaShortcut, formatShortcut, matchesShortcut } from '../../src/react/actions/shortcut.js'
+import { detectShortcutPlatform, formatAriaShortcut, formatShortcut, matchesActionShortcut, matchesShortcut } from '../../src/react/actions/shortcut.js'
 
 /** 只给 matchesShortcut 需要的字段，其余按"没按"处理。 */
 function key(overrides: Partial<{ key: string; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }> = {}) {
@@ -117,6 +117,31 @@ describe('matchesShortcut', () => {
     // ⌃⌘Z 是系统级重做：当作 ⌘Z 执行会撤销用户没预期的东西。
     expect(matchesShortcut({ key: 'z', mod: true }, key({ metaKey: true, ctrlKey: true }), 'mac')).toBe(false)
     expect(matchesShortcut({ key: 'z', mod: true }, key({ metaKey: true, ctrlKey: true }), 'other')).toBe(false)
+  })
+})
+
+describe('matchesActionShortcut', () => {
+  /** 重做：主键位 ⇧⌘Z，备用 Ctrl+Y（Windows 肌肉记忆）。 */
+  const redo = {
+    shortcut: { key: 'z', mod: true, shift: true },
+    aliases: [{ key: 'y', mod: true }],
+  }
+
+  it('matches the primary shortcut and every alias', () => {
+    expect(matchesActionShortcut(redo, key({ key: 'z', shiftKey: true, ctrlKey: true }), 'other')).toBe(true)
+    expect(matchesActionShortcut(redo, key({ key: 'y', ctrlKey: true }), 'other')).toBe(true)
+    expect(matchesActionShortcut(redo, key({ metaKey: true, key: 'y' }), 'mac')).toBe(true)
+  })
+
+  it('does not treat an alias as a prefix of the primary', () => {
+    // ⌘Y 不该命中撤销（⌘Z），否则同一个动作在两条路径上有两种语义。
+    expect(matchesActionShortcut(redo, key({ metaKey: true, key: 'z' }), 'mac')).toBe(false)
+    expect(matchesActionShortcut({ shortcut: { key: 'z', mod: true } }, key({ metaKey: true, key: 'y' }), 'mac')).toBe(false)
+  })
+
+  it('falls back to the primary when aliases are absent or empty', () => {
+    expect(matchesActionShortcut({ shortcut: { key: 'a', mod: true } }, key({ key: 'a', ctrlKey: true }), 'other')).toBe(true)
+    expect(matchesActionShortcut({ shortcut: { key: 'a', mod: true }, aliases: [] }, key({ key: 'b', ctrlKey: true }), 'other')).toBe(false)
   })
 })
 

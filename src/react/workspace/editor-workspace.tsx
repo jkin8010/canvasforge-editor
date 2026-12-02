@@ -396,6 +396,8 @@ export function EditorWorkspace({
               onDocumentChange={rememberDocument}
               onApplyPatchesReady={onApplyPatchesReady}
               {...(warpCandidateProvider ? { warpCandidateProvider } : {})}
+              {...(actionRegistry === undefined ? {} : { actionRegistry })}
+              {...(onActionError === undefined ? {} : { onActionError })}
             >
                 <VideoImportHost />
               <ShellConnector

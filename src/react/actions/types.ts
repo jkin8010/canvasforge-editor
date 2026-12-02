@@ -32,6 +32,14 @@ export interface ActionDescriptor {
   readonly group: ActionGroup
   readonly shortcut?: ActionShortcut
   /**
+   * 备用键位：只参与分发，不参与渲染。
+   *
+   * 同一个动作在不同平台/肌肉记忆下可能有两个按法（重做在 macOS 是 ⇧⌘Z、在 Windows 是 Ctrl+Y）。
+   * 菜单右侧只能显示一个提示，但分发器必须认出全部；写成两个动作会让菜单出现两行同样的项，
+   * 也违反「一个操作只出现在一处」的信息架构约束。
+   */
+  readonly aliases?: readonly ActionShortcut[]
+  /**
    * 不可用时的理由 key。
    *
    * 灰掉的项必须能解释为什么点不动（docs/04-editor-architecture/gap-handling-policy.md：

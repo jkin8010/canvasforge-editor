@@ -129,6 +129,8 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       labelKey: 'editor.action.redo',
       group: 'edit',
       shortcut: { key: 'z', mod: true, shift: true },
+      /* Ctrl+Y 是 Windows 侧的肌肉记忆：菜单只显示主键位，但分发器也要认得它。 */
+      aliases: [{ key: 'y', mod: true }],
       disabledReasonKey: NO_REDO_HISTORY,
       isEnabled: (context) => context.history.canRedo,
       run: (context) => context.redo(),
