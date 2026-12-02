@@ -153,6 +153,8 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
     inheritedOpacity = 1,
     inheritedVisible = true,
   ): Promise<void> {
+    // 登记表按 `document.layers` 的记录键存：applyNativeTransforms 用 patch.path[1]（记录键）查表，
+    // JSON 里的 id 字段可能与记录键不一致，用它当 key 会让变换落到别的图层上。
     for (const layerId of layerIds) {
       const layer = document.layers[layerId]
       if (!layer) continue
@@ -165,9 +167,6 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
       const width = Math.max(1, numberValue(size.width, 1) * numberValue(transform.scaleX, 1))
       const height = Math.max(1, numberValue(size.height, 1) * numberValue(transform.scaleY, 1))
       const name = typeof layer.name === 'string' ? layer.name : layerId
-      // 登记表按 `document.layers` 的记录键存：applyNativeTransforms 用 patch.path[1]（记录键）查表，
-      // JSON 里的 id 字段可能与记录键不一致，用它当 key 会让变换落到别的图层上。
-      const nativeId = layerId
 
       if (layer.type === 'group') {
         const children = Array.isArray(layer.childIds)
@@ -194,7 +193,7 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
             ? { scale: Math.min(width / assetWidth, height / assetHeight) * 100 }
             : {}),
         })
-        this.rememberNativeLayer(nativeId, result)
+        this.rememberNativeLayer(layerId, result)
         await this.applyLayerState(result, layer, opacity)
         await this.applyLayerTransform(result, layer)
         continue
@@ -211,7 +210,7 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
           ...(layer.radius ? { radius: layer.radius } : {}),
           name,
         })
-        this.rememberNativeLayer(nativeId, result)
+        this.rememberNativeLayer(layerId, result)
         await this.applyLayerState(result, layer, opacity)
         await this.applyLayerTransform(result, layer)
         continue
@@ -228,7 +227,7 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
           color: toPhotoCraftColor(layer.fill),
           name,
         })
-        this.rememberNativeLayer(nativeId, result)
+        this.rememberNativeLayer(layerId, result)
         await this.applyLayerState(result, layer, opacity)
         await this.applyLayerTransform(result, layer)
       }
@@ -547,5 +546,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function numberValue(value: unknown, fallback = 0): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+  if (typeof value === 'number') return Number.isFinite(value) ? value : fallback
+  // canvas 记录是 JSON：宿主完全可能把尺寸写成 "800"。数字串按数值认，其余一律退默认值。
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value)
+    return Number.isFinite(parsed) ? parsed : fallback
+  }
+  return fallback
 }

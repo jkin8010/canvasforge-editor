@@ -122,16 +122,21 @@ export function layerLocalMatrix(
  */
 export function layerDocumentMatrix(document: EditorDocument, layerId: string): Affine2D {
   const chain: EditorLayer[] = []
+  // 记的是**查找键**而不是 `layer.id`：外部补丁写出的文档可以让 id 与 layers 的键不一致，
+  // 只按 id 去重会漏掉键级环，loop 照样无限增长。
   const seen = new Set<string>()
-  let current: EditorLayer | undefined = document.layers[layerId]
-  while (current) {
+  let key: string | undefined = layerId
+  while (key !== undefined) {
     // parentId 成环（外部补丁可以直接写出这种文档）会让这个 loop 无限增长：
     // 返回 identity 是「无有效变换」的保守取值，优先保证不挂死；矩阵本身无法承载
     // 「文档非法」这个信息，诊断交给 `tests/meta` 的文档校验与宿主自己的补丁校验。
-    if (seen.has(current.id)) return IDENTITY_AFFINE
-    seen.add(current.id)
+    if (seen.has(key)) return IDENTITY_AFFINE
+    seen.add(key)
+    const current: EditorLayer | undefined = document.layers[key]
+    // 悬空 parentId（父层已删）沿用旧语义：链到此为止，用已收集到的祖先矩阵。
+    if (!current) break
     chain.unshift(current)
-    current = current.parentId ? document.layers[current.parentId] : undefined
+    key = current.parentId ?? undefined
   }
   let matrix = IDENTITY_AFFINE
   let parentOrigin = { x: 0, y: 0 }
@@ -193,7 +198,7 @@ export function createLayerMaskProjection(input: MaskProjectionInput): MaskProje
 
 /**
  * 把组蒙版像素重采样到叶层像素空间（最近邻，纯函数；渲染侧用 canvas 双线性并从同一矩阵）。
- * 返回的位图与 `maskImages[layerId]` 的口径一致：
+ * 返回的位图与 `maskImages[layerId]` 的口径一致：8-bit 非预乘 RGBA，越界采样保持全透明。
  */
 export function projectMaskIntoLeafSpace(projection: MaskProjection, mask: PillowImage): PillowImage {
   const { leafWidth, leafHeight } = projection

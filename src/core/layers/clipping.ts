@@ -20,17 +20,41 @@ function siblings(document: EditorDocument, parentId: string | null): readonly s
   return parent?.type === 'group' ? parent.childIds : []
 }
 
-/** 同父级绘制顺序中紧邻下方（数组前一项）的可见图层。 */
+interface SiblingLookup {
+  readonly order: readonly string[]
+  readonly position: ReadonlyMap<string, number>
+}
+
 /**
- * 循环检测只在 `resolveClippingBase` 的 `seen` 里做。这里刻意不接 `visited` 参数：
- * 传进来的集合必然已经包含 `layerId`，本函数第一行就会判「已访问」并返回 undefined，
- * 隐式 base 链永远走不通。
+ * 同父级绘制顺序的按需建表。链式解析会连续调用 `findBaseBelow`，每次 `siblings().indexOf`
+ * 都是 O(N)；缓存父级顺序并把 id→下标一次建成 Map，整条链从 O(N²) 降到 O(N)。
  */
-export function findClippingBaseBelow(document: EditorDocument, layerId: string): string | undefined {
+function createSiblingLookup(document: EditorDocument): (parentId: string | null) => SiblingLookup {
+  const cache = new Map<string | null, SiblingLookup>()
+  return (parentId) => {
+    const cached = cache.get(parentId)
+    if (cached) return cached
+    const order = siblings(document, parentId)
+    const position = new Map<string, number>()
+    order.forEach((id, index) => {
+      if (!position.has(id)) position.set(id, index)
+    })
+    const lookup = { order, position }
+    cache.set(parentId, lookup)
+    return lookup
+  }
+}
+
+function findBaseBelow(
+  document: EditorDocument,
+  layerId: string,
+  lookup: (parentId: string | null) => SiblingLookup,
+): string | undefined {
   const layer = document.layers[layerId]
   if (!layer) return undefined
-  const order = siblings(document, layer.parentId)
-  const index = order.indexOf(layerId)
+  const { order, position } = lookup(layer.parentId)
+  const index = position.get(layerId)
+  if (index === undefined) return undefined
   for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
     const candidate = document.layers[order[cursor]!]
     if (!candidate || candidate.visible === false) continue
@@ -39,12 +63,21 @@ export function findClippingBaseBelow(document: EditorDocument, layerId: string)
   return undefined
 }
 
+/**
+ * 同父级绘制顺序中紧邻下方（数组前一项）的可见图层。
+ * 循环检测由 `resolveClippingBase` 的 `seen` 集合统一承担。
+ */
+export function findClippingBaseBelow(document: EditorDocument, layerId: string): string | undefined {
+  return findBaseBelow(document, layerId, createSiblingLookup(document))
+}
+
 export function resolveClippingBase(document: EditorDocument, layerId: string): ClippingResolution {
   const layer = document.layers[layerId]
   if (!layer?.clipping?.enabled) return { enabled: false }
   const explicit = layer.clipping.baseLayerId
   if (explicit === layerId) return { enabled: true, diagnostic: { code: 'CLIPPING_SELF', message: 'A layer cannot clip to itself.' } }
-  const baseLayerId = explicit ?? findClippingBaseBelow(document, layerId)
+  const lookup = createSiblingLookup(document)
+  const baseLayerId = explicit ?? findBaseBelow(document, layerId, lookup)
   if (!baseLayerId) return { enabled: true, diagnostic: { code: 'CLIPPING_NO_BASE', message: 'No visible layer below to use as clipping base.' } }
   if (!document.layers[baseLayerId]) return { enabled: true, baseLayerId, diagnostic: { code: 'CLIPPING_BASE_MISSING', message: `Clipping base layer does not exist: ${baseLayerId}` } }
   // 循环检测：沿 clipping chain 前进，若回到起点/重复则拒绝整条链的裁剪。
@@ -56,7 +89,7 @@ export function resolveClippingBase(document: EditorDocument, layerId: string): 
     const current: EditorLayer | undefined = document.layers[cursor]
     if (!current?.clipping?.enabled) break
     // 循环由上面的 seen.has(cursor) 统一发现：隐式 base 一跳也要继续沿链前进。
-    cursor = current.clipping.baseLayerId ?? findClippingBaseBelow(document, cursor)
+    cursor = current.clipping.baseLayerId ?? findBaseBelow(document, cursor, lookup)
   }
   return { enabled: true, baseLayerId }
 }

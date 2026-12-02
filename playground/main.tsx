@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createRoot } from 'react-dom/client'
 import { EditorWorkspace } from '../src/react/workspace/editor-workspace.js'
 import { createBrowserLayoutStorage } from './browser-layout-storage.js'
+import { resolveLocalStorage } from '../src/react/layout/local-storage-layout-storage.js'
 import {
   createPlaygroundDocuments,
   createLeaferPreviewFactory,
@@ -97,29 +98,12 @@ const i18n = createI18n({ locale: readPlaygroundLocale(window.location.search) }
  * 若在 render 里 `createBrowserLayoutStorage(localStorage)`，每次渲染都会换身份、
  * 重新加载一次存储并覆盖掉用户刚拖出来的布局。
  */
-const playgroundLayoutStorage = createBrowserLayoutStorage(resolveLocalStorage())
-
 /**
  * 沙箱 iframe、禁用存储的浏览器里，读 `window.localStorage` 本身就抛 SecurityError。
- * 在模块顶层摸它，整个 Playground 会在 import 阶段崩掉；降级成一次性内存实现，
- * 布局照旧能用，只是不跨刷新。
- */
-function resolveLocalStorage(): Storage {
-  try {
-    return window.localStorage
-  } catch (error) {
-    console.warn('[canvasforge] localStorage 不可用，布局不跨刷新保存', error)
-    const data = new Map<string, string>()
-    return {
-      get length(): number { return data.size },
-      clear(): void { data.clear() },
-      getItem(key: string): string | null { return data.get(key) ?? null },
-      key(index: number): string | null { return [...data.keys()][index] ?? null },
-      removeItem(key: string): void { data.delete(key) },
-      setItem(key: string, value: string): void { data.set(key, value) },
-    }
-  }
-}
+ * 库里的 `resolveLocalStorage` 已经把这个 try/catch 收好了：拿不到就返回 undefined，
+ * 于是不传 `layoutStorage`，由 `EditorWorkspace` 退回内存布局——不在 Playground 里再养一份。 */
+const hostLocalStorage = resolveLocalStorage()
+const playgroundLayoutStorage = hostLocalStorage ? createBrowserLayoutStorage(hostLocalStorage) : undefined
 
 /** 引擎横幅：引擎名与处理器说明同样走 i18n，并承载语言切换入口（在实验室之外，见 PlaygroundLocalePicker）。 */
 function PlaygroundEngineBanner({
@@ -422,8 +406,10 @@ function PlaygroundApp(): React.ReactNode {
     setDiagnostic(undefined)
     setProjectExtras(undefined)
     dirtyDocumentIdsRef.current.clear()
-    // 与 openProjectFile / 复位 / 场景切换一致：导入同样换掉选区输出文档，
-    // 否则它们留在文档列表里却不再被 dirty 追踪。
+    // 与 openProjectFile / 复位 / 场景切换一致：导入整份换掉文档，旧文档的受保护资产键
+    // 必须一起清掉——否则它们不再被任何文档引用，却永远占着缓存删不掉。
+    resetProtectionRef.current = true
+    // 导入同样换掉选区输出文档，否则它们留在文档列表里却不再被 dirty 追踪。
     setSelectionOutputDocuments([])
     setSelectionOutputDocumentId(null)
     setProjectDirty(false)
@@ -601,8 +587,11 @@ function PlaygroundApp(): React.ReactNode {
         baselineDocumentRef.current = document
         dirtyDocumentIdsRef.current.add(document.id)
         setProjectDirty(true)
+      } else {
+        // 打包期间已切到别的文档：这份文档确实存盘了，脏标记必须清掉（否则切回去会提示未保存），
+        // 但当前文档的基线与 dirty 标记不能动。
+        dirtyDocumentIdsRef.current.delete(document.id)
       }
-      // 打包期间已切到别的文档：这次保存的文档是干净的，但当前文档的基线与脏标记不能动。
       setProjectStatus('saved')
       if (opfsFile) void refreshOpfsCache()
       if (notices.some((notice) => notice.code === 'OPFS_FALLBACK')) setProjectNotice(i18n.t('editor.project.opfsFallback'))
@@ -794,7 +783,7 @@ function PlaygroundApp(): React.ReactNode {
             // 只有「正在编辑的文档恰好就是基线」才算干净：工作台重新挂载时会拿初始文档
             // 再触发一次 onDocumentChange，若此时用户其实停在别的文档上，直接删脏标记
             // 会把基线文档未保存的改动说成已保存。
-            if (next === baselineDocumentRef.current && next.id === activeDocument.id) {
+            if (next === baselineDocumentRef.current && next.id === activeDocumentRef.current.id) {
               dirtyDocumentIdsRef.current.delete(next.id)
               setProjectDirty(false)
               return
@@ -848,9 +837,9 @@ function detectImportFormat(bytes: Uint8Array): { mimeType: 'image/png' | 'image
   return undefined
 }
 
-async function inspectImageWithBrowser(bytes: Uint8Array, mimeType: string): Promise<{ width: number; height: number }> {
-  // Uint8Array<ArrayBufferLike> 不是 BlobPart：拷进一个确定 ArrayBuffer 支撑的视图。
-  const blob = new Blob([new Uint8Array(bytes)], { type: mimeType })
+async function inspectImageWithBrowser(bytes: Uint8Array<ArrayBuffer>, mimeType: string): Promise<{ width: number; height: number }> {
+  // 参数类型已收窄到 ArrayBuffer 支撑的视图，这里直接交给 Blob，不为满足类型再整份拷一次。
+  const blob = new Blob([bytes], { type: mimeType })
   const url = URL.createObjectURL(blob)
   try {
     const image = new globalThis.Image()

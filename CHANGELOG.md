@@ -15,8 +15,10 @@
 - `src/core/document/patch.ts`：`DocumentPatch` / `DocumentPathSegment` 的唯一定义处；`engine/types.ts`
   与 `core/document/index.ts` 均再导出，既有 import 路径不变。
 - `src/core/color/png16-types.ts`：`Png16Image` 定义下沉，`src/processor/png16.ts` 再导出。
-- `src/core/layers/mask-projection.ts`、`src/core/layers/clipping.ts`：从 `src/react/**` 下沉的纯文档数学；
-  `src/react/selection/mask-projection.ts`、`src/react/clipping/clipping.ts` 保留为再导出壳。
+- `src/core/layers/mask-projection.ts`、`src/core/layers/clipping.ts`：从 `src/react/**` 下沉的纯文档数学。
+  迁移期的 `src/react/selection/mask-projection.ts`、`src/react/clipping/clipping.ts` 两个再导出壳已删除——
+  所有调用方（`clipping-patches` / `clipping-raster` / `selection-wand` / `trim-png-layer` / `layers-panel` /
+  `masks-panel` 与四个测试）现在直接指向 `src/core/layers/*`，模块图里不再有指向已下沉语义的第二条路径。
 - `playground/main.tsx` 新增 `detectImportFormat`（PNG magic / JPEG SOI 判格式）与 `editor.playground.importUnsupportedFormat`
   文案（en/zh 同步）。
 - `experiments/rust-wasm-image-processor/scripts/build-wasm.mjs` 增加 `cargo` / `wasm-bindgen` 预检，
@@ -30,6 +32,9 @@
 - `src/core/actions` 的 `onDesignActionsReset(hook)`：内置动作注册标志跟随注册表生命周期，
   不再需要测试专用的 `resetBuiltinDesignActionFlagForTests`。
 - `tests/i18n/bundles.test.ts`：`BASE_LOCALE_BUNDLES` 与 `SUPPORTED_LOCALES` 一一对应、headless 入口不含 React。
+- `tests/i18n/no-bundles.test.ts`：从 `src/i18n/service.js` 直连（绕过包入口的 bundle 注册），
+  钉住「一个语言包都没有」时 `createI18n` 抛 `I18N_NO_BUNDLES`，以及宿主传 `bundles` 时正常工作。
+- `src/core/layers/clipping.ts` 的 `createSiblingLookup`：裁剪链逐跳解析改为「父级顺序缓存 + id→下标 Map」，整条链从 O(N²) 降到 O(N)。
 
 ### Fixed
 
@@ -40,6 +45,34 @@
   flag；注册表被测试重置后不会再出现“flag 说已注册、注册表其实为空”。
 - `src/i18n/bundles/index.ts` 的 `export type { enUS as EnUSMessages }` 改为
   `export type EnUSMessages = typeof enUS`（前者导出的是 const 的“类型含义”，实际不可用）。
+- `src/core/layers/mask-projection.ts` 的环保护改按**查找键**去重（`document.layers` 的键），
+  不再按 `layer.id`：外部补丁写出的文档可以让 id 与键不一致，只按 id 去重会漏掉键级环并挂死；
+  悬空 `parentId` 仍沿用旧语义（链到此为止，用已收集的祖先矩阵）。
+- `playground/main.tsx` 的 `onDocumentChange` 改用 `activeDocumentRef.current.id` 判定基线：
+  `EditorProvider` 只捕获首帧的闭包，切换文档（Selection→Mask 输出不换 `key`、不重挂载）后
+  会拿旧文档 id 比较，把干净的基线文档标脏。
+- `playground/main.tsx` 保存期间切到别的文档时，也在 `else` 分支清掉这次保存文档的脏标记：
+  否则切回去仍提示未保存（基线/当前文档标记照旧不动）。
+- `playground/main.tsx` 的 `importImage` 补 `resetProtectionRef.current = true`：导入整体换掉文档，
+  旧文档的受保护资产键不清会让缓存永远删不掉。
+- `playground/main.tsx` 不再自带一份 `resolveLocalStorage` 与内存 Storage：直接复用
+  `src/react/layout/local-storage-layout-storage.ts` 的实现，拿不到存储就不传 `layoutStorage`，
+  由 `EditorWorkspace` 退回内存布局。`inspectImageWithBrowser` 参数收窄为 `Uint8Array<ArrayBuffer>`，
+  不再为满足 `BlobPart` 整份拷贝图片。
+- `playground/photocraft-wasm-runtime.ts`：`numberValue` 接受数字串（JSON 里的 `"800"`），
+  不再把合法文档判成非法尺寸；删掉 `nativeId` 别名，记录键的说明留在循环上方。
+- `src/core/actions/builtin/index.ts`：订阅只在第一次 `ensure` 时建立，并把退订函数交给
+  `import.meta.hot?.dispose`——只热更新这一个模块时，旧实例的钩子不会再永久留在数组里；
+  注释里「package.json 声明了 sideEffects」的过时说法已改。
+- `src/react/layout/use-workspace-layout.ts` 的 `reset` 依赖补上 `reportSaveFailure`，与 `commit` 一致。
+- `src/engine/index.ts` 把 `./photocraft/index.js` 的四段导出合并成两段（值/类型各一），避免以后加导出时发散。
+- `src/core/layers/clipping.ts` / `mask-projection.ts` 的 JSDoc 收拢：`findClippingBaseBelow` 上方
+  两段注释只留一段描述函数做什么（实现史留在 CHANGELOG），`projectMaskIntoLeafSpace` 补完悬空的口径说明。
+- `experiments/rust-wasm-image-processor`：`build-wasm.mjs` 读全部锁定版本并按「命中任一」放行、
+  探测失败时带出 stderr、无 `Cargo.lock` 时不再传 `--locked`（此前该降级路径必定失败）；
+  `benchmark-selection.mjs` 的产物缺失判定归一化反斜杠、`measure` 保留最快那次的输出；
+  `src/main.ts` 给 `new URL(...)` 加 `@vite-ignore`（否则生产构建会指向 `dist/assets/` 的哈希副本）；
+  `vite.config.ts` 按 `configResolved` 的 `build.outDir` 复制产物，并用 `Plugin` 类型标注插件对象。
 - `src/react/layout/use-workspace-layout.ts`：读取已保存布局的 effect 只依赖 `storage`，回调与 i18n 走 ref；
   保存失败也改走 i18n 键（`editor.layout.saveFailed`）。
 - `playground/main.tsx`：`layoutStorage` 提到模块级稳定引用（原先每次渲染新建，布局被反复重置）；

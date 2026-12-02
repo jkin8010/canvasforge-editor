@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { createEmptyDocument, type EditorDocument } from '../../src/core/index.js'
 import { composeDocumentImage } from '../../src/react/selection/selection-wand.js'
-import { clippingLayers, resolveClippingBase } from '../../src/react/clipping/clipping.js'
+import { clippingLayers, resolveClippingBase } from '../../src/core/layers/clipping.js'
 
 /** CLIP-RENDER-01：base 解析 + alpha 裁剪语义。 */
 

@@ -1,7 +1,7 @@
 /** CLIP-DND-02：clipping 拖拽/按钮的纯 patch 契约。 */
 import type { EditorDocument, EditorLayer } from '../../core/index.js'
 import type { DocumentPatch } from '../../engine/types.js'
-import { findClippingBaseBelow, resolveClippingBase } from './clipping.js'
+import { findClippingBaseBelow, resolveClippingBase } from '../../core/layers/clipping.js'
 
 export type ClippingPatchError =
   | 'CLIPPING_LAYER_MISSING'
