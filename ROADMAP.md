@@ -1,7 +1,7 @@
 # CanvasForge Editor 路线图
 
 状态：生效中
-最后验证：2026-12-02（0.3.0-alpha 迭代）
+最后验证：2026-12-02（0.3.1-alpha 发布）
 事实来源：`CHANGELOG.md`、`docs/04-editor-architecture/*` 的「尚未实现」清单、`tests/` 中的可执行用例
 
 本文件只记录**版本级意图**。单篇文档的状态表（如 `docs/04-editor-architecture/README.md`）才是能力级别的
@@ -57,6 +57,18 @@ npm 版本序列是 0.1.2-alpha → 0.3.0-alpha。原因见 `CHANGELOG.md` 里 0
 已知遗留（不在本版范围，已排进 0.4）：`editor-provider.tsx` 的 Ctrl+Z / Delete 等键位仍直接调 context，
 未由 `ActionDescriptor.shortcut` 派生；图层右键菜单仍是独立实现，未接 `ActionRegistry`；
 Command Palette 未做。
+
+## 0.3.1-alpha（已发布，2026-12-02）
+
+主题：**模块整理**。不新增能力，修的是模块边界与既有缺陷。
+
+| 项 | 结果 | 依据 |
+| --- | --- | --- |
+| 迁移期再导出壳 | 已删除，调用方直指 `src/core/layers/*` | `src/react/clipping/`、`src/react/selection/` |
+| 裁剪链解析 | O(N²)→O(N)（父级顺序缓存 + id→下标 Map） | `src/core/layers/clipping.ts` `createSiblingLookup` |
+| 蒙版父链环保护 | 按查找键去重，悬空 `parentId` 保持旧语义 | `src/core/layers/mask-projection.ts` |
+| playground | 纳入 `tsc`（`tsconfig.json` include），修基线判定与脏标记 | `playground/main.tsx` |
+| 分层守卫 | `tests/meta/layering.test.ts` 禁止 core/engine/processor 反向依赖 | `tests/meta/layering.test.ts` |
 
 ## 0.4.0-alpha（计划，未实现）
 

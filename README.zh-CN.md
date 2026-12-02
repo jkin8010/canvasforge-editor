@@ -53,7 +53,7 @@ export function App() {
 也可以按固定 Git tag 或 commit 引入，不依赖任何私有 registry：
 
 ```bash
-pnpm add github:jkin8010/canvasforge-editor#v0.3.0-alpha
+pnpm add github:jkin8010/canvasforge-editor#v0.3.1-alpha
 ```
 
 ## 包入口
