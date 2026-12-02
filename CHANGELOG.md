@@ -6,7 +6,15 @@
 
 ## [Unreleased]
 
-主题：把架构评审里“能验证、改动可控”的问题就地修掉，并用测试钉住分层。
+_（暂无）_
+
+## [0.3.1-alpha] - 2026-12-02
+
+主题：模块整理——分层守得住、调用路径唯一、playground 纳入类型检查。
+
+本轮不新增公开能力，只做重构与缺陷修复：迁移期留下的两个再导出壳被删除（调用方直指
+`src/core/layers/*`），裁剪链解析从 O(N²) 降到 O(N)，审计与两轮 OCR 发现的模块归属、
+生命周期、playground 状态与构建脚本问题逐条修掉。
 
 ### Added
 
@@ -296,6 +304,7 @@
 
 - alpha 阶段 API 仍可能按 semver 预发布规则调整；破坏性变更只会在 minor 提级时发生。
 
+[0.3.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.1-alpha
 [0.3.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.0-alpha
 [0.2.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.2.0-alpha
 [0.1.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.0-alpha
