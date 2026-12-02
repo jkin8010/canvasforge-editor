@@ -41,6 +41,9 @@ Mask 与 WASM 处理器、`.mopng` 容器、Agent Bridge v1、MCP 六个工具�
 | Application Menu：Edit / Select / Image / Layer / View 五个菜单 | 已实现 | `src/react/workspace/menu-bar.tsx`、`tests/react/menu-bar.test.tsx` |
 | WAI-ARIA menubar 键盘模型：左右切菜单、上下循环、Home/End、Esc 回焦 | 已实现 | `tests/react/menu-bar.test.tsx` |
 | 快捷键展示（mac `⇧⌘Z` / 其他平台 `Ctrl+Shift+Z`） | 已实现 | `src/react/actions/shortcut.ts` |
+| 快捷键分发：菜单栏接住无人认领的组合（无修饰键亦可、`⌥` 改写字符时按物理键位、`aria-keyshortcuts`） | 已实现 | `src/react/workspace/menu-bar.tsx`、`tests/react/shortcut.test.ts` |
+| 入口门禁：变形/贴图入口共用 `layer-entry.ts`，失败理由逐条具名 | 已实现 | `src/react/actions/layer-entry.ts`、`tests/react/layer-entry.test.ts` |
+| 参数栏入口提示：两侧独立、失败后自动清空 | 已实现 | `src/react/workspace/context-options-bar.tsx` |
 | Host 覆盖：`showMenuBar` 隐藏菜单、`actionRegistry` 换表 | 已实现 | `src/react/workspace/workspace-shell.tsx` |
 
 刻意不做：**File 菜单**。文档生命周期（新建/打开/保存/导出）属于 Host，编辑器只提供动作与面板，
