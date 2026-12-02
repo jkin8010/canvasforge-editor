@@ -4,7 +4,7 @@ import type { DocumentAsset, EditorDocument, LayerMask } from '../../../core/ind
 import type { DocumentPatch } from '../../../engine/types.js'
 import type { PanelDefinition, PanelProps, ReactEditorPlugin } from '../types.js'
 import { useEditor } from '../../editor/editor-context.js'
-import { resolveClippingBase } from '../../clipping/clipping.js'
+import { resolveClippingBase } from '../../../core/layers/clipping.js'
 import { createToggleClippingPatches, createUnclipPatches, resolveToggleClippingBase } from '../../clipping/clipping-patches.js'
 import { SELECTION_TO_MASK_MODES, type SelectionToMaskMode } from '../../selection/selection-mask-operations.js'
 import { SELECTION_TO_MASK_OUTPUTS, type SelectionToMaskOutput } from '../../selection/selection-mask-output.js'

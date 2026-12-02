@@ -8,7 +8,7 @@ import {
   layerDocumentMatrix,
   layerLocalMatrix,
   projectMaskIntoLeafSpace,
-} from '../../src/react/selection/mask-projection.js'
+} from '../../src/core/layers/mask-projection.js'
 import { createVectorLayerDataUrl } from '../../src/engine/leafer/vector-mask-svg.js'
 import { createSelectionRaster } from '../../src/core/selection/index.js'
 import {

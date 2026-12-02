@@ -17,19 +17,19 @@ export type {
 export { DEFAULT_RESIZE_MODE } from './types.js'
 export {
   createPhotoCraftEngine,
+  PhotoCraftCommandAdapter,
   PhotoCraftEngine,
   PhotoCraftEngineError,
   PHOTOCRAFT_CAPABILITIES,
   projectPhotoCraftDocument,
 } from './photocraft/index.js'
 export type {
+  PhotoCraftCommandExecutor,
   PhotoCraftDocumentProjection,
   PhotoCraftEngineOptions,
   PhotoCraftExportPayload,
   PhotoCraftJsonValue,
   PhotoCraftRuntime,
 } from './photocraft/index.js'
-export { PhotoCraftCommandAdapter } from './photocraft/index.js'
-export type { PhotoCraftCommandExecutor } from './photocraft/index.js'
 export { createLeaferEngine, LeaferEngine } from './leafer/index.js'
 export type { LeaferCanvasBridge, LeaferEngineDependencies } from './leafer/index.js'

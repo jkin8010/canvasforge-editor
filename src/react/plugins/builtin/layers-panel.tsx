@@ -31,7 +31,7 @@ import {
 } from '../../../core/index.js'
 import type { PanelDefinition, PanelProps } from '../types.js'
 import type { EditorDiagnostic } from '../../types.js'
-import { resolveClippingBase } from '../../clipping/clipping.js'
+import { resolveClippingBase } from '../../../core/layers/clipping.js'
 import { createClippingPatches, createUnclipPatches } from '../../clipping/clipping-patches.js'
 import { useEditor, type EditorContextValue } from '../../editor/editor-context.js'
 import { activateEditorKeyboardScopeForElement } from '../../editor/editor-keyboard-scope.js'

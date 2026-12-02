@@ -18,14 +18,20 @@ function readCrateName(toml) {
   return name
 }
 
-/** Cargo.lock 里锁定的依赖版本，用来给出可直接复制的安装命令。 */
-function readLockedVersion(lock, crate) {
+/**
+ * Cargo.lock 里锁定的依赖版本，用来给出可直接复制的安装命令。
+ *
+ * 同一个 crate 在锁文件里可以出现多个版本（直接依赖 + 精确 pin 的传递依赖），
+ * 所以返回全部版本：CLI 只要与其中任意一个一致，就是这次构建真正用的那个。
+ */
+function readLockedVersions(lock, crate) {
+  const versions = new Set()
   for (const block of lock.split('[[package]]')) {
     const name = block.match(/^name = "([^"]+)"/m)?.[1]
     const version = block.match(/^version = "([^"]+)"/m)?.[1]
-    if (name === crate && version) return version
+    if (name === crate && version) versions.add(version)
   }
-  return undefined
+  return [...versions]
 }
 
 const crateName = readCrateName(await readFile(manifest, 'utf8'))
@@ -33,17 +39,20 @@ const artifactName = crateName.replace(/-/g, '_') + '.wasm'
 const wasmTarget = path.join(processor, 'target', 'wasm32-unknown-unknown', 'release', artifactName)
 
 /** 先确认工具链可用：直接 spawn 探测，不依赖 which（Windows 上没有）。 */
-function requireTool(name, args, hint, expectVersion) {
-  // 收 stdout：hint 里承诺「CLI 版本必须与 Cargo.lock 一致」，不读版本就没法兑现这个承诺。
-  const probe = spawnSync(name, args, { stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' })
+function requireTool(name, args, hint, expectVersions) {
+  // 收 stdout 与 stderr：hint 里承诺「CLI 版本必须与 Cargo.lock 一致」，不读版本就没法兑现；
+  // 工具在但探测失败时，stderr 才是唯一能说明原因的东西。
+  const probe = spawnSync(name, args, { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' })
   if (probe.error !== undefined || probe.status !== 0) {
-    console.error('Missing required tool: ' + name + '. ' + hint)
+    const detail = String(probe.stderr ?? '').trim()
+    const reason = probe.error !== undefined ? 'not found' : 'exited with ' + probe.status
+    console.error('Missing required tool: ' + name + ' (' + reason + '). ' + hint + (detail === '' ? '' : '\n' + detail))
     process.exit(1)
   }
-  if (expectVersion === undefined) return
+  if (expectVersions === undefined || expectVersions.length === 0) return
   const found = String(probe.stdout ?? '').match(/(\d+\.\d+\.\d+(?:-[\w.]+)?)/)?.[1]
-  if (found !== expectVersion) {
-    console.error('wasm-bindgen CLI is ' + (found ?? 'unknown') + ' but Cargo.lock pins ' + expectVersion + '. ' + hint)
+  if (found === undefined || !expectVersions.includes(found)) {
+    console.error('wasm-bindgen CLI is ' + (found ?? 'unknown') + ' but Cargo.lock pins ' + expectVersions.join(' / ') + '. ' + hint)
     process.exit(1)
   }
 }
@@ -66,12 +75,12 @@ const lock = await readFile(lockfile, 'utf8').catch((error) => {
   }
   throw error
 })
-const lockedBindgen = lock === undefined ? undefined : readLockedVersion(lock, 'wasm-bindgen')
+const lockedBindgen = lock === undefined ? [] : readLockedVersions(lock, 'wasm-bindgen')
 
 requireTool('cargo', ['--version'], 'Install Rust via https://rustup.rs, then run: rustup target add wasm32-unknown-unknown')
-requireTool('wasm-bindgen', ['--version'], lockedBindgen === undefined
+requireTool('wasm-bindgen', ['--version'], lockedBindgen.length === 0
   ? 'Install the CLI with: cargo install wasm-bindgen-cli --locked'
-  : 'The CLI version must match Cargo.lock (' + lockedBindgen + '): cargo install wasm-bindgen-cli --version ' + lockedBindgen + ' --locked',
+  : 'The CLI version must match Cargo.lock (' + lockedBindgen.join(' / ') + '): cargo install wasm-bindgen-cli --version ' + lockedBindgen[0] + ' --locked',
   lockedBindgen)
 
 await run('cargo', [
@@ -80,7 +89,8 @@ await run('cargo', [
   '--target', 'wasm32-unknown-unknown',
   '--release',
   '--features', 'wasm-bindings',
-  '--locked',
+  // 没有锁文件时 --locked 必定失败（cargo 要求先更新锁），所以只在这条降级路径上放开。
+  ...(lock === undefined ? [] : ['--locked']),
 ])
 
 // cargo 用 [lib] name 命名 cdylib 产物；只在 [package] name 上做推导，一旦有人加了 [lib] name
