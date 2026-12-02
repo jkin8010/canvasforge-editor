@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>CanvasForge Editor</title>
 <meta name="description" content="把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。" />
-<link rel="icon" href="/canvasforge-editor/assets/favicon.svg" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
 <header class="cf-top">
 <button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
-<a class="cf-brand" href="/canvasforge-editor/"><span class="cf-brand-mark">CF</span><span class="cf-brand-name">CanvasForge Editor</span></a>
+<a class="cf-brand" href="/canvasforge-editor/"><img class="cf-brand-mark" src="/canvasforge-editor/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
 <span class="cf-version" title="包版本">v0.4.0-alpha</span>
 <span class="cf-top-spacer"></span>
 <button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
@@ -121,7 +122,7 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 
-<article class="cf-article"><div class="cf-hero"><p class="cf-hero-eyebrow">库文档 · API 参考 · Playground</p><h1>CanvasForge Editor</h1><p class="cf-hero-lead">把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。</p><div class="cf-hero-actions"><a class="cf-btn cf-btn-primary" href="/canvasforge-editor/guide/getting-started/">快速开始</a><a class="cf-btn" href="/canvasforge-editor/api/">API 参考</a><a class="cf-btn" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">打开 Playground</a></div></div><article class="cf-article cf-home-article"><h1 id="概览">概览<a class="cf-anchor" href="#概览" aria-hidden="true" tabindex="-1">#</a></h1>
+<article class="cf-article"><div class="cf-hero"><img class="cf-hero-logo" src="/canvasforge-editor/assets/logo.png" alt="CanvasForge Editor" width="72" height="72" /><p class="cf-hero-eyebrow">库文档 · API 参考 · Playground</p><h1>CanvasForge Editor</h1><p class="cf-hero-lead">把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。</p><div class="cf-hero-actions"><a class="cf-btn cf-btn-primary" href="/canvasforge-editor/guide/getting-started/">快速开始</a><a class="cf-btn" href="/canvasforge-editor/api/">API 参考</a><a class="cf-btn" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">打开 Playground</a></div></div><article class="cf-article cf-home-article"><h1 id="概览">概览<a class="cf-anchor" href="#概览" aria-hidden="true" tabindex="-1">#</a></h1>
 <p>CanvasForge Editor 是一个<strong>把图像编辑器当作库来交付</strong>的包：文档模型、命令与撤销栈、插件运行时、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器，以及一个 MCP 服务端。它不是一个&quot;装好就能用的修图软件&quot;，而是一组让你在自己的产品里组装编辑器的零件。</p>
 <div class="cf-alert cf-alert-note"><p class="cf-alert-title">说明</p><p>本文档站由仓库内容在 CI 中生成，页面版本与 npm 包版本一致。API 参考从源码类型实时抽取，不手工维护。</p></div>
 <h2 id="设计取向">设计取向<a class="cf-anchor" href="#设计取向" aria-hidden="true" tabindex="-1">#</a></h2>
