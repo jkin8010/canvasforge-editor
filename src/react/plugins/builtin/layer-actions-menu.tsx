@@ -22,6 +22,7 @@ import { ContextMenu, type ContextMenuItem } from '../../components/context-menu
 import { AssetResolver } from '../../../core/index.js'
 import { createTrimLayerPatches } from '../../layers/trim-png-layer.js'
 import { ensureBuiltinTextureAsset } from '../../texture/builtin-texture.js'
+import { textureEntryGate, warpEntryGate } from '../../actions/layer-entry.js'
 import { useI18n } from '../../../i18n/index.js'
 
 /** 图层右键菜单的 i18n key（归属 Layers 面板命名空间）。 */
@@ -85,6 +86,7 @@ export function LayerActionsMenu({
   config?: LayerActionsMenuConfig
 }): React.ReactNode {
   const { t } = useI18n()
+  const editor = useEditor()
   const { document, getCurrentDocument, selection, setSelection, pixelSelection, setPixelSelection, selectionDraft, applyPatches, applyProcessorResult, processor, engine, channelPreview, setChannelPreview, clearChannelPreview, selectionCommands, setActiveTool, beginWarp, warpSession, beginTexture, textureSession } = useEditor()
   const [processing, setProcessing] = useState(false)
   const [closed, setClosed] = useState(false)
@@ -93,6 +95,20 @@ export function LayerActionsMenu({
     return [targetLayerId]
   }, [selection, targetLayerId])
   const selectedLayer = actionSelection.length === 1 ? document.layers[actionSelection[0]!] : undefined
+  /*
+   * 入口判定每渲染算一次就够：warpEntryGate 会建一份完整的网格草稿，菜单里 disabled 与
+   * title 各算一次就是两倍开销（而且两次结果必须一致，分开算反而给了漂移的机会）。
+   */
+  const warpEntry = selectedLayer?.type === 'image' ? warpEntryGate(editor, selectedLayer.id) : { enabled: false }
+  const textureEntry = selectedLayer?.type === 'image' ? textureEntryGate(editor, selectedLayer.id) : { enabled: false }
+  /**
+   * 入口不可用时的提示：只有 'unsupported' 才是"构建不支持"，其余（锁定/SVG/缺尺寸）
+   * 复用菜单层的同一套理由文案，别让右键菜单把责任推给构建。
+   */
+  const entryHint = (failure: string | undefined, unsupportedKey: string): string => {
+    if (failure === undefined || failure === 'unsupported') return t(unsupportedKey)
+    return t('editor.menu.reason.' + failure)
+  }
   /** 当前图层能否作为剪贴蒙版（有没有可作底层的图层）。 */
   const clippingBase = selectedLayer
     ? resolveToggleClippingBase(document, selectedLayer.id)
@@ -397,10 +413,13 @@ export function LayerActionsMenu({
       id: 'local-warp',
       label: t(`${MENU_KEY}.localWarp`),
       dataAction: 'local-warp',
-      disabled: !processor?.localWarp || !processor.capabilities.has('local-warp') || processing || warpSession.status === 'editing',
-      title: !processor?.localWarp || !processor.capabilities.has('local-warp')
-        ? t(`${MENU_KEY}.localWarpUnavailableHint`)
-        : t(`${MENU_KEY}.localWarpHint`),
+      /*
+       * 门禁与 builtin.ts 的 layer.warp.begin、以及 beginWarp() 本身同源（warpEntryGate）：
+       * 三处各写一份的话，"右键菜单能点、Application Menu 灰着"这种分叉迟早会出现。
+       * processing 是右键菜单自己的并发保护（有任务在跑时不许开新草稿），不在 gate 里。
+       */
+      disabled: !warpEntry.enabled || processing || warpSession.status === 'editing' || warpSession.status === 'applying',
+      title: !warpEntry.enabled ? entryHint(warpEntry.failure, `${MENU_KEY}.localWarpUnavailableHint`) : t(`${MENU_KEY}.localWarpHint`),
       onSelect: () => {
         if (beginWarp()) {
           setClosed(true)
@@ -412,10 +431,12 @@ export function LayerActionsMenu({
       id: 'apply-texture',
       label: t(`${MENU_KEY}.applyTexture`),
       dataAction: 'apply-texture',
-      disabled: !processor?.textureComposite || !processor.capabilities.has('texture-composite') || processing || textureSession.status === 'editing',
-      title: !processor?.textureComposite || !processor.capabilities.has('texture-composite')
-        ? t(`${MENU_KEY}.localWarpUnavailableHint`)
-        : t(`${MENU_KEY}.applyTextureHint`),
+      disabled: !textureEntry.enabled || processing || textureSession.status === 'editing' || textureSession.status === 'applying',
+      /*
+       * 贴图失败以前复用"不支持局部网格变形"的提示：缺 texture-composite 时用户被指去查错的能力。
+       * 现在按 gate 给出的 failure 说真实原因，只有 'unsupported' 才归咎于构建。
+       */
+      title: !textureEntry.enabled ? entryHint(textureEntry.failure, `${MENU_KEY}.applyTextureUnavailableHint`) : t(`${MENU_KEY}.applyTextureHint`),
       onSelect: () => {
         // TEX-01：先让用户选纹理（文档资产或本地导入），再开会话。
         setClosed(true)

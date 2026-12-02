@@ -24,6 +24,9 @@ The image above is a workspace UI example for showing layout and tool chrome. It
   WASM, with algorithms that can be reused outside the browser.
 - **Typed agent bridge.** A versioned wire contract, request validation, and a Capability Registry that
   only advertises operations the current document state actually supports.
+- **One definition per action.** Menus, shortcuts and host extensions read the same `ActionDescriptor`
+  table: a disabled entry must explain itself, duplicate registration fails atomically, and a host can
+  swap in its own registry or hide the menu bar.
 
 ## Install
 
@@ -58,7 +61,7 @@ export function App() {
 You can also consume a fixed Git tag or commit without any private registry:
 
 ```bash
-pnpm add github:jkin8010/canvasforge-editor#v0.1.0-alpha
+pnpm add github:jkin8010/canvasforge-editor#v0.3.0-alpha
 ```
 
 ## Entry points

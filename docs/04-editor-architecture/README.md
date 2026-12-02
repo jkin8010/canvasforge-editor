@@ -1,6 +1,6 @@
 # Editor 架构
 
-- 更新：2026-12-01
+- 更新：2026-12-02
 - 事实来源：`src/core`、`src/engine`、`src/react`、`src/processor`、`tests/**`
 - 关联：[ADR 索引](../adr/README.md)、[信息架构](../02-information-architecture/README.md)、[交互模型](../03-interaction/README.md)
 
@@ -19,6 +19,7 @@
 | [I18n 架构](i18n-architecture.md) | 已实现 | 语言协商、bundle 组织与文案约束 |
 | [Scoped History](scoped-history.md) | 已实现 | 作用域编辑历史与撤销粒度 |
 | [Command](command.md) | 已实现 | 命令、幂等与快捷键绑定 |
+| [Application Menu 与 Action Registry](../02-information-architecture/menu.md) | 已实现 | 五菜单、动作注册表与键盘模型 |
 
 ## 像素与导出
 

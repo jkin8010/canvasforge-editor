@@ -80,7 +80,7 @@ describe('EditorWorkspace structure', () => {
     }
   })
 
-  it('does not render an application menu', async () => {
+  it('renders the application menu by default, without a File menu', async () => {
     vi.stubGlobal('innerWidth', 1440)
     vi.stubGlobal('innerHeight', 900)
     const engine = createFakeEngine()
@@ -91,9 +91,32 @@ describe('EditorWorkspace structure', () => {
         locale: 'en-US',
       }),
     )
-    expect(region('application-menu')).toBeNull()
+
+    await vi.waitFor(() => {
+      expect(region('menu-bar')).not.toBeNull()
+    })
+    expect(screen.queryByText(enUS.editor.menu.edit)).not.toBeNull()
+    // 文档生命周期（新建/打开/保存）属于 Host，编辑器不提供 File 菜单。
     expect(screen.queryByText('File')).toBeNull()
-    expect(screen.queryByText('Edit')).toBeNull()
+  })
+
+  it('hides the application menu when the host opts out', async () => {
+    vi.stubGlobal('innerWidth', 1440)
+    vi.stubGlobal('innerHeight', 900)
+    const engine = createFakeEngine()
+    render(
+      React.createElement(EditorWorkspace, {
+        engineFactory: createFakeFactory(engine),
+        document: testDocument,
+        locale: 'en-US',
+        showMenuBar: false,
+      }),
+    )
+
+    await vi.waitFor(() => {
+      expect(region('canvas-viewport')).not.toBeNull()
+    })
+    expect(region('menu-bar')).toBeNull()
   })
 
   it('uses document.metadata.name in the tab', async () => {

@@ -1,18 +1,19 @@
 # Workspace 信息架构
 
 - 状态：部分实现，待研究验证
-- 最后代码核对：2026-10-12（非完整产品验收）
+- 最后代码核对：2026-12-02（非完整产品验收）
 - 事实来源：[React Workspace](../04-editor-architecture/react-workspace.md)
 
 ## 当前基线
 
 ```text
+Menu Bar（Edit / Select / Image / Layer / View）
 Context Options + Undo / Redo
 Tools │ Document Tab + Canvas │ Properties / Layers Dock
 Status
 ```
 
-当前已有多文档管理和切换基础，包含 Tool Rail、Context Options、Canvas、右侧 Dock、Properties、Layers、Masks、Channels 和 Status。完整 Application Menu 仍待实现；优先服务抠图和贴图流程。
+当前已有多文档管理和切换基础，包含 Application Menu、Tool Rail、Context Options、Canvas、右侧 Dock、Properties、Layers、Masks、Channels 和 Status。Command Palette 与 File 类文档生命周期入口仍待实现；优先服务抠图和贴图流程。
 
 ## 目标
 
