@@ -1,5 +1,5 @@
 import type { EditorDocument, EditorLayer, GroupLayer } from './types.js'
-import type { DocumentPatch } from '../../engine/types.js'
+import type { DocumentPatch } from './patch.js'
 
 interface LayerBounds {
   left: number

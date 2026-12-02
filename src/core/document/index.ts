@@ -1,3 +1,4 @@
+export type { DocumentPatch, DocumentPathSegment } from './patch.js'
 export { createEmptyDocument } from './create-empty-document.js'
 export { createImageDocument, type CreateImageDocumentInput } from './create-image-document.js'
 export type {

@@ -1,5 +1,5 @@
 import type { Command, CommandContext, HistoryState } from './types.js'
-import type { DocumentPatch as EngineDocumentPatch } from '../../engine/types.js'
+import type { DocumentPatch as EngineDocumentPatch } from '../document/patch.js'
 import type { HistoryManager } from '../history/history-manager.js'
 import { TransactionManager } from '../transaction/transaction-manager.js'
 import type { TransactionOptions } from '../transaction/types.js'

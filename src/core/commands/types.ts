@@ -1,5 +1,5 @@
 import type { EditorDocument } from '../document/index.js'
-import type { DocumentPatch } from '../../engine/types.js'
+import type { DocumentPatch } from '../document/patch.js'
 import type { HistoryTransactionKind, HistoryTransactionSource } from '../history/history-types.js'
 
 export interface CommandContext {

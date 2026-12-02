@@ -7,7 +7,7 @@
  */
 
 import type { EditorLayer } from '../../document/index.js'
-import type { DocumentPatch } from '../../../engine/types.js'
+import type { DocumentPatch } from '../../document/patch.js'
 import { registerDesignAction, type DesignActionContext } from '../types.js'
 
 type TextAlign = 'left' | 'center' | 'right' | 'justify'

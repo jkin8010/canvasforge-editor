@@ -1,3 +1,5 @@
+import type { DocumentPatch } from '../core/document/patch.js'
+
 export type EngineCapabilityId = string
 
 /** CUT-07-BACKDROP-01：仅视图的背景检查模式（不写文档/History）。 */
@@ -34,18 +36,8 @@ export interface HitTestResult {
   point: Point
 }
 
-export type DocumentPathSegment = string | number
-
-export type DocumentPatch =
-  | {
-      op: 'add' | 'replace'
-      path: readonly DocumentPathSegment[]
-      value: unknown
-    }
-  | {
-      op: 'remove'
-      path: readonly DocumentPathSegment[]
-    }
+// 形状定义已下沉到 core（core 不得反向依赖 engine）；此处再导出保持既有 import 路径。
+export type { DocumentPatch, DocumentPathSegment } from '../core/document/patch.js'
 
 export interface ExportOptions {
   format: 'image/png' | 'image/jpeg' | 'image/webp'

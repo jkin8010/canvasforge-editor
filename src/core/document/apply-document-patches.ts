@@ -1,5 +1,5 @@
 import type { EditorDocument } from './types.js'
-import type { DocumentPatch, DocumentPathSegment } from '../../engine/types.js'
+import type { DocumentPatch, DocumentPathSegment } from './patch.js'
 
 type MutableContainer = unknown[] | Record<string, unknown>
 
