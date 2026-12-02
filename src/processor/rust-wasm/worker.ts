@@ -1,5 +1,6 @@
 import { createRustWasmLoader, type RustWasmModule } from './loader.js'
-import type { ProcessorOperation, RustWasmAsset } from '../index.js'
+import type { ProcessorOperation } from '../types.js'
+import type { RustWasmAsset } from '../rust-wasm-backend.js'
 
 type Request =
   | { type: 'init'; jsUrl?: string; wasmUrl?: string }

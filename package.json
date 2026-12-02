@@ -17,8 +17,7 @@
   "homepage": "https://github.com/jkin8010/canvasforge-editor#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jkin8010/canvasforge-editor.git",
-    "directory": ""
+    "url": "git+https://github.com/jkin8010/canvasforge-editor.git"
   },
   "bugs": {
     "url": "https://github.com/jkin8010/canvasforge-editor/issues"
@@ -38,6 +37,9 @@
     }
   },
   "packageManager": "pnpm@11.5.2",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "files": [
     "bin",
     "dist",
@@ -85,7 +87,12 @@
     "./processor": {
       "types": "./dist/processor/index.d.ts",
       "import": "./dist/processor/index.js"
-    }
+    },
+    "./i18n": {
+      "types": "./dist/i18n/headless.d.ts",
+      "import": "./dist/i18n/headless.js"
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
     "prepack": "node -e \"const fs = require('fs'); for (const f of ['rust_wasm_processor.js', 'rust_wasm_processor_bg.wasm']) { const p = 'experiments/rust-wasm-image-processor/generated/' + f; if (!fs.existsSync(p) || !fs.statSync(p).isFile() || fs.statSync(p).size === 0) { console.error('Missing or empty WASM artifact: ' + p); process.exit(1); } }\"",

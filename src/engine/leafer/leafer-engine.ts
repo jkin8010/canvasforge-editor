@@ -2,7 +2,6 @@ import type { EditorDocument, Unregister } from '../../core/index.js'
 import { applyDocumentPatches } from '../../core/document/apply-document-patches.js'
 import type {
   DocumentPatch,
-  EditorEngine,
   EngineCapabilityId,
   EngineEventMap,
   ExportOptions,
@@ -11,7 +10,8 @@ import type {
   ResizeMode,
   ViewportState,
   CanvasSize,
-} from '../index.js'
+} from '../types.js'
+import type { EditorEngine } from '../contract.js'
 import { EDITOR_CONTRACT_VERSION } from '../../version.js'
 import type { LeaferCanvasBridge } from './leafer-canvas-bridge.js'
 import type { DrawingStyle, LeaferDrawingTool } from '../renderer-adapter.js'

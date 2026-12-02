@@ -54,6 +54,12 @@ export function useWorkspaceLayout(
   const [layout, setLayout] = useState<WorkspaceLayout>(() =>
     createDefaultWorkspaceLayout(),
   )
+  // 回调与 i18n 用 ref 持有：它们每次渲染都可能是新函数，放进加载 effect 的依赖里
+  // 会让「读已保存布局」在每次渲染后重跑，把用户刚改的布局覆盖回存储值。
+  const onDiagnosticRef = useRef(onDiagnostic)
+  onDiagnosticRef.current = onDiagnostic
+  const i18nRef = useRef(i18n)
+  i18nRef.current = i18n
   const [loaded, setLoaded] = useState(false)
   const mountedRef = useRef(true)
   const layoutRef = useRef(layout)
@@ -74,10 +80,10 @@ export function useWorkspaceLayout(
       .catch((cause) => {
         if (stale || !mountedRef.current) return
         setLoaded(true)
-        onDiagnostic?.({
+        onDiagnosticRef.current?.({
           category: 'layout',
           code: 'layout-load-failed',
-          message: layoutMessage(i18n, 'editor.layout.loadFailed', 'Failed to load workspace layout'),
+          message: layoutMessage(i18nRef.current, 'editor.layout.loadFailed', 'Failed to load workspace layout'),
           cause,
         })
       })
@@ -86,7 +92,9 @@ export function useWorkspaceLayout(
       stale = true
       mountedRef.current = false
     }
-  }, [storage, onDiagnostic])
+    // 只按 storage 身份重跑：加载一次，之后由用户操作驱动。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storage])
 
   const setDockWidth = useCallback((width: number) => {
     const clamped = clamp(width, DOCK_WIDTH_MIN, DOCK_WIDTH_MAX)
@@ -164,14 +172,14 @@ export function useWorkspaceLayout(
     try {
       await storage.save(WORKSPACE_LAYOUT_KEY, snapshot)
     } catch (cause) {
-      onDiagnostic?.({
+      onDiagnosticRef.current?.({
         category: 'layout',
         code: 'layout-save-failed',
-        message: 'Failed to save workspace layout',
+        message: layoutMessage(i18nRef.current, 'editor.layout.saveFailed', 'Failed to save workspace layout'),
         cause,
       })
     }
-  }, [storage, onDiagnostic])
+  }, [storage])
 
   const reset = useCallback(async () => {
     const defaults = createDefaultWorkspaceLayout()
@@ -179,14 +187,14 @@ export function useWorkspaceLayout(
     try {
       await storage.save(WORKSPACE_LAYOUT_KEY, defaults)
     } catch (cause) {
-      onDiagnostic?.({
+      onDiagnosticRef.current?.({
         category: 'layout',
         code: 'layout-save-failed',
         message: 'Failed to save workspace layout',
         cause,
       })
     }
-  }, [storage, onDiagnostic])
+  }, [storage])
 
   return {
     layout,

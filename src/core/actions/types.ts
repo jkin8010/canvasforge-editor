@@ -13,7 +13,7 @@
  */
 
 import type { EditorDocument } from '../document/index.js'
-import type { DocumentPatch } from '../../engine/types.js'
+import type { DocumentPatch } from '../document/patch.js'
 
 export interface DesignActionContext {
   readonly document: EditorDocument
@@ -138,7 +138,20 @@ export function findCandidate(context: DesignActionContext, kind: string, label:
   return listCandidates(context).find((candidate) => candidate.kind === kind && candidate.label === label)
 }
 
-/** 仅供测试：清空注册表。 */
+const resetHooks: Array<() => void> = []
+
+/**
+ * 订阅「注册表被重置」事件。
+ *
+ * 幂等注册入口（如 ensureBuiltinDesignActions）用它清掉自己的 flag，
+ * 这样重置后重新调用仍然生效——不用再要求测试额外调用一个 reset flag 的函数。
+ */
+export function onDesignActionsReset(hook: () => void): void {
+  if (!resetHooks.includes(hook)) resetHooks.push(hook)
+}
+
+/** 仅供测试：清空注册表，并通知订阅方复位各自的幂等标志。 */
 export function resetDesignActionsForTests(): void {
   REGISTRY.length = 0
+  for (const hook of resetHooks) hook()
 }

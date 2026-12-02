@@ -8,17 +8,9 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 
 import { HeadlessEditorSession } from '../session.js'
-import type { WorkspaceGuard } from '../workspace.js'
-import type { EditorMcpMode } from '../server.js'
-import type { EditorImageProvider } from '../providers.js'
+import type { EditorToolState } from '../types.js'
 
-export interface EditorToolState {
-  session: HeadlessEditorSession | null
-  guard: WorkspaceGuard | null
-  mode: EditorMcpMode
-  /** 图像能力 provider；未注入时提案类工具返回 PROVIDER_UNAVAILABLE。 */
-  provider: EditorImageProvider | null
-}
+export type { EditorToolState } from '../types.js'
 
 const json = (value: unknown) => ({
   content: [{ type: 'text' as const, text: JSON.stringify(value, null, 2) }],

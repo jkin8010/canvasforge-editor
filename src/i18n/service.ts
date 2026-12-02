@@ -124,6 +124,10 @@ export function createI18n(options: I18nOptions = {}): MutableI18n {
 
   const baseBundles = [...SUPPORTED_LOCALES.map((locale) => registeredBase[locale]), ...(options.bundles ?? [])]
   for (const bundle of baseBundles) if (bundle) bundles.set(bundle.locale, bundle)
+  if (bundles.size === 0) {
+    // 显式失败：没有语言包时 t() 永远返回缺失键，宿主只会看到满屏 key。
+    throw new Error('I18N_NO_BUNDLES: 没有可用的语言包；请 import src/i18n/bundles 或在 options.bundles 中显式传入')
+  }
 
   const available = (): string[] => [...bundles.keys()]
   const stored = storage.read()
