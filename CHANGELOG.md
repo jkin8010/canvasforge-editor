@@ -6,7 +6,11 @@
 
 ## [Unreleased]
 
-主题：0.4.0-alpha — 键位表收回注册表（ROADMAP 0.4 第 2 项）。
+_（暂无）_
+
+## [0.4.0-alpha] - 2026-12-02
+
+主题：**键位表收回注册表**（ROADMAP 0.4 第 2 项）——菜单、快捷键与宿主扩展读同一张表。
 
 ### Added
 
@@ -39,13 +43,12 @@
 ### Tests
 
 - `tests/react/shortcut-dispatch.test.ts`：分发器按主键位/备用键位/注册顺序命中，未命中返回 `undefined`；
-  默认注册表是同一实例且带 `edit.redo` 的 `Ctrl+Y` 别名。
+  默认注册表是同一实例、与 `builtinActionRegistry` 同一个对象，且带 `edit.redo` 的 `Ctrl+Y` 别名；
+  `isEnabled` 谓词跳过禁用候选并命中后面的可用动作。
 - `tests/react/shortcut.test.ts`：`matchesActionShortcut` 的主键位、别名、别名不越界（⌘Y 不命中撤销）。
 - `tests/react/menu-bar.test.tsx`：别名键位能执行，且菜单只渲染主键位、不出现第二行；禁用的同键位动作不再遮住可用的那条。
 - `tests/react/editor-provider-shortcuts.test.tsx`：注入的注册表真的被 provider 使用（不是进程内默认表）；
   禁用的 `select.all` 仍然 `preventDefault` 且不执行；`repeat` 与已 `defaultPrevented` 的事件都不执行。
-- `tests/react/shortcut-dispatch.test.ts`：`isEnabled` 谓词跳过禁用候选并命中后面的可用动作；
-  `getDefaultActionRegistry()` 与 `builtinActionRegistry` 是同一实例。
 
 ## [0.3.1-alpha] - 2026-12-02
 
@@ -343,6 +346,7 @@
 
 - alpha 阶段 API 仍可能按 semver 预发布规则调整；破坏性变更只会在 minor 提级时发生。
 
+[0.4.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.0-alpha
 [0.3.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.1-alpha
 [0.3.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.0-alpha
 [0.2.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.2.0-alpha
