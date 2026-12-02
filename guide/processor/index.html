@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>图像处理器 · CanvasForge Editor</title>
+<meta name="description" content="图像处理器 像素运算在 @jkin8010/canvasforge-editor/processor 。它是一层 客户端 ：定义操作语汇、能力协商与错误分类，真正的计算由宿主托管的运行时（当前是 Rust/WASM）执行。 为什么分层 文档层不该知道 掩码是怎么算的 ； 计算实现要能替换（WASM、Worker、未来原" />
+<link rel="icon" href="/canvasforge-editor/assets/favicon.svg" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/"><span class="cf-brand-mark">CF</span><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/">首页</a>
+<details class="cf-nav-group" open>
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/guide/engine/">渲染引擎</a></li>
+<li><a class="is-active" href="/canvasforge-editor/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/api/">总览</a></li>
+<li><a href="/canvasforge-editor/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/guide/processor/">使用指南</a><i>/</i><span>图像处理器</span></nav>
+<article class="cf-article"><h1 id="图像处理器">图像处理器<a class="cf-anchor" href="#图像处理器" aria-hidden="true" tabindex="-1">#</a></h1>
+<p>像素运算在 <code>@jkin8010/canvasforge-editor/processor</code>。它是一层<strong>客户端</strong>：定义操作语汇、能力协商与错误分类，真正的计算由宿主托管的运行时（当前是 Rust/WASM）执行。</p>
+<h2 id="为什么分层">为什么分层<a class="cf-anchor" href="#为什么分层" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>文档层不该知道&quot;掩码是怎么算的&quot;；</li>
+<li>计算实现要能替换（WASM、Worker、未来原生插件）；</li>
+<li>缺能力时给出一致的错误，而不是 <code>undefined is not a function</code>。</li>
+</ul>
+<p>所以处理器客户端只做三件事：声明能力、转发操作、把运行时错误翻译成稳定的错误码。</p>
+<h2 id="能力协商">能力协商<a class="cf-anchor" href="#能力协商" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import type { ProcessorCapability } from &#39;@jkin8010/canvasforge-editor/processor&#39;
+
+const caps: ReadonlySet&lt;ProcessorCapability&gt; = processor.capabilities
+if (caps.has(&#39;guided-matting&#39;)) {
+  // 只有真的支持，才渲染&quot;智能抠图&quot;入口
+}</code></pre></div>
+<p>当前能力词表：</p>
+<div class="cf-table"><table><thead><tr><th>分组</th><th>capability</th></tr></thead><tbody><tr><td>基础</td><td><code>rasterize</code>、<code>filter</code>、<code>channel</code>、<code>render-document</code></td></tr><tr><td>掩码</td><td><code>mask</code>、<code>mask-combine</code>、<code>mask-refine</code>、<code>mask-blur</code>、<code>mask-sharpen</code></td></tr><tr><td>选择</td><td><code>selection-mask</code>、<code>selection-combine</code>、<code>selection-refine</code></td></tr><tr><td>生成</td><td><code>remove-background</code>、<code>solid-key</code>、<code>decontaminate-color</code>、<code>guided-matting</code></td></tr><tr><td>变形</td><td><code>liquify</code>、<code>brush</code></td></tr><tr><td>PNG</td><td><code>png-trim</code>、<code>png-metadata</code>、<code>png-metadata-write</code>、<code>png16-decode</code></td></tr><tr><td>APNG / GIF</td><td><code>apng-info</code>、<code>apng-frames</code>、<code>apng-trim</code>、<code>apng-align</code>、<code>apng-export</code>、<code>apng-encode</code>、<code>gif-export</code></td></tr><tr><td>元数据</td><td><code>image-metadata</code>、<code>export</code></td></tr></tbody></table></div>
+<h2 id="用处理器">用处理器<a class="cf-anchor" href="#用处理器" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import { RustWasmImageProcessor, createRustWasmProcessorBackend } from &#39;@jkin8010/canvasforge-editor/processor&#39;
+
+const backend = createRustWasmProcessorBackend(host)     // host 由宿主实现，见下
+const processor = new RustWasmImageProcessor(backend)
+
+await processor.initialize()
+
+const result = await processor.applyFilter({
+  source: { blob: pngBlob, width: 1024, height: 1024, mimeType: &#39;image/png&#39; },
+  filter: &#39;brightness&#39;,
+  parameters: { amount: 1.15 },
+})
+
+console.log(result.assetId, result.width, result.height)</code></pre></div>
+<p>常用输入形状（全部从 <code>/processor</code> 导出）：</p>
+<div class="cf-table"><table><thead><tr><th>操作</th><th>输入</th></tr></thead><tbody><tr><td><code>rasterize</code></td><td><code>RasterizeInput{ source, width?, height? }</code></td></tr><tr><td><code>applyFilter</code></td><td><code>FilterInput{ source, filter, parameters? }</code></td></tr><tr><td><code>applyMask</code></td><td><code>MaskInput{ source, mask, mode: &#39;alpha&#39;|&#39;luminance&#39;|&#39;vector&#39;, inverted }</code></td></tr><tr><td><code>combineMasks</code></td><td><code>MaskCombineInput{ base, other, operation }</code></td></tr><tr><td><code>refineMask</code></td><td><code>MaskRefinementInput{ source, refinement }</code></td></tr><tr><td><code>export</code></td><td><code>ExportInput{ source, format: &#39;image/png&#39;|&#39;image/jpeg&#39;|&#39;image/webp&#39;, quality? }</code></td></tr><tr><td>抠图</td><td><code>CutoutInput{ source, parameters? }</code></td></tr><tr><td>引导抠图</td><td><code>GuidedMattingInput{ source, mask?, roi, prompts, mode?: &#39;trimap&#39;|&#39;matte&#39;, unknownBandRadius? }</code></td></tr></tbody></table></div>
+<p>结果统一是 <code>AssetResult</code>：<code>{ assetId, blob, width, height, mimeType, sourceOperation?, metadata? }</code>。<strong>没有&quot;返回 ImageData&quot;的路径</strong>——处理器始终产出可直接落进 <code>DocumentAsset</code> 的东西。</p>
+<h2 id="宿主把运行时接进来">宿主：把运行时接进来<a class="cf-anchor" href="#宿主把运行时接进来" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>RustWasmProcessorBackend</code> 是抽象的，<code>createRustWasmProcessorBackend(host, options?)</code> 负责把宿主函数包成它：</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface RustWasmProcessorHost {
+  version: string
+  export?(options: ExportInput, source: Uint8Array): Promise&lt;Uint8Array&gt;
+  process?(
+    operation: ProcessorOperation,
+    source: Uint8Array,
+    mask?: Uint8Array,
+    originalSource?: Uint8Array,
+  ): Promise&lt;RustWasmAsset&gt;
+}</code></pre></div>
+<p><code>RustWasmProcessorBackendOptions</code> 目前只有一个开关：<code>processCapabilities</code>，用来<strong>削掉</strong>本运行时其实不支持的能力（比如宿主只编了部分 feature 时），避免能力集撒谎。</p>
+<div class="cf-alert cf-alert-tip"><p class="cf-alert-title">提示</p><p>WASM 产物不随 npm 包发布。仓库里 <code>pnpm wasm:build</code> 会把 Rust 源码编译到 <code>experiments/rust-wasm-image-processor/generated/</code>，Playground 通过 Vite 的 <code>publicDir</code> 直接托管。你自己的应用要把 <code>.wasm</code> 与胶水 <code>.js</code> 当静态资源发出，并用 <code>new URL(&#39;...&#39;, document.baseURI)</code> 解析路径——子路径部署时根绝对路径会 404。</p></div>
+<p>浏览器侧的装配门面是 <code>createRustWasmProcessingBackend({ wasmUrl, jsUrl })</code>（源码位于 <code>src/processor/rust-wasm/</code>，Playground 经由该路径使用）。它不属于公共入口导出，升级时可能调整签名。</p>
+<h2 id="作用域并发与隔离">作用域：并发与隔离<a class="cf-anchor" href="#作用域并发与隔离" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>RustWasmImageProcessor.forScope(scopeId)</code> 返回绑定到同一 <code>jobScopeId</code> 的客户端，<code>jobScopeId</code> getter 可读当前值。<code>sharedState</code> 选项让多个客户端共享底层实例状态，适合&quot;一个 WASM 模块 + 多个文档作用域&quot;。</p>
+<p>预期用途：多个文档/任务并发跑同一处理器时，取消与清理按 scope 生效，而不是互相踩。</p>
+<h2 id="错误">错误<a class="cf-anchor" href="#错误" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export const PROCESSOR_ERROR_CODES = [
+  &#39;processor-unavailable&#39;,
+  &#39;operation-unsupported&#39;,
+  &#39;document-invalid&#39;,
+  &#39;target-changed&#39;,
+  &#39;mask-already-present&#39;,
+  &#39;mask-save-conflict&#39;,
+  &#39;processing-failed&#39;,
+  &#39;unknown&#39;,
+] as const</code></pre></div>
+<p><code>ImageProcessorError</code> 另有自己的 <code>code</code>（<code>&#39;NOT_INITIALIZED&#39;</code> / <code>&#39;UNSUPPORTED&#39;</code> / <code>&#39;RUNTIME_ERROR&#39;</code>，带可选 <code>capability</code>）。<code>ProcessorBoundaryError</code> 标记&quot;错误跨过了边界&quot;，<code>classifyProcessorError</code> 做归一化，<code>describeErrorChain</code> 展开 cause 链，<code>processorErrorKey</code> 生成去重键（同一种失败在任务列表里只应折叠成一条）。</p>
+<p>处理策略：</p>
+<div class="cf-table"><table><thead><tr><th>错误</th><th>处理</th></tr></thead><tbody><tr><td><code>processor-unavailable</code></td><td>降级到纯引擎路径；不要重试到天荒地老</td></tr><tr><td><code>operation-unsupported</code></td><td>能力协商漏了；修 <code>capabilities</code>，不是加重试</td></tr><tr><td><code>target-changed</code> / <code>mask-save-conflict</code></td><td>目标已被别人改过；重新取文档再算</td></tr><tr><td><code>processing-failed</code></td><td>保留输入用于复现，按任务维度上报</td></tr></tbody></table></div>
+<h2 id="校验辅助">校验辅助<a class="cf-anchor" href="#校验辅助" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>normalizeGuidedMattingRoi</code> 与 <code>validateGuidedMattingInput</code> 把 ROI 与提示点收进合法域（越界 ROI 会毁掉整个抠图结果，且失败得毫无提示）。<code>inspectPngWithRust</code> 从入口直接可用，用于读 PNG 元数据而不必建处理器实例。</p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/guide/engine/"><small>上一页</small><span>渲染引擎</span></a><a class="cf-pager-next" href="/canvasforge-editor/guide/export/"><small>下一页</small><span>导出</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#图像处理器">图像处理器</a></li><li class="cf-toc-l2"><a href="#为什么分层">为什么分层</a></li><li class="cf-toc-l2"><a href="#能力协商">能力协商</a></li><li class="cf-toc-l2"><a href="#用处理器">用处理器</a></li><li class="cf-toc-l2"><a href="#宿主把运行时接进来">宿主：把运行时接进来</a></li><li class="cf-toc-l2"><a href="#作用域并发与隔离">作用域：并发与隔离</a></li><li class="cf-toc-l2"><a href="#错误">错误</a></li><li class="cf-toc-l2"><a href="#校验辅助">校验辅助</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+</body></html>

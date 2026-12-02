@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>国际化 · CanvasForge Editor</title>
+<meta name="description" content="国际化 无头国际化运行时与 locale 装载。 导入路径： @jkin8010/canvasforge-editor/i18n 源码入口： src/i18n/headless.ts 导出符号：23 个，来自 6 个模块 本页由 pnpm docs:api 从类型声明实时抽取，不作手工编辑。 函数（6） createB" />
+<link rel="icon" href="/canvasforge-editor/assets/favicon.svg" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/"><span class="cf-brand-mark">CF</span><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/api/">总览</a></li>
+<li><a href="/canvasforge-editor/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/api/engine/">渲染引擎契约</a></li>
+<li><a class="is-active" href="/canvasforge-editor/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/api/i18n/">API 参考</a><i>/</i><span>国际化</span></nav>
+<article class="cf-article"><h1 id="国际化">国际化<a class="cf-anchor" href="#国际化" aria-hidden="true" tabindex="-1">#</a></h1>
+<blockquote><p>无头国际化运行时与 locale 装载。</p></blockquote>
+<ul>
+<li>导入路径：<code>@jkin8010/canvasforge-editor/i18n</code></li>
+<li>源码入口：<code>src/i18n/headless.ts</code></li>
+<li>导出符号：23 个，来自 6 个模块</li>
+</ul>
+<p>本页由 <code>pnpm docs:api</code> 从类型声明实时抽取，不作手工编辑。</p>
+<h2 id="函数6">函数（6）<a class="cf-anchor" href="#函数6" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="createbrowserlocalestorage"><code>createBrowserLocaleStorage</code><a class="cf-anchor" href="#createbrowserlocalestorage" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createBrowserLocaleStorage(storage?: Storage): LocalePreferenceStorage</code></pre></div>
+<p>来源：<code>src/i18n/service.ts:29</code></p>
+<h3 id="createi18n"><code>createI18n</code><a class="cf-anchor" href="#createi18n" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createI18n(options: I18nOptions = {}): MutableI18n</code></pre></div>
+<p>来源：<code>src/i18n/service.ts:118</code></p>
+<h3 id="creatememorylocalestorage"><code>createMemoryLocaleStorage</code><a class="cf-anchor" href="#creatememorylocalestorage" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createMemoryLocaleStorage(initial?: string): LocalePreferenceStorage</code></pre></div>
+<p>来源：<code>src/i18n/service.ts:21</code></p>
+<h3 id="localecandidates"><code>localeCandidates</code><a class="cf-anchor" href="#localecandidates" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function localeCandidates(locale: string): string[]</code></pre></div>
+<p><code>zh-Hant-HK</code> → [&#39;zh-Hant-HK&#39;, &#39;zh-Hant&#39;, &#39;zh&#39;]：按语言子标签逐级回退（规范 §2）。</p>
+<p>来源：<code>src/i18n/service.ts:45</code></p>
+<h3 id="resolveavailablelocale"><code>resolveAvailableLocale</code><a class="cf-anchor" href="#resolveavailablelocale" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function resolveAvailableLocale(requested: string, available: readonly string[]): string</code></pre></div>
+<p>在已注册语言包里找最近可用的 locale；找不到返回 <code>DEFAULT_LOCALE</code>。</p>
+<p>来源：<code>src/i18n/service.ts:53</code></p>
+<h3 id="resolvelocale"><code>resolveLocale</code><a class="cf-anchor" href="#resolvelocale" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function resolveLocale(options: {
+  stored?: string
+  injected?: string
+  browser?: string
+  available: readonly string[]
+}): string</code></pre></div>
+<p>Locale 解析（规范 §2）：显式用户选择 → 宿主注入 → 浏览器 locale → 默认 <code>zh-CN</code>。 每一步都按语言子标签回退到最近的已注册语言。</p>
+<p>来源：<code>src/i18n/service.ts:74</code></p>
+<h2 id="类1">类（1）<a class="cf-anchor" href="#类1" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="missingi18nkeyerror"><code>MissingI18nKeyError</code><a class="cf-anchor" href="#missingi18nkeyerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class MissingI18nKeyError extends Error {
+  constructor(readonly key: string, readonly locale: string) {
+    super(`Missing i18n key &quot;${key}&quot; for locale &quot;${locale}&quot;`)
+    this.name = &#39;MissingI18nKeyError&#39;
+  }
+}</code></pre></div>
+<p>来源：<code>src/i18n/service.ts:14</code></p>
+<h2 id="常量与实例7">常量与实例（7）<a class="cf-anchor" href="#常量与实例7" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="baselocalebundles"><code>BASE_LOCALE_BUNDLES</code><a class="cf-anchor" href="#baselocalebundles" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const BASE_LOCALE_BUNDLES: readonly LocaleBundle[]</code></pre></div>
+<p>随应用发布的基础语言包（额外语言走 <code>registerLocale</code>/<code>loadLocale</code> 懒加载）。</p>
+<p>来源：<code>src/i18n/bundles/index.ts:8</code></p>
+<h3 id="defaultlocale"><code>DEFAULT_LOCALE</code><a class="cf-anchor" href="#defaultlocale" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const DEFAULT_LOCALE: &quot;zh-CN&quot;</code></pre></div>
+<p>项目默认 locale（规范 §2：解析顺序的最后一步）。</p>
+<p>来源：<code>src/i18n/config.ts:9</code></p>
+<h3 id="enus"><code>enUS</code><a class="cf-anchor" href="#enus" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const enUS: { readonly editor: { readonly blend: { readonly normal: &quot;Normal&quot;; readonly &#39;source-over&#39;: &quot;Normal&quot;; readonly multiply: &quot;Multiply&quot;; readonly screen: &quot;Screen&quot;; readonly overlay: &quot;Overlay&quot;; readonly darken: &quot;Darken&quot;; readonly lighten: &quot;Lighten&quot;; readonly &#39;color-dodge&#39;: &quot;Color dodge&quot;; readonly &#39;color-burn&#39;: &quot;Color burn&quot;; readonly &#39;hard-light&#39;: &quot;Hard light&quot;; readonly &#39;soft-light&#39;: &quot;Soft light&quot;; readonly difference: &quot;Difference&quot;; readonly exclusion: &quot;Exclusion&quot;; readonly hue: &quot;Hue&quot;; readonly saturation: &quot;Saturation&quot;; readonly color: &quot;Color&quot;; readonly luminosity: &quot;Luminosity&quot;; }; readonly selection: { readonly history: { readonly confirm: &quot;Confirm selection&quot;; readonly computeFailed: &quot;Preview computation failed. The current preview is out of date and cannot be confirmed.&quot;; }; }; readonly app: { readonly loading: &quot;Loading editor…&quot;; readonly loadFailed: &quot;Editor failed to load.&quot;; readonly retry: &quot;Retry&quot;; readonly dismiss: &quot;Dismiss&quot;; readonly panelError: &quot;Panel error&quot;; }; readonly background: { readonly label: &quot;Backdrop&quot;; readonly document: &quot;Document&quot;; readonly transparent: &quot;Transparent checker&quot;; readonly black: &quot;Black&quot;; readonly white: &quot;White&quot;; readonly &#39;custom-color&#39;: &quot;Custom col
+</code></pre></div>
+<p>英文语言包（基础语言包之一）。key 与 zh-CN 必须一一对应（有单测与 CI 门禁）。</p>
+<p>来源：<code>src/i18n/bundles/en-US.ts:2</code></p>
+<h3 id="fallbacklocale"><code>FALLBACK_LOCALE</code><a class="cf-anchor" href="#fallbacklocale" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const FALLBACK_LOCALE: &quot;en-US&quot;</code></pre></div>
+<p>生产环境缺失 key 时的回退 locale（规范 §2）。</p>
+<p>来源：<code>src/i18n/config.ts:12</code></p>
+<h3 id="localepreferencekey"><code>LOCALE_PREFERENCE_KEY</code><a class="cf-anchor" href="#localepreferencekey" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const LOCALE_PREFERENCE_KEY: &quot;canvasforge.editor.locale&quot;</code></pre></div>
+<p>语言偏好只落在 Editor/宿主偏好里，绝不写入图像文档（规范 §1）。</p>
+<p>来源：<code>src/i18n/config.ts:18</code></p>
+<h3 id="supportedlocales"><code>SUPPORTED_LOCALES</code><a class="cf-anchor" href="#supportedlocales" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const SUPPORTED_LOCALES: readonly [&quot;zh-CN&quot;, &quot;en-US&quot;]</code></pre></div>
+<p>随应用发布的基础语言包；额外语言通过 <code>registerLocale</code> 懒加载。</p>
+<p>来源：<code>src/i18n/config.ts:15</code></p>
+<h3 id="zhcn"><code>zhCN</code><a class="cf-anchor" href="#zhcn" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const zhCN: MessageShape&lt;{ readonly editor: { readonly blend: { readonly normal: &quot;Normal&quot;; readonly &#39;source-over&#39;: &quot;Normal&quot;; readonly multiply: &quot;Multiply&quot;; readonly screen: &quot;Screen&quot;; readonly overlay: &quot;Overlay&quot;; readonly darken: &quot;Darken&quot;; readonly lighten: &quot;Lighten&quot;; readonly &#39;color-dodge&#39;: &quot;Color dodge&quot;; readonly &#39;color-burn&#39;: &quot;Color burn&quot;; readonly &#39;hard-light&#39;: &quot;Hard light&quot;; readonly &#39;soft-light&#39;: &quot;Soft light&quot;; readonly difference: &quot;Difference&quot;; readonly exclusion: &quot;Exclusion&quot;; readonly hue: &quot;Hue&quot;; readonly saturation: &quot;Saturation&quot;; readonly color: &quot;Color&quot;; readonly luminosity: &quot;Luminosity&quot;; }; readonly selection: { readonly history: { readonly confirm: &quot;Confirm selection&quot;; readonly computeFailed: &quot;Preview computation failed. The current preview is out of date and cannot be confirmed.&quot;; }; }; readonly app: { readonly loading: &quot;Loading editor…&quot;; readonly loadFailed: &quot;Editor failed to load.&quot;; readonly retry: &quot;Retry&quot;; readonly dismiss: &quot;Dismiss&quot;; readonly panelError: &quot;Panel error&quot;; }; readonly background: { readonly label: &quot;Backdrop&quot;; readonly document: &quot;Document&quot;; readonly transparent: &quot;Transparent checker&quot;; readonly black: &quot;Black&quot;; readonly white: &quot;White&quot;; readonly &#39;custom-color&#39;
+</code></pre></div>
+<p>简体中文语言包（项目默认 locale）。</p>
+<p>来源：<code>src/i18n/bundles/zh-CN.ts:5</code></p>
+<h2 id="类型别名9">类型别名（9）<a class="cf-anchor" href="#类型别名9" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="i18n"><code>I18n</code><a class="cf-anchor" href="#i18n" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface I18n {
+  
+  readonly locale: string
+  
+  readonly requestedLocale: string
+  
+  readonly locales: readonly string[]
+  
+  t(key: string, params?: I18nParams): string
+  
+  plural(key: string, count: number, params?: I18nParams): string
+  formatNumber(value: number, options?: Intl.NumberFormatOptions): string
+  formatDate(value: Date | number, options?: Intl.DateTimeFormatOptions): string
+  formatRelativeTime(value: number, unit: Intl.RelativeTimeFormatUnit): string
+  
+  readonly diagnostics: readonly I18nDiagnostic[]
+}</code></pre></div>
+<p>来源：<code>src/i18n/types.ts:21</code></p>
+<h3 id="i18ndiagnostic"><code>I18nDiagnostic</code><a class="cf-anchor" href="#i18ndiagnostic" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface I18nDiagnostic {
+  readonly kind: &#39;missing-key&#39; | &#39;locale-load-failed&#39;
+  readonly locale: string
+  readonly key?: string
+  readonly message: string
+}</code></pre></div>
+<p>来源：<code>src/i18n/types.ts:14</code></p>
+<h3 id="i18noptions"><code>I18nOptions</code><a class="cf-anchor" href="#i18noptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface I18nOptions {
+  
+  readonly locale?: string
+  
+  readonly storage?: LocalePreferenceStorage
+  
+  readonly browserLocale?: string
+  
+  readonly bundles?: readonly LocaleBundle[]
+  
+  readonly onDiagnostic?: (diagnostic: I18nDiagnostic) =&gt; void
+  
+  readonly strict?: boolean
+}</code></pre></div>
+<p>来源：<code>src/i18n/types.ts:44</code></p>
+<h3 id="i18nparams"><code>I18nParams</code><a class="cf-anchor" href="#i18nparams" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type I18nParams = Readonly&lt;Record&lt;string, string | number&gt;&gt;</code></pre></div>
+<p>i18n 服务的最小对外接口（规范 §2：单一服务 + 类型化 <code>t</code>/格式化）。</p>
+<p>来源：<code>src/i18n/types.ts:3</code></p>
+<h3 id="localebundle"><code>LocaleBundle</code><a class="cf-anchor" href="#localebundle" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LocaleBundle {
+  
+  readonly locale: string
+  
+  readonly messages: Readonly&lt;Record&lt;string, unknown&gt;&gt;
+  
+  readonly label: string
+}</code></pre></div>
+<p>来源：<code>src/i18n/types.ts:5</code></p>
+<h3 id="localepreferencestorage"><code>LocalePreferenceStorage</code><a class="cf-anchor" href="#localepreferencestorage" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LocalePreferenceStorage {
+  read(): string | undefined
+  write(locale: string | undefined): void
+}</code></pre></div>
+<p>来源：<code>src/i18n/types.ts:39</code></p>
+<h3 id="messageshape"><code>MessageShape</code><a class="cf-anchor" href="#messageshape" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type MessageShape&lt;T&gt; = {
+  readonly [K in keyof T]: T[K] extends string ? string : MessageShape&lt;T[K]&gt;
+}</code></pre></div>
+<p>与源 bundle 形状一致（多/少 key 都编译期报错）。</p>
+<p>来源：<code>src/i18n/types.ts:60</code></p>
+<h3 id="mutablei18n"><code>MutableI18n</code><a class="cf-anchor" href="#mutablei18n" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface MutableI18n extends I18n {
+  
+  setLocale(locale: string, options?: { persist?: boolean }): void
+  
+  registerLocale(bundle: LocaleBundle): void
+  loadLocale(locale: string, loader: () =&gt; Promise&lt;LocaleBundle&gt;): Promise&lt;void&gt;
+  
+  setInjectedLocale(locale: string | undefined): void
+}</code></pre></div>
+<p>来源：<code>src/i18n/service.ts:108</code></p>
+<h3 id="supportedlocale"><code>SupportedLocale</code><a class="cf-anchor" href="#supportedlocale" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]</code></pre></div>
+<p>来源：<code>src/i18n/config.ts:20</code></p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/api/engine/"><small>上一页</small><span>渲染引擎契约</span></a><a class="cf-pager-next" href="/canvasforge-editor/api/main/"><small>下一页</small><span>主入口</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#国际化">国际化</a></li><li class="cf-toc-l2"><a href="#函数6">函数（6）</a></li><li class="cf-toc-l3"><a href="#createbrowserlocalestorage">createBrowserLocaleStorage</a></li><li class="cf-toc-l3"><a href="#createi18n">createI18n</a></li><li class="cf-toc-l3"><a href="#creatememorylocalestorage">createMemoryLocaleStorage</a></li><li class="cf-toc-l3"><a href="#localecandidates">localeCandidates</a></li><li class="cf-toc-l3"><a href="#resolveavailablelocale">resolveAvailableLocale</a></li><li class="cf-toc-l3"><a href="#resolvelocale">resolveLocale</a></li><li class="cf-toc-l2"><a href="#类1">类（1）</a></li><li class="cf-toc-l3"><a href="#missingi18nkeyerror">MissingI18nKeyError</a></li><li class="cf-toc-l2"><a href="#常量与实例7">常量与实例（7）</a></li><li class="cf-toc-l3"><a href="#baselocalebundles">BASELOCALEBUNDLES</a></li><li class="cf-toc-l3"><a href="#defaultlocale">DEFAULTLOCALE</a></li><li class="cf-toc-l3"><a href="#enus">enUS</a></li><li class="cf-toc-l3"><a href="#fallbacklocale">FALLBACKLOCALE</a></li><li class="cf-toc-l3"><a href="#localepreferencekey">LOCALEPREFERENCEKEY</a></li><li class="cf-toc-l3"><a href="#supportedlocales">SUPPORTEDLOCALES</a></li><li class="cf-toc-l3"><a href="#zhcn">zhCN</a></li><li class="cf-toc-l2"><a href="#类型别名9">类型别名（9）</a></li><li class="cf-toc-l3"><a href="#i18n">I18n</a></li><li class="cf-toc-l3"><a href="#i18ndiagnostic">I18nDiagnostic</a></li><li class="cf-toc-l3"><a href="#i18noptions">I18nOptions</a></li><li class="cf-toc-l3"><a href="#i18nparams">I18nParams</a></li><li class="cf-toc-l3"><a href="#localebundle">LocaleBundle</a></li><li class="cf-toc-l3"><a href="#localepreferencestorage">LocalePreferenceStorage</a></li><li class="cf-toc-l3"><a href="#messageshape">MessageShape</a></li><li class="cf-toc-l3"><a href="#mutablei18n">MutableI18n</a></li><li class="cf-toc-l3"><a href="#supportedlocale">SupportedLocale</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+</body></html>

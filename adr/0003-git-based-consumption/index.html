@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ADR 0003：通过 Git 消费 Package · CanvasForge Editor</title>
+<meta name="description" content="ADR 0003：通过 Git 消费 Package 状态：Accepted 日期：2026-07-14 背景 项目由小型团队维护，初期只需要可复现的安装方式，不需要 Private NPM Registry 的运维成本。 决策 将 CanvasForge Editor 作为独立 Git Repository 与单一 " />
+<link rel="icon" href="/canvasforge-editor/assets/favicon.svg" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/"><span class="cf-brand-mark">CF</span><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/api/">总览</a></li>
+<li><a href="/canvasforge-editor/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a class="is-active" href="/canvasforge-editor/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/adr/0003-git-based-consumption/">架构决策记录</a><i>/</i><span>ADR 0003：通过 Git 消费 Package</span></nav>
+<article class="cf-article"><h1 id="adr-0003通过-git-消费-package">ADR 0003：通过 Git 消费 Package<a class="cf-anchor" href="#adr-0003通过-git-消费-package" aria-hidden="true" tabindex="-1">#</a></h1>
+<ul>
+<li>状态：Accepted</li>
+<li>日期：2026-07-14</li>
+</ul>
+<h2 id="背景">背景<a class="cf-anchor" href="#背景" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>项目由小型团队维护，初期只需要可复现的安装方式，不需要 Private NPM Registry 的运维成本。</p>
+<h2 id="决策">决策<a class="cf-anchor" href="#决策" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>将 CanvasForge Editor 作为独立 Git Repository 与单一 <code>@jkin8010/canvasforge-editor</code> Package 维护。Consumer 固定 Git Tag 或 Commit。Local Path Link 只作为开发 Override。</p>
+<h2 id="影响">影响<a class="cf-anchor" href="#影响" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Tag 与 Commit 在没有 Registry Infrastructure 的情况下提供可复现集成。Repository Build 必须支持作为 Git Dependency 安装。多 Package 发布推迟到确实需要独立 Release Cycle 时再评估。</p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/adr/0002-fabric-render-adapter/"><small>上一页</small><span>ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</span></a><a class="cf-pager-next" href="/canvasforge-editor/adr/0004-external-services-as-plugins/"><small>下一页</small><span>ADR 0004：所有外部服务通过 Plugin 接入</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#adr-0003通过-git-消费-package">ADR 0003：通过 Git 消费 Package</a></li><li class="cf-toc-l2"><a href="#背景">背景</a></li><li class="cf-toc-l2"><a href="#决策">决策</a></li><li class="cf-toc-l2"><a href="#影响">影响</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+</body></html>

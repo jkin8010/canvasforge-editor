@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>APNG 游戏动画编辑工作流 · CanvasForge Editor</title>
+<meta name="description" content="APNG 游戏动画编辑工作流 状态：已实现（帧平铺/画廊/播放器、帧 Trim、锚点对齐、APNG 导出与 .mopng 往返）；本文的批处理子 scope 走草稿-确认机制 最后代码核对：2026-12-02（ src/react/apng-*.ts 、 src/react/plugins/builtin/apng-" />
+<link rel="icon" href="/canvasforge-editor/assets/favicon.svg" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/"><span class="cf-brand-mark">CF</span><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/api/">总览</a></li>
+<li><a href="/canvasforge-editor/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a class="is-active" href="/canvasforge-editor/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/architecture/apng-animation-editor/">架构设计</a><i>/</i><span>APNG 游戏动画编辑工作流</span></nav>
+<article class="cf-article"><h1 id="apng-游戏动画编辑工作流">APNG 游戏动画编辑工作流<a class="cf-anchor" href="#apng-游戏动画编辑工作流" aria-hidden="true" tabindex="-1">#</a></h1>
+<ul>
+<li>状态：已实现（帧平铺/画廊/播放器、帧 Trim、锚点对齐、APNG 导出与 .mopng 往返）；本文的批处理子 scope 走草稿-确认机制</li>
+<li>最后代码核对：2026-12-02（<code>src/react/apng-*.ts</code>、<code>src/react/plugins/builtin/apng-{player,panel}.tsx</code>、<code>tests/react/apng-*.test.*</code>）</li>
+<li>产品用途：PNG/APNG 游戏动画素材检查、批量处理及角色锚点/重心对齐</li>
+<li>依赖：<a href="/canvasforge-editor/adr/0008-rust-file-codecs/">Rust 文件读写</a>、<a href="/canvasforge-editor/architecture/scoped-history/">分层 History</a>、E5 PNG Trim</li>
+<li>事实来源：<code>src/react/apng-info.ts</code>、<code>apng-frame.ts</code>、<code>apng-timeline.ts</code>、<code>apng/apng-playback.ts</code>、<code>apng-player.ts</code>、<code>apng-trim.ts</code>、<code>apng-export.ts</code>；解析与重编码在 <code>src/processor/apng-{types,frame-types}.ts</code></li>
+</ul>
+<p>本文原先标「目标规范、待 E6.1 实施」，与代码不符：帧模型、播放器、Trim、对齐与导出都已有实现与测试。 仍属计划的是游戏引擎 pivot sidecar 输出与「局部帧优化」（见第 7 节末）。</p>
+<h2 id="1-三种展示方式">1. 三种展示方式<a class="cf-anchor" href="#1-三种展示方式" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-table"><table><thead><tr><th>视图</th><th>行为</th></tr></thead><tbody><tr><td>帧平铺</td><td>网格同时查看各帧；帧号/时长/选中状态；可切换统一画布尺度和适配缩略图</td></tr><tr><td>画廊</td><td>单帧大图、前后帧切换、缩放、透明背景、锚点和包围框；查看 Mask/源帧</td></tr><tr><td>播放器</td><td>根据每帧时长播放，查看动作连续性、主体抖动和对齐效果</td></tr></tbody></table></div>
+<p>三个视图共享帧选择、顺序和当前帧。支持单选、范围选择、多选、全选；单帧放大编辑与批量选择分开管理。平铺是浏览视图，不意味着必须先导出 Sprite Sheet。大量帧采用虚拟化缩略图与有界缓存。</p>
+<p>帧编辑沿用画布优先原则：可以在帧画布上定位/拖动的锚点、裁切边界和对齐参考直接操作；时长、循环、精确坐标与批处理范围由属性栏补充。纯帧查看、选择和平移缩放属于视图状态。Mask 或纹理的沉浸式编辑仍绑定当前帧资源和对应子 Scope；回到动画合成视图检查效果时保留草稿和 History。</p>
+<h2 id="2-播放器">2. 播放器<a class="cf-anchor" href="#2-播放器" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>Play 从当前位置继续；Pause 保留当前时间/帧；Stop 停止并返回第一动画帧、重置预览循环计数。</li>
+<li>倍速预设 0.25×/0.5×/1×/2×/4×，可自定义合法正值；只影响预览，不改源帧时长。</li>
+<li>帧步进、进度拖动、当前帧号/时间显示；支持源循环次数和预览重复播放模式。</li>
+<li>单独编辑帧时长/循环次数属于文档操作，可撤销；不能把播放速度改变当作重新编码动画。</li>
+<li>用累计时长时间轴播放非等时长帧，切倍速不跳回起点；浏览器卡顿按播放时间定位帧，不能只按 setInterval 逐帧递增。</li>
+<li>支持参考锚点/地面线、前后帧半透明叠加用于对齐检查；这些编辑覆盖层不进入导出。</li>
+</ul>
+<p>APNG 默认静态图可能不属于动画。图库可显示并明确标记默认图，但播放器只播放实际动画帧；Stop 回第一动画帧，不混用默认图。</p>
+<h2 id="3-帧模型和正确解码">3. 帧模型和正确解码<a class="cf-anchor" href="#3-帧模型和正确解码" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Rust 负责 APNG 帧数据/时长/循环/blend/dispose 解析及合成，UI 接收标准帧资源和结构化时间信息。需要区别：</p>
+<ul>
+<li>编码帧：APNG 内部局部矩形、offset 和 blend/dispose，未必是完整角色图片。</li>
+<li>显示帧：完成前序合成后的逻辑画布快照，用于平铺、画廊和编辑。</li>
+<li>可编辑源：保留输入文件/编码帧和派生帧关系，支持非破坏恢复。</li>
+</ul>
+<p>不能直接把局部 fdAT 图块当成可独立 Trim/对齐的完整帧。随机定位/拖动进度需重放到目标帧或使用正确合成 checkpoint。</p>
+<p>动画文档记录 animationId/revision、逻辑画布、默认图关系、frameId/order、资产引用、delay 分数及循环次数。编辑参数另记录每帧 trimRect、sourceCanvas、anchor、alignmentOffset、derived revision；frameId 稳定，不把顺序号当身份。</p>
+<h2 id="4-批量-png-trim">4. 批量 PNG Trim<a class="cf-anchor" href="#4-批量-png-trim" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>范围：当前帧、选中帧、全部帧；统一 Alpha 阈值和 padding。</li>
+<li>支持逐帧紧边界、整段可见区域并集裁切、统一目标画布三种方式；默认导出保持共同逻辑画布与时序。</li>
+<li>全透明帧保留时长和身份，按明确规则输出透明占位；不自动删除帧或改变节奏。</li>
+<li>Trim 保留原始资源、裁切起点和坐标映射，更新 Mask/锚点/对齐参数；前后对比预览后确认。</li>
+<li>对齐后统一裁切，或裁切后对齐，必须明确处理顺序和坐标基准；不能按每帧尺寸各自居中造成跳动。</li>
+</ul>
+<p>PNG Trim 批处理算法、Alpha 边界扫描、裁切及 PNG/APNG 编码均由 Rust 承担。CPU 重计算在 WASM Worker，UI 负责范围、参数和进度。</p>
+<h2 id="5-锚点和角色重心对齐">5. 锚点和角色重心对齐<a class="cf-anchor" href="#5-锚点和角色重心对齐" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>提供几何中心、底部中心/脚底基线、用户锚点、Alpha 加权质心建议；支持参考帧和全局目标锚点、按选择范围批量应用以及逐帧微调。游戏 pivot/脚底接触点是用户定义的动作基准，Alpha 质心只是视觉建议，不能当作真实物理重心。</p>
+<p>锚点必须在明确的源画布/图像坐标中定义，不能基于每帧 UI 缩略图尺寸。设源锚点为 A、目标锚点为 T，则 alignmentOffset = T - A。裁切原点 C 后，局部锚点为 A - C；配合保存的画布位置保证世界位置一致。</p>
+<p>用户可以选择仅修正素材裁切造成的漂移，或将各帧对齐到固定 pivot。角色有意的位移/跳跃不可被默认质心对齐抹除；提供保留动作位移和显式固定锚点两种模式。</p>
+<p>对齐计算先得出所有帧的位置并集，必要时扩大统一画布并整体平移以满足 APNG 帧 offset 非负且矩形位于画布内；超出画布不能默默裁掉。播放器用共同锚点/地面线预览，画廊显示每帧修正值。</p>
+<h2 id="6-批处理任务和-history">6. 批处理任务和 History<a class="cf-anchor" href="#6-批处理任务和-history" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>动画批处理使用 animation HistoryScope，复用独立 Draft/确认/取消机制。一个批量 Trim/对齐操作在该 scope 记录一次事务，不能将几百帧写成几百次主 Undo；确认后整个动画净变化一次主事务。</p>
+<p>任务带 scopeId/sessionRevision、animation revision、选中 frameId 列表和资源 revision。全部结果验证后原子替换，任一失败/取消不留下半批修改；临时资产清理与已确认历史引用分开。显示已处理/总帧数，支持取消；迟到结果不能写回旧会话。</p>
+<p>首版只有一个活动子 scope；由动画批处理转入 Mask/贴图子编辑时明确确认或取消当前草稿，不自动实现无约束嵌套栈。播放器状态、倍速、选择和 Overlay 不进入文档 History。</p>
+<h2 id="7-保存与导出">7. 保存与导出<a class="cf-anchor" href="#7-保存与导出" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>.mopng 保存帧顺序/时长、源与派生资源、Trim/锚点/对齐参数、默认图及来源关系；插件缺失仍能播放已保存帧。导出 APNG 使用统一逻辑画布，Rust 重新生成有效 offset/blend/dispose 和帧序号，保留时长/循环。首版可使用全画布帧以保证正确性，后续局部帧优化不能改变播放像素。</p>
+<p>APNG 不标准化游戏 pivot/重心语义；对齐的可见结果烘焙到帧画布中，编辑参数保存在 .mopng。游戏 PNG 序列/锚点 sidecar 输出作为后续可选交换能力，不能宣称游戏引擎自动读取 APNG 私有参数。</p>
+<h2 id="8-开发切片和验收">8. 开发切片和验收<a class="cf-anchor" href="#8-开发切片和验收" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li>Rust 正确合成帧 → 平铺/画廊 → 变时长播放器及控制。</li>
+<li>E5 Trim 算法复用为帧批处理，前后预览、取消和事务。</li>
+<li>参考帧/锚点编辑、脚底基线、质心建议、统一画布与批量对齐。</li>
+<li>.mopng 往返与 Rust APNG 重编码；固定游戏动作 fixture 验收。</li>
+</ol>
+<p>素材覆盖局部更新帧、透明/半透明、不同 blend/dispose、非等时长、全透明帧、默认图不属于动画、站立/奔跑/跳跃。验收 Play/Pause/Stop/倍速不修改时序；批量 Trim 不产生额外漂移；固定 pivot 时对齐正确，保留位移模式不抹平跳跃；一次 Undo 恢复整批，重新打开及独立播放器解码一致。</p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/architecture/ai-plugin-architecture/"><small>上一页</small><span>AI 插件与任务运行时</span></a><a class="cf-pager-next" href="/canvasforge-editor/architecture/edge-refine-decontaminate/"><small>下一页</small><span>Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#apng-游戏动画编辑工作流">APNG 游戏动画编辑工作流</a></li><li class="cf-toc-l2"><a href="#1-三种展示方式">1. 三种展示方式</a></li><li class="cf-toc-l2"><a href="#2-播放器">2. 播放器</a></li><li class="cf-toc-l2"><a href="#3-帧模型和正确解码">3. 帧模型和正确解码</a></li><li class="cf-toc-l2"><a href="#4-批量-png-trim">4. 批量 PNG Trim</a></li><li class="cf-toc-l2"><a href="#5-锚点和角色重心对齐">5. 锚点和角色重心对齐</a></li><li class="cf-toc-l2"><a href="#6-批处理任务和-history">6. 批处理任务和 History</a></li><li class="cf-toc-l2"><a href="#7-保存与导出">7. 保存与导出</a></li><li class="cf-toc-l2"><a href="#8-开发切片和验收">8. 开发切片和验收</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+</body></html>

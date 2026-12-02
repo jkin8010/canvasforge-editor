@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PNG 兼容矩阵 · CanvasForge Editor</title>
+<meta name="description" content="PNG 兼容矩阵 状态：维护中 事实来源： src/processor/png-metadata-types.ts 、 png-ihdr.ts 与 E2E 用例 适用范围：单图 PNG 的元数据读取/写回与像素改动 1. 为什么要这个矩阵 PNG 的元数据散落在多个 Chunk 里，不同软件对未知 Chunk、CRC、" />
+<link rel="icon" href="/canvasforge-editor/assets/favicon.svg" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/"><span class="cf-brand-mark">CF</span><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/api/">总览</a></li>
+<li><a href="/canvasforge-editor/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a class="is-active" href="/canvasforge-editor/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/architecture/png-compatibility-matrix/">架构设计</a><i>/</i><span>PNG 兼容矩阵</span></nav>
+<article class="cf-article"><h1 id="png-兼容矩阵">PNG 兼容矩阵<a class="cf-anchor" href="#png-兼容矩阵" aria-hidden="true" tabindex="-1">#</a></h1>
+<ul>
+<li>状态：维护中</li>
+<li>事实来源：<code>src/processor/png-metadata-types.ts</code>、<code>png-ihdr.ts</code> 与 E2E 用例</li>
+<li>适用范围：单图 PNG 的元数据读取/写回与像素改动</li>
+</ul>
+<h2 id="1-为什么要这个矩阵">1. 为什么要这个矩阵<a class="cf-anchor" href="#1-为什么要这个矩阵" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>PNG 的元数据散落在多个 Chunk 里，不同软件对未知 Chunk、CRC、safe-to-copy 位的处理各不相同。 「我们写进去的东西别人还能不能打开」和「别人写的文件我们会不会读坏」必须分开验证， 所以本文件按<strong>读写两个方向</strong>记录，而不是笼统说「支持 PNG」。</p>
+<h2 id="2-读取能力">2. 读取能力<a class="cf-anchor" href="#2-读取能力" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>处理器返回统一结构（<code>PngMetadataSuccess</code>），当前覆盖：</p>
+<div class="cf-table"><table><thead><tr><th>字段</th><th>来源 Chunk</th><th>说明</th></tr></thead><tbody><tr><td><code>width</code> / <code>height</code></td><td>IHDR</td><td>—</td></tr><tr><td><code>bitDepth</code></td><td>IHDR</td><td>1 / 2 / 4 / 8 / 16</td></tr><tr><td><code>colorType</code> / <code>colorTypeName</code></td><td>IHDR</td><td>0 灰度 / 2 RGB / 3 调色板 / 4 灰度+Alpha / 6 RGBA</td></tr><tr><td><code>chunks</code></td><td>全部</td><td>原始 Chunk 列表（类型、长度、CRC 状态）</td></tr><tr><td><code>text</code></td><td>tEXt / zTXt / iTXt</td><td>关键词 + 内容，压缩与国际化文本均解析</td></tr><tr><td><code>gamma</code></td><td>gAMA</td><td>存储值为 ×100000，展示时还原</td></tr><tr><td><code>chromaticities</code></td><td>cHRM</td><td>八项色度坐标</td></tr><tr><td><code>srgb</code></td><td>sRGB</td><td>渲染意图</td></tr><tr><td><code>phys</code></td><td>pHYs</td><td>像素密度与单位（0 未知 / 1 米）</td></tr><tr><td><code>time</code></td><td>tIME</td><td>最后修改时间</td></tr><tr><td><code>iccp</code></td><td>iCCP</td><td>配置名 + 压缩数据摘要</td></tr><tr><td><code>exif</code></td><td>eXIf</td><td>原始 Exif 块</td></tr><tr><td><code>background</code></td><td>bKGD</td><td>原样透传</td></tr><tr><td><code>unknownChunks</code></td><td>其余</td><td>保留但不解释语义</td></tr><tr><td><code>crcValid</code></td><td>—</td><td>任一 Chunk CRC 不符即为 <code>false</code></td></tr></tbody></table></div>
+<p><strong>不做的</strong>：不自行实现第二套 PNG 解析器；位深与色彩相关的权威解析在 Rust codec，TypeScript 只消费结构化结果。</p>
+<h2 id="3-写回策略">3. 写回策略<a class="cf-anchor" href="#3-写回策略" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>当前 <code>PngMetadataWriteSpec</code> 只开放三类可编辑项：</p>
+<div class="cf-table"><table><thead><tr><th>可编辑</th><th>规则</th></tr></thead><tbody><tr><td>文本（tEXt/zTXt/iTXt）</td><td>按关键词增/改/删；新增优先写 tEXt，含非 Latin-1 字符时降级为 iTXt</td></tr><tr><td><code>gamma</code></td><td>写入归一化后的整数存储值</td></tr><tr><td><code>phys</code></td><td>写入 x/y 与单位；单位 0 表示「未知」，不伪造</td></tr></tbody></table></div>
+<p><strong>其余 Chunk 一律不改写</strong>，只按 safe-to-copy 规则决定保留或丢弃：</p>
+<ul>
+<li>辅助 Chunk（第二字母小写）：副本可安全复制；</li>
+<li>未知 critical Chunk（第二字母大写）：<strong>拒绝编辑</strong>并报错，不做「猜一个」的处理；</li>
+<li>私有辅助 Chunk 命名：第二字母小写、第三字母大写，第四字母按复制语义选择。</li>
+</ul>
+<p>像素改动的导出不复用原文件的 IDAT：只要像素变了，IDAT 必须重编； 「只改元数据」的路径尽量保留原 IDAT 以免重编码损失。</p>
+<h2 id="4-第三方软件行为矩阵">4. 第三方软件行为矩阵<a class="cf-anchor" href="#4-第三方软件行为矩阵" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>验证口径：用同一份 fixture 在下列软件里打开并另存，观察哪些 Chunk 存活。 <strong>记录的是软件版本，不是「主流软件都支持」这种结论。</strong></p>
+<div class="cf-table"><table><thead><tr><th>软件</th><th>版本</th><th>打开主图</th><th>另存后 tEXt</th><th>另存后 gAMA/pHYs</th><th>另存后未知辅助 Chunk</th></tr></thead><tbody><tr><td>Adobe Photoshop</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td></tr><tr><td>GIMP</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td></tr><tr><td>macOS 预览</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td></tr><tr><td>Chrome</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td></tr><tr><td>ImageMagick（convert）</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td></tr><tr><td>ffmpeg</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td><td>待测</td></tr></tbody></table></div>
+<blockquote><p>「待测」表示尚未实测。<strong>不填猜测值</strong>：这一栏的价值全在真实性，编造比留空更糟。</p></blockquote>
+<h2 id="5-fixtures">5. Fixtures<a class="cf-anchor" href="#5-fixtures" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>生成脚本：<code>node scripts/make-png-fixtures.mjs &lt;输出目录&gt;</code></p>
+<p>产出四类样本，覆盖元数据与像素两条改动路径：</p>
+<div class="cf-table"><table><thead><tr><th>文件</th><th>覆盖点</th></tr></thead><tbody><tr><td><code>text-chunks.png</code></td><td>tEXt + zTXt + iTXt 三种文本 Chunk</td></tr><tr><td><code>color-chunks.png</code></td><td>gAMA + sRGB + cHRM + pHYs</td></tr><tr><td><code>alpha-padding.png</code></td><td>四周透明、中心不透明，用于 Trim 边界与 padding</td></tr><tr><td><code>fully-transparent.png</code></td><td>全透明图，验证 Trim 的空输入规则</td></tr></tbody></table></div>
+<p>每个样本都用标准 zlib + CRC 手工构造，不依赖第三方图像库，便于在 CI 里稳定重建。</p>
+<h2 id="6-验收">6. 验收<a class="cf-anchor" href="#6-验收" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>元数据改动与像素改动<strong>分开</strong>验证，不用一个用例混跑；</li>
+<li>未知 critical Chunk 必须报错而不是静默丢弃（有用例）；</li>
+<li>「普通软件能显示主图」是底线，不承诺它们保存后仍保留工程扩展；</li>
+<li>矩阵里每一格都要能指向一次实测记录，没有记录就继续写「待测」。</li>
+</ul></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/architecture/local-warp-and-agent-edit/"><small>上一页</small><span>局部网格变形与 Agent 图像编辑</span></a><a class="cf-pager-next" href="/canvasforge-editor/architecture/render-parity/"><small>下一页</small><span>渲染一致性</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#png-兼容矩阵">PNG 兼容矩阵</a></li><li class="cf-toc-l2"><a href="#1-为什么要这个矩阵">1. 为什么要这个矩阵</a></li><li class="cf-toc-l2"><a href="#2-读取能力">2. 读取能力</a></li><li class="cf-toc-l2"><a href="#3-写回策略">3. 写回策略</a></li><li class="cf-toc-l2"><a href="#4-第三方软件行为矩阵">4. 第三方软件行为矩阵</a></li><li class="cf-toc-l2"><a href="#5-fixtures">5. Fixtures</a></li><li class="cf-toc-l2"><a href="#6-验收">6. 验收</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+</body></html>

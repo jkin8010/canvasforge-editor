@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>React 插件 · CanvasForge Editor</title>
+<meta name="description" content="React 插件 主机侧扩展点：面板、工具、插件上下文与内置插件工厂。 导入路径： @jkin8010/canvasforge-editor/react/plugins 源码入口： src/react/plugins/index.ts 导出符号：60 个，来自 17 个模块 本页由 pnpm docs:api 从类型声" />
+<link rel="icon" href="/canvasforge-editor/assets/favicon.svg" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/"><span class="cf-brand-mark">CF</span><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/api/">总览</a></li>
+<li><a href="/canvasforge-editor/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/api/processor/">图像处理器</a></li>
+<li><a class="is-active" href="/canvasforge-editor/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/api/react-plugins/">API 参考</a><i>/</i><span>React 插件</span></nav>
+<article class="cf-article"><h1 id="react-插件">React 插件<a class="cf-anchor" href="#react-插件" aria-hidden="true" tabindex="-1">#</a></h1>
+<blockquote><p>主机侧扩展点：面板、工具、插件上下文与内置插件工厂。</p></blockquote>
+<ul>
+<li>导入路径：<code>@jkin8010/canvasforge-editor/react/plugins</code></li>
+<li>源码入口：<code>src/react/plugins/index.ts</code></li>
+<li>导出符号：60 个，来自 17 个模块</li>
+</ul>
+<p>本页由 <code>pnpm docs:api</code> 从类型声明实时抽取，不作手工编辑。</p>
+<h2 id="函数15">函数（15）<a class="cf-anchor" href="#函数15" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="createadjustmentspanelplugin"><code>createAdjustmentsPanelPlugin</code><a class="cf-anchor" href="#createadjustmentspanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createAdjustmentsPanelPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/adjustments-panel.tsx:80</code></p>
+<h3 id="createapngpanelplugin"><code>createApngPanelPlugin</code><a class="cf-anchor" href="#createapngpanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createApngPanelPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/apng-panel.tsx:630</code></p>
+<h3 id="createfilltoolplugin"><code>createFillToolPlugin</code><a class="cf-anchor" href="#createfilltoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createFillToolPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/fill-tool.tsx:77</code></p>
+<h3 id="createhistorypanelplugin"><code>createHistoryPanelPlugin</code><a class="cf-anchor" href="#createhistorypanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createHistoryPanelPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/history-panel.tsx:169</code></p>
+<h3 id="createimagemetadatapanelplugin"><code>createImageMetadataPanelPlugin</code><a class="cf-anchor" href="#createimagemetadatapanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createImageMetadataPanelPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/image-metadata-panel.tsx:440</code></p>
+<h3 id="createlayerspanelplugin"><code>createLayersPanelPlugin</code><a class="cf-anchor" href="#createlayerspanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createLayersPanelPlugin(options: { readonly menu?: LayerActionsMenuConfig } = {}): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/layers-panel.tsx:1830</code></p>
+<h3 id="createmagicbrushtoolplugin"><code>createMagicBrushToolPlugin</code><a class="cf-anchor" href="#createmagicbrushtoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createMagicBrushToolPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/magic-brush-tool.tsx:245</code></p>
+<h3 id="createmaskbrushtoolplugin"><code>createMaskBrushToolPlugin</code><a class="cf-anchor" href="#createmaskbrushtoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createMaskBrushToolPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/mask-brush-tool.tsx:104</code></p>
+<h3 id="createmaskspanelplugin"><code>createMasksPanelPlugin</code><a class="cf-anchor" href="#createmaskspanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createMasksPanelPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/masks-panel.tsx:1066</code></p>
+<h3 id="createmovetoolplugin"><code>createMoveToolPlugin</code><a class="cf-anchor" href="#createmovetoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createMoveToolPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/move-tool.tsx:55</code></p>
+<h3 id="createpentoolplugin"><code>createPenToolPlugin</code><a class="cf-anchor" href="#createpentoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createPenToolPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pen-tool.tsx:149</code></p>
+<h3 id="createpointertoolplugin"><code>createPointerToolPlugin</code><a class="cf-anchor" href="#createpointertoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createPointerToolPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pointer-tool.tsx:52</code></p>
+<h3 id="createpropertiespanelplugin"><code>createPropertiesPanelPlugin</code><a class="cf-anchor" href="#createpropertiespanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createPropertiesPanelPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/properties-panel.tsx:507</code></p>
+<h3 id="createselectiontoolplugin"><code>createSelectionToolPlugin</code><a class="cf-anchor" href="#createselectiontoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createSelectionToolPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/selection-tool.tsx:29</code></p>
+<h3 id="createshapetoolsplugin"><code>createShapeToolsPlugin</code><a class="cf-anchor" href="#createshapetoolsplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createShapeToolsPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/shape-tools.tsx:87</code></p>
+<h2 id="常量与实例36">常量与实例（36）<a class="cf-anchor" href="#常量与实例36" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="adjustmentspanelpluginid"><code>ADJUSTMENTS_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#adjustmentspanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const ADJUSTMENTS_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.adjustments-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/adjustments-panel.tsx:78</code></p>
+<h3 id="adjustmentspaneldefinition"><code>adjustmentsPanelDefinition</code><a class="cf-anchor" href="#adjustmentspaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const adjustmentsPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/adjustments-panel.tsx:69</code></p>
+<h3 id="apngpanelpluginid"><code>APNG_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#apngpanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const APNG_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.apng-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/apng-panel.tsx:628</code></p>
+<h3 id="apngpaneldefinition"><code>apngPanelDefinition</code><a class="cf-anchor" href="#apngpaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const apngPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/apng-panel.tsx:619</code></p>
+<h3 id="edgerefinetoolid"><code>EDGE_REFINE_TOOL_ID</code><a class="cf-anchor" href="#edgerefinetoolid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const EDGE_REFINE_TOOL_ID: &quot;canvasforge.builtin.edge-refine&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/magic-brush-tool.tsx:26</code></p>
+<h3 id="edgerefinetoolpresentation"><code>edgeRefineToolPresentation</code><a class="cf-anchor" href="#edgerefinetoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const edgeRefineToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/magic-brush-tool.tsx:236</code></p>
+<h3 id="filltoolid"><code>FILL_TOOL_ID</code><a class="cf-anchor" href="#filltoolid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const FILL_TOOL_ID: &quot;canvasforge.builtin.fill&quot;</code></pre></div>
+<p>填充工具。</p>
+<h2 id="为什么单独做成工具">为什么单独做成工具<a class="cf-anchor" href="#为什么单独做成工具" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>填充控件原先常驻在参数栏最左侧：不管当前在移动、选区还是裁切，那一排 颜色框和&quot;前景填充/背景填充&quot;按钮都在。它占了参数栏近一半宽度，把真正与 当前工具相关的参数挤出了可视区。</p>
+<p>做成工具后，参数栏只在选中填充时才显示这些控件——这也是 Photoshop 的做法： 参数栏永远只回答&quot;当前这个工具能调什么&quot;。</p>
+<p>来源：<code>src/react/plugins/builtin/fill-tool.tsx:17</code></p>
+<h3 id="filltoolpluginid"><code>FILL_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#filltoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const FILL_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.fill-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/fill-tool.tsx:75</code></p>
+<h3 id="filltoolpresentation"><code>fillToolPresentation</code><a class="cf-anchor" href="#filltoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const fillToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/fill-tool.tsx:65</code></p>
+<h3 id="historypanelid"><code>HISTORY_PANEL_ID</code><a class="cf-anchor" href="#historypanelid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const HISTORY_PANEL_ID: &quot;canvasforge.builtin.history&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/history-panel.tsx:7</code></p>
+<h3 id="historypanelpluginid"><code>HISTORY_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#historypanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const HISTORY_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.history-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/history-panel.tsx:167</code></p>
+<h3 id="historypaneldefinition"><code>historyPanelDefinition</code><a class="cf-anchor" href="#historypaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const historyPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/history-panel.tsx:158</code></p>
+<h3 id="imagemetadatapanelpluginid"><code>IMAGE_METADATA_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#imagemetadatapanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const IMAGE_METADATA_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.image-metadata-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/image-metadata-panel.tsx:438</code></p>
+<h3 id="imagemetadatapaneldefinition"><code>imageMetadataPanelDefinition</code><a class="cf-anchor" href="#imagemetadatapaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const imageMetadataPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/image-metadata-panel.tsx:429</code></p>
+<h3 id="layerspanelpluginid"><code>LAYERS_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#layerspanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const LAYERS_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.layers-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/layers-panel.tsx:1792</code></p>
+<h3 id="layerspaneldefinition"><code>layersPanelDefinition</code><a class="cf-anchor" href="#layerspaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const layersPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/layers-panel.tsx:1783</code></p>
+<h3 id="magicbrushtoolid"><code>MAGIC_BRUSH_TOOL_ID</code><a class="cf-anchor" href="#magicbrushtoolid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const MAGIC_BRUSH_TOOL_ID: &quot;canvasforge.builtin.magic-brush&quot;</code></pre></div>
+<p>魔法笔刷 与 边缘精修：两个<strong>独立工具</strong>。</p>
+<h2 id="为什么分开">为什么分开<a class="cf-anchor" href="#为什么分开" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>它们是两种不同的判定：魔法笔刷按你涂抹的笔画重算前景/背景边界（保留或删除）， 边缘精修针对毛发这类软边单独处理。合成一个工具再给个开关，等于让用户 先选工具再选模式，多一层心智负担。</p>
+<p>参数放在顶部参数栏：工具条只负责&quot;选哪个工具&quot;，参数栏负责&quot;这个工具调什么&quot;。</p>
+<p>来源：<code>src/react/plugins/builtin/magic-brush-tool.tsx:25</code></p>
+<h3 id="magicbrushtoolpresentation"><code>magicBrushToolPresentation</code><a class="cf-anchor" href="#magicbrushtoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const magicBrushToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/magic-brush-tool.tsx:227</code></p>
+<h3 id="maskbrushtoolpluginid"><code>MASK_BRUSH_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#maskbrushtoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const MASK_BRUSH_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.mask-brush-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/mask-brush-tool.tsx:102</code></p>
+<h3 id="maskbrushtoolpresentation"><code>maskBrushToolPresentation</code><a class="cf-anchor" href="#maskbrushtoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const maskBrushToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/mask-brush-tool.tsx:94</code></p>
+<h3 id="maskspanelpluginid"><code>MASKS_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#maskspanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const MASKS_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.masks-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/masks-panel.tsx:1064</code></p>
+<h3 id="maskspaneldefinition"><code>masksPanelDefinition</code><a class="cf-anchor" href="#maskspaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const masksPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/masks-panel.tsx:1055</code></p>
+<h3 id="movetoolpluginid"><code>MOVE_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#movetoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const MOVE_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.move-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/move-tool.tsx:53</code></p>
+<h3 id="movetoolpresentation"><code>moveToolPresentation</code><a class="cf-anchor" href="#movetoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const moveToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/move-tool.tsx:44</code></p>
+<h3 id="pentoolid"><code>PEN_TOOL_ID</code><a class="cf-anchor" href="#pentoolid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const PEN_TOOL_ID: &quot;canvasforge.builtin.pen&quot;</code></pre></div>
+<p>钢笔工具：逐个落点画出一条路径，回到起点闭合。</p>
+<h2 id="为什么自己做">为什么自己做<a class="cf-anchor" href="#为什么自己做" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Leafer 提供了路径图元与内部编辑器框架，但<strong>没有发布钢笔工具</strong>： <code>@leafer-in/editor</code> 里 <code>editInner</code> 的默认值写着 <code>&quot;PathEditor&quot;</code>， 而该类从未注册（只有 <code>TextEditor</code> 注册了）。所以&quot;点几下落一条路径&quot; 这件事没有任何现成实现可复用。</p>
+<p>这里只做&quot;折线钢笔&quot;：单击落点，回到起点（或双击/Enter）闭合。 贝塞尔手柄留到内部编辑器那一步再谈——先把&quot;能画出一条可编辑路径&quot;做出来。</p>
+<p>来源：<code>src/react/plugins/builtin/pen-tool.tsx:21</code></p>
+<h3 id="pentoolpluginid"><code>PEN_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#pentoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const PEN_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.pen-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pen-tool.tsx:147</code></p>
+<h3 id="pentoolpresentation"><code>penToolPresentation</code><a class="cf-anchor" href="#pentoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const penToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pen-tool.tsx:138</code></p>
+<h3 id="pointertoolid"><code>POINTER_TOOL_ID</code><a class="cf-anchor" href="#pointertoolid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const POINTER_TOOL_ID: &quot;canvasforge.builtin.pointer&quot;</code></pre></div>
+<p>指针工具：拖动<strong>选区内部</strong>的像素。</p>
+<p>与&quot;移动&quot;的区别：移动工具拖的是整个图层（或平移画布），指针工具只搬运选区里的 那块像素——就像 PS 里在选区内按下并拖动。没有选区时它不接管任何手势。</p>
+<p>来源：<code>src/react/plugins/builtin/pointer-tool.tsx:12</code></p>
+<h3 id="pointertoolpluginid"><code>POINTER_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#pointertoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const POINTER_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.pointer-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pointer-tool.tsx:50</code></p>
+<h3 id="pointertoolpresentation"><code>pointerToolPresentation</code><a class="cf-anchor" href="#pointertoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const pointerToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pointer-tool.tsx:41</code></p>
+<h3 id="propertiespanelpluginid"><code>PROPERTIES_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#propertiespanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const PROPERTIES_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.properties-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/properties-panel.tsx:505</code></p>
+<h3 id="propertiespaneldefinition"><code>propertiesPanelDefinition</code><a class="cf-anchor" href="#propertiespaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const propertiesPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/properties-panel.tsx:496</code></p>
+<h3 id="selectiontoolpluginid"><code>SELECTION_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#selectiontoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const SELECTION_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.selection-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/selection-tool.tsx:27</code></p>
+<h3 id="selectiontoolpresentation"><code>selectionToolPresentation</code><a class="cf-anchor" href="#selectiontoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const selectionToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>Selection 工具（CUT-01C 阶段 1）。</p>
+<p>只接入工具状态与标志位：选中本工具时 <code>activeToolId === &#39;canvasforge.builtin.selection&#39;</code>， 与 Mask Brush 天然互斥（单值 <code>activeToolId</code>），且 <code>canvas-viewport</code> 的既有映射会把 引擎交互模式切回 <code>&#39;select&#39;</code>（非 mask-brush / 非 move 的默认分支），因此蒙版画笔 模式不会残留。Marquee/Lasso 交互与选区 overlay、Draft History 属 CUT-02/03 与后续 阶段，本文件不引入。</p>
+<p>来源：<code>src/react/plugins/builtin/selection-tool.tsx:19</code></p>
+<h3 id="shapetoolspluginid"><code>SHAPE_TOOLS_PLUGIN_ID</code><a class="cf-anchor" href="#shapetoolspluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const SHAPE_TOOLS_PLUGIN_ID: &quot;canvasforge.builtin.shape-tools&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/shape-tools.tsx:86</code></p>
+<h3 id="shapetoolpresentations"><code>shapeToolPresentations</code><a class="cf-anchor" href="#shapetoolpresentations" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const shapeToolPresentations: ToolPresentationDefinition[]</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/shape-tools.tsx:77</code></p>
+<h2 id="类型别名9">类型别名（9）<a class="cf-anchor" href="#类型别名9" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="layeractionsmenuconfig"><code>LayerActionsMenuConfig</code><a class="cf-anchor" href="#layeractionsmenuconfig" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LayerActionsMenuConfig {
+  
+  readonly actions?: readonly string[]
+  
+  readonly visible?: (actionId: string, context: LayerActionsMenuContext) =&gt; boolean
+}</code></pre></div>
+<p>图层右键菜单的可配置项。</p>
+<h2 id="为什么需要它">为什么需要它<a class="cf-anchor" href="#为什么需要它" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>菜单原有 16 项且全部常驻：条件不满足时只置灰。对熟悉 Photoshop 的用户可接受， 对普通用户则是主要困惑来源——满屏灰项让人以为功能坏了。</p>
+<p>Host 需要能<strong>裁剪</strong>（<code>actions</code> 白名单）并<strong>按条件隐藏</strong>（<code>visible</code>）， 而不只是置灰。默认值保持原行为（全部显示），所以既有使用方不受影响。</p>
+<p>来源：<code>src/react/plugins/builtin/layer-actions-menu.tsx:42</code></p>
+<h3 id="layeractionsmenucontext"><code>LayerActionsMenuContext</code><a class="cf-anchor" href="#layeractionsmenucontext" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LayerActionsMenuContext {
+  
+  readonly layer: import(&#39;../../../core/index.js&#39;).EditorLayer | undefined
+  
+  readonly hasSelection: boolean
+  
+  readonly isImageLayer: boolean
+  
+  readonly isPngAsset: boolean
+  
+  readonly hasMask: boolean
+}</code></pre></div>
+<p>传给 <code>visible</code> 谓词的上下文，避免调用方自行推导状态。</p>
+<p>来源：<code>src/react/plugins/builtin/layer-actions-menu.tsx:58</code></p>
+<h3 id="paneldefinition"><code>PanelDefinition</code><a class="cf-anchor" href="#paneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PanelDefinition {
+  id: string
+  title: string
+  
+  titleKey?: string
+  component: ComponentType&lt;PanelProps&gt;
+  defaultDock: &#39;right-top&#39; | &#39;right-bottom&#39;
+  order?: number
+  minSize?: number
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:39</code></p>
+<h3 id="panelprops"><code>PanelProps</code><a class="cf-anchor" href="#panelprops" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PanelProps {
+  panelId: string
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:15</code></p>
+<h3 id="reacteditorplugin"><code>ReactEditorPlugin</code><a class="cf-anchor" href="#reacteditorplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ReactEditorPlugin {
+  id: string
+  version: string
+  setup(context: ReactPluginSetupContext): void | PluginCleanup
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:50</code></p>
+<h3 id="reactpluginsetupcontext"><code>ReactPluginSetupContext</code><a class="cf-anchor" href="#reactpluginsetupcontext" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ReactPluginSetupContext {
+  registerToolPresentation(definition: ToolPresentationDefinition): Unregister
+  registerPanel(definition: PanelDefinition): Unregister
+  
+  registerObjectSelectionProvider(provider: ObjectSelectionProvider): Unregister
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:56</code></p>
+<h3 id="tooliconprops"><code>ToolIconProps</code><a class="cf-anchor" href="#tooliconprops" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ToolIconProps {
+  active: boolean
+  disabled: boolean
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:6</code></p>
+<h3 id="tooloptionsprops"><code>ToolOptionsProps</code><a class="cf-anchor" href="#tooloptionsprops" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ToolOptionsProps {
+  toolId: string
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:11</code></p>
+<h3 id="toolpresentationdefinition"><code>ToolPresentationDefinition</code><a class="cf-anchor" href="#toolpresentationdefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ToolPresentationDefinition {
+  toolId: string
+  label: string
+  
+  labelKey?: string
+  icon: ComponentType&lt;ToolIconProps&gt;
+  order?: number
+  disabled?: boolean
+  optionsComponent?: ComponentType&lt;ToolOptionsProps&gt;
+  
+  groupId?: string
+  
+  groupLabelKey?: string
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:19</code></p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/api/processor/"><small>上一页</small><span>图像处理器</span></a><a class="cf-pager-next" href="/canvasforge-editor/api/react/"><small>下一页</small><span>React 工作区</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#react-插件">React 插件</a></li><li class="cf-toc-l2"><a href="#函数15">函数（15）</a></li><li class="cf-toc-l3"><a href="#createadjustmentspanelplugin">createAdjustmentsPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createapngpanelplugin">createApngPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createfilltoolplugin">createFillToolPlugin</a></li><li class="cf-toc-l3"><a href="#createhistorypanelplugin">createHistoryPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createimagemetadatapanelplugin">createImageMetadataPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createlayerspanelplugin">createLayersPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createmagicbrushtoolplugin">createMagicBrushToolPlugin</a></li><li class="cf-toc-l3"><a href="#createmaskbrushtoolplugin">createMaskBrushToolPlugin</a></li><li class="cf-toc-l3"><a href="#createmaskspanelplugin">createMasksPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createmovetoolplugin">createMoveToolPlugin</a></li><li class="cf-toc-l3"><a href="#createpentoolplugin">createPenToolPlugin</a></li><li class="cf-toc-l3"><a href="#createpointertoolplugin">createPointerToolPlugin</a></li><li class="cf-toc-l3"><a href="#createpropertiespanelplugin">createPropertiesPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createselectiontoolplugin">createSelectionToolPlugin</a></li><li class="cf-toc-l3"><a href="#createshapetoolsplugin">createShapeToolsPlugin</a></li><li class="cf-toc-l2"><a href="#常量与实例36">常量与实例（36）</a></li><li class="cf-toc-l3"><a href="#adjustmentspanelpluginid">ADJUSTMENTSPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#adjustmentspaneldefinition">adjustmentsPanelDefinition</a></li><li class="cf-toc-l3"><a href="#apngpanelpluginid">APNGPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#apngpaneldefinition">apngPanelDefinition</a></li><li class="cf-toc-l3"><a href="#edgerefinetoolid">EDGEREFINETOOLID</a></li><li class="cf-toc-l3"><a href="#edgerefinetoolpresentation">edgeRefineToolPresentation</a></li><li class="cf-toc-l3"><a href="#filltoolid">FILLTOOLID</a></li><li class="cf-toc-l2"><a href="#为什么单独做成工具">为什么单独做成工具</a></li><li class="cf-toc-l3"><a href="#filltoolpluginid">FILLTOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#filltoolpresentation">fillToolPresentation</a></li><li class="cf-toc-l3"><a href="#historypanelid">HISTORYPANELID</a></li><li class="cf-toc-l3"><a href="#historypanelpluginid">HISTORYPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#historypaneldefinition">historyPanelDefinition</a></li><li class="cf-toc-l3"><a href="#imagemetadatapanelpluginid">IMAGEMETADATAPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#imagemetadatapaneldefinition">imageMetadataPanelDefinition</a></li><li class="cf-toc-l3"><a href="#layerspanelpluginid">LAYERSPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#layerspaneldefinition">layersPanelDefinition</a></li><li class="cf-toc-l3"><a href="#magicbrushtoolid">MAGICBRUSHTOOLID</a></li><li class="cf-toc-l2"><a href="#为什么分开">为什么分开</a></li><li class="cf-toc-l3"><a href="#magicbrushtoolpresentation">magicBrushToolPresentation</a></li><li class="cf-toc-l3"><a href="#maskbrushtoolpluginid">MASKBRUSHTOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#maskbrushtoolpresentation">maskBrushToolPresentation</a></li><li class="cf-toc-l3"><a href="#maskspanelpluginid">MASKSPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#maskspaneldefinition">masksPanelDefinition</a></li><li class="cf-toc-l3"><a href="#movetoolpluginid">MOVETOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#movetoolpresentation">moveToolPresentation</a></li><li class="cf-toc-l3"><a href="#pentoolid">PENTOOLID</a></li><li class="cf-toc-l2"><a href="#为什么自己做">为什么自己做</a></li><li class="cf-toc-l3"><a href="#pentoolpluginid">PENTOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#pentoolpresentation">penToolPresentation</a></li><li class="cf-toc-l3"><a href="#pointertoolid">POINTERTOOLID</a></li><li class="cf-toc-l3"><a href="#pointertoolpluginid">POINTERTOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#pointertoolpresentation">pointerToolPresentation</a></li><li class="cf-toc-l3"><a href="#propertiespanelpluginid">PROPERTIESPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#propertiespaneldefinition">propertiesPanelDefinition</a></li><li class="cf-toc-l3"><a href="#selectiontoolpluginid">SELECTIONTOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#selectiontoolpresentation">selectionToolPresentation</a></li><li class="cf-toc-l3"><a href="#shapetoolspluginid">SHAPETOOLSPLUGINID</a></li><li class="cf-toc-l3"><a href="#shapetoolpresentations">shapeToolPresentations</a></li><li class="cf-toc-l2"><a href="#类型别名9">类型别名（9）</a></li><li class="cf-toc-l3"><a href="#layeractionsmenuconfig">LayerActionsMenuConfig</a></li><li class="cf-toc-l2"><a href="#为什么需要它">为什么需要它</a></li><li class="cf-toc-l3"><a href="#layeractionsmenucontext">LayerActionsMenuContext</a></li><li class="cf-toc-l3"><a href="#paneldefinition">PanelDefinition</a></li><li class="cf-toc-l3"><a href="#panelprops">PanelProps</a></li><li class="cf-toc-l3"><a href="#reacteditorplugin">ReactEditorPlugin</a></li><li class="cf-toc-l3"><a href="#reactpluginsetupcontext">ReactPluginSetupContext</a></li><li class="cf-toc-l3"><a href="#tooliconprops">ToolIconProps</a></li><li class="cf-toc-l3"><a href="#tooloptionsprops">ToolOptionsProps</a></li><li class="cf-toc-l3"><a href="#toolpresentationdefinition">ToolPresentationDefinition</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+</body></html>

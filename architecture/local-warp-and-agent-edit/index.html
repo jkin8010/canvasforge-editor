@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>局部网格变形与 Agent 图像编辑 · CanvasForge Editor</title>
+<meta name="description" content="局部网格变形与 Agent 图像编辑 更新：2026-10-19 范围：对当前选择区域或单个图层进行 Photoshop 类局部网格点变形；Canvas 负责低延迟预览，Rust/WASM 负责可复现的高质量重采样，image-edit / Design Agent 负责可选的模型候选结果。 1. 用户目标 用户可以先" />
+<link rel="icon" href="/canvasforge-editor/assets/favicon.svg" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/"><span class="cf-brand-mark">CF</span><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/api/">总览</a></li>
+<li><a href="/canvasforge-editor/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/architecture/legacy-import/">旧文档导入</a></li>
+<li><a class="is-active" href="/canvasforge-editor/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/architecture/local-warp-and-agent-edit/">架构设计</a><i>/</i><span>局部网格变形与 Agent 图像编辑</span></nav>
+<article class="cf-article"><h1 id="局部网格变形与-agent-图像编辑">局部网格变形与 Agent 图像编辑<a class="cf-anchor" href="#局部网格变形与-agent-图像编辑" aria-hidden="true" tabindex="-1">#</a></h1>
+<ul>
+<li>更新：2026-10-19</li>
+<li>范围：对当前选择区域或单个图层进行 Photoshop 类局部网格点变形；Canvas 负责低延迟预览，Rust/WASM 负责可复现的高质量重采样，image-edit / Design Agent 负责可选的模型候选结果。</li>
+</ul>
+<h2 id="1-用户目标">1. 用户目标<a class="cf-anchor" href="#1-用户目标" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>用户可以先在画布中选择区域或图层，再生成规则网格/控制点，拖动局部控制点观察拉伸、压缩、弯曲和透视变化。变形必须是非破坏性的：源图像、Selection/Mask 和网格参数分离保存；用户可以继续编辑、撤销、取消或确认。确认后才生成一次文档事务，取消不污染主文档。</p>
+<p>模型协作不是替代 Canvas 操作：Canvas 先提供用户可理解的草稿和参数；用户可以把源图版本、选择范围、Mask、网格拓扑和变形意图交给 image-edit / Design Agent，模型返回候选图像或候选网格，用户预览、比较并接受/拒绝。</p>
+<h2 id="2-数据契约">2. 数据契约<a class="cf-anchor" href="#2-数据契约" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>建议新增稳定的 <code>LocalWarpDefinition</code>（名称可由实现 Agent 提案后冻结）：</p>
+<ul>
+<li><code>sourceAssetId</code>、<code>sourceRevision</code>、<code>documentId</code>、<code>layerId?</code>、<code>selectionRevision?</code>；</li>
+<li><code>space</code>: <code>layer</code> 或 <code>document-selection</code>，明确网格坐标是在图层局部坐标还是文档像素坐标；</li>
+<li><code>bounds</code>、<code>columns</code>、<code>rows</code>、控制点数组和点的稳定 ID；</li>
+<li>每个控制点的源坐标、当前坐标、可选 pin/lock/weight；</li>
+<li><code>interpolation</code>: 第一版固定一种可复现算法（建议规则网格双线性/分片仿射），后续再增加 MLS/TPS；</li>
+<li><code>previewQuality</code> 与 <code>renderQuality</code> 只能影响计算质量，不能改变几何结果；</li>
+<li><code>maskAssetId?</code> / <code>selectionDefinition?</code>：限定哪些像素受影响；边界外保持原图；</li>
+<li><code>baseRevision</code>、<code>warpRevision</code>、算法版本和能力标识，供异步结果丢弃与迁移。</li>
+</ul>
+<p>不把实时控制点位置直接写进普通图层 <code>transform.scaleX/scaleY</code>；普通 Transform 是整体变换，Local Warp 是局部网格变形，二者必须可叠加且顺序明确。网格只表达几何，纹理/贴图遮挡仍由既有 Mask/Texture 草稿管理。</p>
+<h2 id="3-交互要求">3. 交互要求<a class="cf-anchor" href="#3-交互要求" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>入口：选择一个图层，或先建立像素 Selection，再点击“局部网格变形”。没有有效源图时禁用。</li>
+<li>Canvas：显示网格、控制点、受影响范围和 Mask/Selection overlay；拖拽控制点实时预览。点选、框选、添加/删除控制点和网格密度属于后续增强，第一版可固定规则网格并支持列/行数属性。</li>
+<li>属性栏：网格行列、插值算法、影响范围、边界模式、精确坐标、重置网格、预览质量、应用/取消。</li>
+<li>视图：主体合成预览与沉浸式网格/纹理预览共享同一 Warp Draft；属性栏改值必须反映到 Canvas，Canvas 拖点也必须同步属性栏。</li>
+<li>History：进入 Warp 子 History；拖拽期间不逐帧产生主 History。确认写入一个可重放的 Warp 操作或派生资源，取消丢弃草稿；子 Undo 不撤销此前的导入/AI/Mask。</li>
+<li>快捷键和指针事件必须在工具作用域内处理，不能让 Leafer 的普通选择框同时移动图层。拖动控制点时需要有明确的 <code>data-canvasforge-region</code>/测试钩子。</li>
+</ul>
+<h2 id="4-ai-design-agent-交接">4. AI / Design Agent 交接<a class="cf-anchor" href="#4-ai-design-agent-交接" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="请求">请求<a class="cf-anchor" href="#请求" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>请求必须包含：源 Asset revision、可选 Selection/Mask revision、文档尺寸、网格拓扑、控制点当前/目标位置、变形意图、质量预算和能力版本。不要把本地文件 URL、临时 Blob URL 或当前 viewport zoom 作为模型契约。</p>
+<h3 id="响应">响应<a class="cf-anchor" href="#响应" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>第一版允许两类结果：</p>
+<ol>
+<li><code>candidateWarp</code>：模型返回网格控制点/Mask/置信度，仍由本地 Processor 渲染预览；</li>
+<li><code>candidateAsset</code>：模型返回一张完整图像及来源/尺寸/色彩/Mask 元数据，用于对比预览。</li>
+</ol>
+<p>候选结果必须带 <code>documentId</code>、<code>baseRevision</code>、源资源 revision、provider/model/runId、能力版本和过期时间。接受前重新校验 revision；接受只生成一次 ProposedPatch/History 事务，拒绝和过期结果不改文档。未知模型字段放入插件 namespace，不进入 Core 固定字段。</p>
+<h3 id="隐私与失败">隐私与失败<a class="cf-anchor" href="#隐私与失败" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>宿主插件决定是否上传原图、Mask 或局部裁剪；Core 只提供经过授权的字节/区域引用。模型不可用时本地网格变形仍可用；模型失败、取消、超时和低置信度必须显示，不能静默回退成“成功”。</p>
+<h2 id="5-质量与兼容性">5. 质量与兼容性<a class="cf-anchor" href="#5-质量与兼容性" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>Canvas 预览允许 GPU/Canvas 快速路径，但正式导出和 Agent 接受后的资产必须走 Rust/WASM 高质量路径，并记录算法版本。</li>
+<li>选区外像素必须保持 byte/像素语义不变；边缘由选择覆盖率和边界模式决定，不能产生未声明的整层缩放。</li>
+<li>透明像素、半透明边缘、旋转图层、负缩放、越界网格、空选择和高 DPI 必须有 fixtures。</li>
+<li>同一输入、同一网格和同一算法版本在 Native/WASM 得到相同几何结果；PNG 压缩字节不要求一致。</li>
+</ul>
+<h2 id="6-参考实现边界">6. 参考实现边界<a class="cf-anchor" href="#6-参考实现边界" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>第一版只实现规则网格局部变形和固定插值；自由变形、TPS/MLS、自动人体/脸部控制点、内容感知补像素和 3D 深度变形分别作为后续能力。模型生成的“补全新内容”不应伪装成纯网格变形，必须以 <code>candidateAsset</code> 另行标识。</p>
+<h2 id="7-warp-01-契约冻结点2026-10-30">7. WARP-01 契约冻结点（2026-10-30）<a class="cf-anchor" href="#7-warp-01-契约冻结点2026-10-30" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>WARP-01 只交付契约与纯函数，不含 React UI、不改 Rust、不接 AI Provider。代码位置 <code>src/core/warp/</code>（<code>types.ts</code> / <code>definition.ts</code> / <code>grid.ts</code> / <code>revision.ts</code> / <code>index.ts</code>），单测 <code>tests/core/warp/</code>。这一节记录已冻结的名字与语义，WARP-02/03/04 以此为准，改名或改语义必须走算法/契约版本升级。</p>
+<h3 id="71-已冻结的类型名">7.1 已冻结的类型名<a class="cf-anchor" href="#71-已冻结的类型名" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-table"><table><thead><tr><th>名字</th><th>作用</th></tr></thead><tbody><tr><td><code>LocalWarpDefinition</code></td><td>主契约：<code>sourceAssetId</code>、<code>sourceRevision</code>、<code>documentId</code>、<code>layerId?</code>、<code>selectionRevision?</code>、<code>space</code>、<code>bounds</code>、<code>columns</code>、<code>rows</code>、<code>controlPoints</code>、<code>interpolation</code>、<code>edgeMode</code>、<code>influence</code>、<code>previewQuality</code>、<code>renderQuality</code>、<code>maskAssetId?</code>、<code>selectionDefinition?</code>、<code>baseRevision</code>、<code>warpRevision</code>、<code>algorithmVersion</code>、<code>capabilities</code></td></tr><tr><td><code>LocalWarpControlPoint</code></td><td><code>id</code>（稳定 ID）、<code>column</code>/<code>row</code>（网格下标）、<code>source</code>（源坐标）、<code>position</code>（当前坐标）、可选 <code>pinned</code>/<code>locked</code>/<code>weight</code></td></tr><tr><td><code>LocalWarpSpace</code></td><td>`&#39;layer&#39;</td></tr><tr><td><code>LocalWarpInterpolation</code></td><td><code>&#39;bilinear-grid&#39;</code>（唯一实现）；<code>&#39;mls-affine&#39;</code> / <code>&#39;thin-plate-spline&#39;</code> 仅为预留扩展位，校验阶段以 <code>unsupported-interpolation</code> 拒绝</td></tr><tr><td><code>LocalWarpQuality</code></td><td>`&#39;draft&#39;</td></tr><tr><td><code>LocalWarpEdgeMode</code></td><td>`&#39;clamp&#39;</td></tr><tr><td><code>LocalWarpInfluence</code></td><td>`&#39;mask&#39;</td></tr><tr><td><code>LocalWarpCapabilities</code></td><td><code>required</code> / <code>optional</code> 能力列表；未知必需能力整份拒绝，未知可选能力允许降级透传</td></tr><tr><td><code>LocalWarpGridTopology</code> / <code>LocalWarpGridNode</code> / <code>LocalWarpIndexLayout</code> / <code>LocalWarpCellCorners</code></td><td>网格拓扑与索引布局</td></tr><tr><td><code>LocalWarpAffectedArea</code></td><td>源 bounds ∪ 目标 bounds，带 <code>exceedsSource</code></td></tr><tr><td><code>LocalWarpRevisionRef</code> / <code>LocalWarpStaleReason</code></td><td>异步结果 freshness 契约</td></tr><tr><td><code>LocalWarpError</code> / <code>LocalWarpErrorCode</code> / <code>LocalWarpValidationResult</code></td><td>结构化校验错误</td></tr></tbody></table></div>
+<p>常量：<code>WARP_ALGORITHM_VERSION = 1</code>、<code>LOCAL_WARP_INTERPOLATION = &#39;bilinear-grid&#39;</code>、<code>WARP_GRID_MAX_COLUMNS = WARP_GRID_MAX_ROWS = 64</code>、<code>WARP_GRID_MIN_DIVISIONS = 1</code>（即最小 2×2 节点）、能力标识 <code>warp.rule-grid</code>、<code>warp.transform-compose</code>（必需）、<code>warp.selection-mask</code>、<code>warp.control-weight</code>（可选）。</p>
+<h3 id="72-已冻结的纯函数签名">7.2 已冻结的纯函数签名<a class="cf-anchor" href="#72-已冻结的纯函数签名" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>校验：<code>validateLocalWarpDefinition(value)</code> → <code>{ ok: true, value } | { ok: false, errors }</code>；<code>isValidLocalWarpDefinition</code>；<code>collectLocalWarpErrorCodes</code>；工厂 <code>createLocalWarpDefinition(input)</code>（只补默认值，不做几何校验）。</li>
+<li>拓扑：<code>createLocalWarpGrid(bounds, columns, rows)</code>、<code>createLocalWarpGridFromDefinition(definition)</code>、<code>createLocalWarpIndexLayout(columns, rows)</code>、<code>localWarpNodeIndex</code> / <code>localWarpCellCoordinate</code>、<code>localWarpCellCorners</code> / <code>listLocalWarpCellCorners</code>。</li>
+<li>索引：<code>createLocalWarpControlPointIndex</code>、<code>findLocalWarpControlPoint(id)</code>、<code>findLocalWarpControlPointAt(column, row)</code>。</li>
+<li>受影响区域：<code>computeLocalWarpAffectedArea</code>、<code>computeLocalWarpTargetBounds</code>、<code>unionRect</code>、<code>isLocalWarpPointAffected</code>、<code>isLocalWarpRectAffected</code>、<code>isLocalWarpPointInRect</code>。</li>
+<li>revision：<code>checkLocalWarpResultFreshness</code> / <code>isLocalWarpResultCurrent</code>、<code>toLocalWarpRevisionRef</code>、<code>computeLocalWarpGeometryKey</code>、<code>withLocalWarpQuality</code>、<code>withLocalWarpControlPosition</code>（不可变更新，位移时 <code>warpRevision + 1</code>）。</li>
+</ul>
+<h3 id="73-坐标空间语义冻结">7.3 坐标空间语义（冻结）<a class="cf-anchor" href="#73-坐标空间语义冻结" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>space: &#39;layer&#39;</code>：网格与所有控制点坐标都在<strong>源资产像素坐标</strong>（原点在资产左上角、y 向下，1 单位 = 1 源像素），<strong>与图层 Transform 无关</strong>。网格 <code>bounds</code> 必须落在资产矩形内，控制点 <code>source</code> 必须在 <code>bounds</code> 内；控制点 <code>position</code> 允许被拖出资产矩形（越界行为由 <code>edgeMode</code> 决定）。该空间与 <code>selection-coordinates.ts</code> 的“选区像素 = 源资产像素”一致。</li>
+<li><code>space: &#39;document-selection&#39;</code>：网格与控制点在<strong>文档像素坐标</strong>。必须绑定 <code>selectionRevision</code>，且提供 <code>maskAssetId</code> 或 <code>selectionDefinition</code> 之一，<code>influence</code> 必须为 <code>mask</code>。<code>selectionDefinition</code> 在契约中是 <code>unknown</code>：Selection 向量定义使用归一化坐标，跨空间换算属于选区/Processor 职责，Warp 契约只搬运不解释。</li>
+<li>两套空间都是<strong>纯几何、与 DPR/zoom/viewport 无关</strong>的；UI 传入的控制点必须先投影到对应空间再写入定义。</li>
+</ul>
+<h3 id="74-与整体-transform-的叠加顺序冻结">7.4 与整体 Transform 的叠加顺序（冻结）<a class="cf-anchor" href="#74-与整体-transform-的叠加顺序冻结" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>合成顺序固定为 <code>文档坐标 = 图层Transform( 网格变形( 源资产坐标 ) )</code>：网格先在源资产坐标里把像素搬到位，整体 Transform 再作用于结果。<strong>不得把实时控制点写进 <code>transform.scaleX/scaleY</code></strong>。落地方案是确认后生成派生资产替换图层图像源、Transform 数值保持原值；撤销走一次主 History 事务。</p>
+<h3 id="75-质量不影响几何冻结点可断言">7.5 质量不影响几何（冻结点，可断言）<a class="cf-anchor" href="#75-质量不影响几何冻结点可断言" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>previewQuality</code> / <code>renderQuality</code> 只影响计算质量。冻结断言：同一几何内容在任意质量档位下 <code>computeLocalWarpGeometryKey</code> 相同、<code>createLocalWarpGridFromDefinition</code> 相同、<code>computeLocalWarpAffectedArea</code> 相同（见 <code>tests/core/warp/revision.test.ts</code>）。几何指纹只包含 space、bounds、行列、各控制点 (column,row)/source/position、interpolation、edgeMode 与 algorithmVersion，<strong>不包含</strong>质量字段，也不包含 mask/selection。</p>
+<h3 id="76-错误码localwarperrorcodefail-closed">7.6 错误码（<code>LocalWarpErrorCode</code>，fail closed）<a class="cf-anchor" href="#76-错误码localwarperrorcodefail-closed" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>missing-field</code>、<code>invalid-type</code>、<code>invalid-number</code>、<code>invalid-revision</code>、<code>bounds-outside-source</code>（预留，当前由 <code>control-point-outside-source</code> 覆盖）、<code>grid-too-small</code>、<code>grid-too-large</code>、<code>invalid-topology</code>（数量 ≠ columns × rows，或同一节点多个控制点）、<code>duplicate-control-point-id</code>、<code>control-point-out-of-grid</code>、<code>control-point-missing</code>、<code>control-point-outside-source</code>、<code>unsupported-interpolation</code>、<code>unsupported-capability</code>、<code>invalid-quality</code>、<code>invalid-edge-mode</code>、<code>invalid-influence</code>、<code>selection-required</code>。</p>
+<p>错误是<strong>结构化数据</strong>（<code>code</code> + <code>path</code> + 中文 <code>message</code>），不抛裸字符串；检查阶段顺序固定：字段 → 网格 → 控制点 → 算法/能力 → 坐标空间联动。</p>
+<h3 id="77-过期stale结果判定顺序">7.7 过期（stale）结果判定顺序<a class="cf-anchor" href="#77-过期stale结果判定顺序" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>checkLocalWarpResultFreshness(requested, current)</code> 按固定顺序返回首个不匹配原因：<code>document-changed</code> → <code>layer-changed</code> → <code>source-asset-changed</code> → <code>source-revision-changed</code> → <code>selection-revision-changed</code> → <code>base-revision-changed</code> → <code>algorithm-version-changed</code> → <code>warp-revision-changed</code>。前四项与 <code>checkSelectionResultFreshness</code> 保持一致，便于统一日志；<strong>用户继续拖点（<code>warpRevision</code> 变化）会让旧网格结果过期</strong>。</p>
+<h3 id="78-留给-warp-02-03-04-的接口边界">7.8 留给 WARP-02 / 03 / 04 的接口边界<a class="cf-anchor" href="#78-留给-warp-02-03-04-的接口边界" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><strong>WARP-02（Canvas 交互）</strong>：只允许经 <code>createLocalWarpDefinition</code> / <code>withLocalWarpControlPosition</code> / <code>withLocalWarpQuality</code> 产生新定义，不要直接改对象；网格显示用 <code>createLocalWarpGridFromDefinition</code> + <code>localWarpCellCorners</code>，overlay 范围用 <code>computeLocalWarpAffectedArea</code>/<code>isLocalWarpPointAffected</code>；拖点期间不逐帧写主 History，进入 Warp 子 History（<code>HistoryScopeManager</code> 当前 <code>HistoryScopeKind</code> 尚无 <code>warp</code> 成员，需协调人评估是否扩展该枚举，本卡未改）。</li>
+<li><strong>WARP-03（Rust/WASM）</strong>：输入 = <code>LocalWarpDefinition</code> + 源 <code>PixelDescription</code> + 资产尺寸；顶点布局 = <code>LocalWarpIndexLayout</code>（行优先 <code>row * columns + column</code>），单元四角顺序为左上 → 右上 → 右下 → 左下；算法只允许 <code>bilinear-grid</code>（<code>WARP_ALGORITHM_VERSION = 1</code>），实现必须与 <code>computeLocalWarpGeometryKey</code> 的几何字段一一对应，不得读取质量字段来决定几何；返回结果必须带 <code>toLocalWarpRevisionRef</code> 快照供 freshness 校验。</li>
+<li><strong>WARP-04（AI 候选）</strong>：候选 <code>candidateWarp</code> 必须携带完整 <code>LocalWarpDefinition</code> + revision 快照 + provenance，接受前重新跑 <code>validateLocalWarpDefinition</code> 与 <code>checkLocalWarpResultFreshness</code>；<code>candidateAsset</code> 走 Asset 路径，不入 Warp 定义。</li>
+<li><strong>本卡未覆盖、需后续任务明确</strong>：持久化/<code>.mopng</code> 序列化键名（WARP-02 确认写入时定）、<code>HistoryScopeKind</code> 是否增加 <code>warp</code>、<code>migrateLocalWarpDefinition</code> 迁移入口（当前算法版本只有一个，校验直接拒绝不匹配版本）。</li>
+</ul>
+<h2 id="8-warp-020305-实施落地2026-10-30">8. WARP-02/03/05 实施落地（2026-10-30）<a class="cf-anchor" href="#8-warp-020305-实施落地2026-10-30" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>本节记录实现侧已经发生的事实、以及实施中暴露并修正的真实缺陷。契约（§7）未变。</p>
+<h3 id="81-代码分布">8.1 代码分布<a class="cf-anchor" href="#81-代码分布" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-table"><table><thead><tr><th>层</th><th>位置</th><th>职责</th></tr></thead><tbody><tr><td>契约</td><td><code>src/core/warp/**</code></td><td>WARP-01 冻结的类型与纯函数</td></tr><tr><td>几何</td><td><code>src/react/warp/warp-geometry.ts</code></td><td>双线性网格映射：<code>warpPoint</code> / <code>locateWarpCell</code> / <code>warpGridPolylines</code> / <code>isWarpGridIdentity</code></td></tr><tr><td>草稿</td><td><code>src/react/warp/warp-session.ts</code></td><td>纯 reducer：<code>moveControlPoint</code> / <code>setGridSize</code> / <code>resetGrid</code> / <code>setQuality</code> / <code>beginApply</code> / <code>cancelled</code>；<code>isWarpResultFresh</code> 丢弃迟到结果</td></tr><tr><td>门禁</td><td><code>src/react/warp/warp-integration.ts</code></td><td><code>createWarpEntry</code> 决定能否进入、<code>isWarpTargetAlive</code> 判定草稿是否已过期</td></tr><tr><td>叠层</td><td><code>src/react/warp/warp-overlay.tsx</code> + <code>warp-overlay-geometry.ts</code></td><td>DOM canvas 网格与控制点；命中半径内才吞指针事件</td></tr><tr><td>属性栏</td><td><code>src/react/warp/warp-options-bar.tsx</code></td><td>行列、质量、精确坐标、重置/应用/取消</td></tr><tr><td>桥接</td><td><code>src/react/warp/warp-processor-bridge.ts</code></td><td>定义 → Rust wire 形状；Rust 错误码 → i18n key</td></tr><tr><td>应用</td><td><code>src/react/warp/warp-apply.ts</code></td><td>唯一的写文档路径：revision 前校验 → 重采样 → 后校验 → 一笔 History</td></tr><tr><td>Rust</td><td><code>experiments/.../src/local_warp.rs</code></td><td>反向双线性重采样（Native + wasm 导出）</td></tr></tbody></table></div>
+<h3 id="82-两处维度语义必须换算易错">8.2 两处<strong>维度语义</strong>必须换算（易错）<a class="cf-anchor" href="#82-两处维度语义必须换算易错" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><strong>网格维度</strong>：<code>LocalWarpDefinition.columns/rows</code> 是<strong>顶点数</strong>，Rust <code>local_warp</code> 的 <code>columns/rows</code> 是<strong>单元格数</strong>，期望 <code>(columns+1) × (rows+1)</code> 个顶点。桥接层必须减 1，否则 Rust 以 <code>INVALID_GRID</code> 拒绝。</li>
+<li><strong>坐标空间</strong>：网格铺满<strong>源资产像素</strong>，不是图层在文档中的显示尺寸。图层被缩放时两者不同；用图层尺寸建网格会得到超出源图的顶点并被 <code>GRID_OUT_OF_BOUNDS</code> 拒绝。</li>
+</ul>
+<h3 id="83-实施中修正的真实缺陷">8.3 实施中修正的真实缺陷<a class="cf-anchor" href="#83-实施中修正的真实缺陷" aria-hidden="true" tabindex="-1">#</a></h3>
+<ol>
+<li><strong>wasm-bindgen free function 不在 <code>WasmFacade</code> 上</strong>：<code>local_warp</code> / <code>local_warp_rgba</code> / <code>local_warp_capabilities</code> 是模块级 <code>#[wasm_bindgen] pub fn</code>，<code>createRustWasmLoader</code> 只实例化 <code>WasmFacade</code>，导致 <code>instance.local_warp</code> 恒为 <code>undefined</code>，能力判断静默失败（报&quot;ABI 不可用&quot;）。已在 loader 中显式并入。</li>
+<li><strong>Processor 缺少 <code>localWarp</code> 方法</strong>：<code>ImageProcessor</code> 契约新增可选方法后，<code>RustWasmImageProcessor</code> 未实现，入口按钮因此永远 disabled。</li>
+<li><strong><code>HistoryScopeKind</code> 缺 <code>warp</code></strong>：已在 <code>src/core/contracts/history-scope.ts</code> 增加该成员（<code>HistoryScopeManager</code> 不按 kind 分支，行为不变）。</li>
+</ol>
+<h3 id="84-验收证据可复跑">8.4 验收证据（可复跑）<a class="cf-anchor" href="#84-验收证据可复跑" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code>npx tsc --noEmit                 # 通过
+npx vitest run                   # 163 files / 1187 tests 通过
+cargo test --locked              # 193 passed（rust-processor）
+npx playwright test tests/e2e/warp.spec.ts --project=chromium   # 3 passed</code></pre></div>
+<p>Playground 入口：场景选 <code>local-warp</code>（位图 PNG）→ 图层右键「局部网格变形」→ 拖动控制点 → 属性栏「应用」。</p>
+<h3 id="85-边界与未完成项">8.5 边界与未完成项<a class="cf-anchor" href="#85-边界与未完成项" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>边界模式只实现 <code>clamp</code>；<code>transparent</code> 在契约中存在但 Rust 未实现，应用时<strong>显式拒绝</strong>而不是静默按 clamp 渲染。</li>
+<li>SVG 源图层被显式拒绝（需先栅格化），不做隐式转换。</li>
+<li>AI 候选（WARP-04）与 Mask 限定范围的 E2E 尚未接入；<code>EDITOR_AGENT_BRIDGE_AUTH_VERIFIED</code> 仍为 false。</li>
+<li><code>.mopng</code> 持久化键名与 <code>migrateLocalWarpDefinition</code> 迁移入口仍未定义。</li>
+</ul></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/architecture/legacy-import/"><small>上一页</small><span>旧文档导入</span></a><a class="cf-pager-next" href="/canvasforge-editor/architecture/png-compatibility-matrix/"><small>下一页</small><span>PNG 兼容矩阵</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#局部网格变形与-agent-图像编辑">局部网格变形与 Agent 图像编辑</a></li><li class="cf-toc-l2"><a href="#1-用户目标">1. 用户目标</a></li><li class="cf-toc-l2"><a href="#2-数据契约">2. 数据契约</a></li><li class="cf-toc-l2"><a href="#3-交互要求">3. 交互要求</a></li><li class="cf-toc-l2"><a href="#4-ai-design-agent-交接">4. AI / Design Agent 交接</a></li><li class="cf-toc-l3"><a href="#请求">请求</a></li><li class="cf-toc-l3"><a href="#响应">响应</a></li><li class="cf-toc-l3"><a href="#隐私与失败">隐私与失败</a></li><li class="cf-toc-l2"><a href="#5-质量与兼容性">5. 质量与兼容性</a></li><li class="cf-toc-l2"><a href="#6-参考实现边界">6. 参考实现边界</a></li><li class="cf-toc-l2"><a href="#7-warp-01-契约冻结点2026-10-30">7. WARP-01 契约冻结点（2026-10-30）</a></li><li class="cf-toc-l3"><a href="#71-已冻结的类型名">7.1 已冻结的类型名</a></li><li class="cf-toc-l3"><a href="#72-已冻结的纯函数签名">7.2 已冻结的纯函数签名</a></li><li class="cf-toc-l3"><a href="#73-坐标空间语义冻结">7.3 坐标空间语义（冻结）</a></li><li class="cf-toc-l3"><a href="#74-与整体-transform-的叠加顺序冻结">7.4 与整体 Transform 的叠加顺序（冻结）</a></li><li class="cf-toc-l3"><a href="#75-质量不影响几何冻结点可断言">7.5 质量不影响几何（冻结点，可断言）</a></li><li class="cf-toc-l3"><a href="#76-错误码localwarperrorcodefail-closed">7.6 错误码（LocalWarpErrorCode，fail closed）</a></li><li class="cf-toc-l3"><a href="#77-过期stale结果判定顺序">7.7 过期（stale）结果判定顺序</a></li><li class="cf-toc-l3"><a href="#78-留给-warp-02-03-04-的接口边界">7.8 留给 WARP-02 / 03 / 04 的接口边界</a></li><li class="cf-toc-l2"><a href="#8-warp-020305-实施落地2026-10-30">8. WARP-02/03/05 实施落地（2026-10-30）</a></li><li class="cf-toc-l3"><a href="#81-代码分布">8.1 代码分布</a></li><li class="cf-toc-l3"><a href="#82-两处维度语义必须换算易错">8.2 两处维度语义必须换算（易错）</a></li><li class="cf-toc-l3"><a href="#83-实施中修正的真实缺陷">8.3 实施中修正的真实缺陷</a></li><li class="cf-toc-l3"><a href="#84-验收证据可复跑">8.4 验收证据（可复跑）</a></li><li class="cf-toc-l3"><a href="#85-边界与未完成项">8.5 边界与未完成项</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+</body></html>

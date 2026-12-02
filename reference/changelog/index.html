@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Changelog · CanvasForge Editor</title>
+<meta name="description" content="Changelog 本项目所有值得注意的变更都记录在这里。格式遵循 Keep a Changelog ， 版本号遵循 Semantic Versioning 。 [Unreleased] Changed 发布通道改回 npm 的 latest ：此前 .github/workflows/release.yml 把带 -" />
+<link rel="icon" href="/canvasforge-editor/assets/favicon.svg" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/"><span class="cf-brand-mark">CF</span><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/api/">总览</a></li>
+<li><a href="/canvasforge-editor/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/reference/mcp/">MCP 服务端</a></li>
+<li><a class="is-active" href="/canvasforge-editor/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/reference/changelog/">项目文档</a><i>/</i><span>更新日志</span></nav>
+<article class="cf-article"><h1 id="changelog">Changelog<a class="cf-anchor" href="#changelog" aria-hidden="true" tabindex="-1">#</a></h1>
+<p>本项目所有值得注意的变更都记录在这里。格式遵循 <a href="https://keepachangelog.com/zh-CN/1.1.0/" target="_blank" rel="noreferrer noopener">Keep a Changelog</a>， 版本号遵循 <a href="https://semver.org/lang/zh-CN/" target="_blank" rel="noreferrer noopener">Semantic Versioning</a>。</p>
+<h2 id="unreleased">[Unreleased]<a class="cf-anchor" href="#unreleased" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="changed">Changed<a class="cf-anchor" href="#changed" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>发布通道改回 npm 的 <code>latest</code>：此前 <code>.github/workflows/release.yml</code> 把带 <code>-alpha</code> 的版本一律发到 <code>alpha</code> dist-tag，<code>latest</code> 就停在第一次发布会（0.1.0-alpha）上——npmjs.com 的包页面、裸 <code>npm install @jkin8010/canvasforge-editor</code> 和页面上的 README 全部跟随 <code>latest</code>，于是长期显示 / 安装旧版本。现在默认发 <code>latest</code>（预发布身份由版本号里的 <code>-alpha</code> 表达），<code>workflow_dispatch</code> 保留 <code>dist_tag</code> 输入用于一次性发到独立通道。<code>tests/meta/release-workflow.test.ts</code> 钉住该策略。</li>
+</ul>
+<h2 id="040-alpha---2026-12-02">[0.4.0-alpha] - 2026-12-02<a class="cf-anchor" href="#040-alpha---2026-12-02" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>主题：<strong>键位表收回注册表</strong>（ROADMAP 0.4 第 2 项）——菜单、快捷键与宿主扩展读同一张表。</p>
+<h3 id="added">Added<a class="cf-anchor" href="#added" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>src/react/actions/dispatch.ts</code>：<code>findShortcutAction(actions, event, platform, isEnabled?)</code> —— 按注册顺序返回第一个 键位命中<strong>且可用</strong>的动作。门禁作为查找条件（而不是命中之后再判）：禁用的候选不该遮住后面同键位、确实可用的动作， 否则那条键会变成&quot;按下去什么都不做&quot;。<code>ShortcutEvent</code> 的形状也从这里收敛到 <code>shortcut.ts</code>，三处内联拷贝合并成一处。</li>
+<li><code>src/react/actions/default-registry.ts</code>：<code>getDefaultActionRegistry()</code> 直接返回 <code>builtinActionRegistry</code>，不再另建副本 —— 两份&quot;内置动作&quot;并存时，按旧文档 register 到 <code>builtinActionRegistry</code> 的动作对两个分发器都不可见。</li>
+<li><code>ActionDescriptor.aliases</code>：只参与分发、不参与渲染的备用键位（<code>edit.redo</code> 的 <code>Ctrl+Y</code>）。写成第二个动作会让菜单 出现两行同样的项，违反&quot;一个操作只出现在一处&quot;。</li>
+<li><code>matchesActionShortcut(action, event, platform)</code>：主键位 + 备用键位的统一判定，两个分发器共用。</li>
+</ul>
+<h3 id="changed-2">Changed<a class="cf-anchor" href="#changed-2" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>src/react/editor/editor-provider.tsx</code>：删掉两处手写键位表（Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y 与 Cmd+A / Cmd+Shift+I / Cmd+D）， 改为读取注册表并调用与菜单相同的 <code>runAction</code>。捕获阶段监听、作用域判定、Delete/Backspace 与 resize-mode 切换保持不变。 文本录入控件里现在对全部动作让开（此前只有选区动作让开，输入框里的 ⌘Z 会被当成文档撤销），只保留拦截 ⌘D 的浏览器&quot;添加收藏&quot; ——且这条按<strong>按键</strong>判定，不再按 <code>select.deselect</code> 这个 id（Host 换掉该动作后书签对话框不该重新冒出来）。 新增 <code>actionRegistry</code> / <code>onActionError</code> 两个 prop：Host 注入的注册表同时喂给菜单栏与这里，动作失败走与菜单同一个出口。 监听补上 <code>event.defaultPrevented</code> 与 <code>event.repeat</code>（与菜单栏一致：一次按键一个动作，长按不连撤）； context 快照改用 <code>useLayoutEffect</code>，避免 commit 与 effect 之间落进来的按键按上一帧的门禁判定； 禁用的<strong>选区类</strong>动作仍然吞掉按键（⌘A 交还给浏览器就是整页文字高亮），其余禁用键让原生行为照旧， Delete/Backspace 兜底不再被禁用的同键位动作挡住。</li>
+<li><code>src/react/workspace/menu-bar.tsx</code>：缺省注册表改取 <code>getDefaultActionRegistry()</code>；快捷键匹配改用 <code>findShortcutAction</code>， 因此 <code>Ctrl+Y</code> 这条别名在宿主注入的场景下也生效；门禁同样交给查找（禁用的候选不再遮住可用的同键位动作）。 <code>registry</code> 的文档改为&quot;共享实例可变，Host 应注入工作台级注册表&quot;，不再声称缺省避开 <code>builtinActionRegistry</code>。</li>
+<li><code>src/react/workspace/editor-workspace.tsx</code>：把 <code>actionRegistry</code> 与 <code>onActionError</code> 一并传给 <code>EditorProvider</code>， 注入注册表时菜单与快捷键不再各读一份。</li>
+</ul>
+<h3 id="tests">Tests<a class="cf-anchor" href="#tests" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>tests/react/shortcut-dispatch.test.ts</code>：分发器按主键位/备用键位/注册顺序命中，未命中返回 <code>undefined</code>； 默认注册表是同一实例、与 <code>builtinActionRegistry</code> 同一个对象，且带 <code>edit.redo</code> 的 <code>Ctrl+Y</code> 别名； <code>isEnabled</code> 谓词跳过禁用候选并命中后面的可用动作。</li>
+<li><code>tests/react/shortcut.test.ts</code>：<code>matchesActionShortcut</code> 的主键位、别名、别名不越界（⌘Y 不命中撤销）。</li>
+<li><code>tests/react/menu-bar.test.tsx</code>：别名键位能执行，且菜单只渲染主键位、不出现第二行；禁用的同键位动作不再遮住可用的那条。</li>
+<li><code>tests/react/editor-provider-shortcuts.test.tsx</code>：注入的注册表真的被 provider 使用（不是进程内默认表）； 禁用的 <code>select.all</code> 仍然 <code>preventDefault</code> 且不执行；<code>repeat</code> 与已 <code>defaultPrevented</code> 的事件都不执行。</li>
+</ul>
+<h2 id="031-alpha---2026-12-02">[0.3.1-alpha] - 2026-12-02<a class="cf-anchor" href="#031-alpha---2026-12-02" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>主题：模块整理——分层守得住、调用路径唯一、playground 纳入类型检查。</p>
+<p>本轮不新增公开能力，只做重构与缺陷修复：迁移期留下的两个再导出壳被删除（调用方直指 <code>src/core/layers/*</code>），裁剪链解析从 O(N²) 降到 O(N)，审计与两轮 OCR 发现的模块归属、 生命周期、playground 状态与构建脚本问题逐条修掉。</p>
+<h3 id="added-2">Added<a class="cf-anchor" href="#added-2" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>tests/meta/layering.test.ts</code>：扫描 <code>src/{core,engine,processor}</code> 的 import 说明符，禁止 core→engine / processor / react / i18n / mcp、engine→react / i18n / mcp、processor→react / i18n / mcp 的反向依赖。</li>
+<li><code>src/core/document/patch.ts</code>：<code>DocumentPatch</code> / <code>DocumentPathSegment</code> 的唯一定义处；<code>engine/types.ts</code> 与 <code>core/document/index.ts</code> 均再导出，既有 import 路径不变。</li>
+<li><code>src/core/color/png16-types.ts</code>：<code>Png16Image</code> 定义下沉，<code>src/processor/png16.ts</code> 再导出。</li>
+<li><code>src/core/layers/mask-projection.ts</code>、<code>src/core/layers/clipping.ts</code>：从 <code>src/react/**</code> 下沉的纯文档数学。 迁移期的 <code>src/react/selection/mask-projection.ts</code>、<code>src/react/clipping/clipping.ts</code> 两个再导出壳已删除—— 所有调用方（<code>clipping-patches</code> / <code>clipping-raster</code> / <code>selection-wand</code> / <code>trim-png-layer</code> / <code>layers-panel</code> / <code>masks-panel</code> 与四个测试）现在直接指向 <code>src/core/layers/*</code>，模块图里不再有指向已下沉语义的第二条路径。</li>
+<li><code>playground/main.tsx</code> 新增 <code>detectImportFormat</code>（PNG magic / JPEG SOI 判格式）与 <code>editor.playground.importUnsupportedFormat</code> 文案（en/zh 同步）。</li>
+<li><code>experiments/rust-wasm-image-processor/scripts/build-wasm.mjs</code> 增加 <code>cargo</code> / <code>wasm-bindgen</code> 预检， 缺工具时给出安装提示并以退出码 1 结束。</li>
+<li><code>src/i18n/headless.ts</code> 与 <code>./i18n</code> 子路径导出：无 React 的 i18n 入口（<code>createI18n</code> / 类型 / bundles）， 比 <code>./react</code> 更轻，适合 CLI、MCP 与 SSR 侧复用。</li>
+<li><code>src/mcp/types.ts</code>：<code>EditorMcpMode</code> / <code>EditorToolState</code> 的唯一定义处，断开 <code>server.ts ↔ tools/document.ts</code> 的类型环。</li>
+<li><code>tests/meta/layering.test.ts</code> 的 <code>barrel hygiene</code> 组：<code>src/{core,engine,processor}</code> 的成员不得 import 本层 <code>index</code> 桶（桶反向依赖成员会成环，也让 tree-shaking 失效）。</li>
+<li><code>src/core/actions</code> 的 <code>onDesignActionsReset(hook)</code>：内置动作注册标志跟随注册表生命周期， 不再需要测试专用的 <code>resetBuiltinDesignActionFlagForTests</code>。</li>
+<li><code>tests/i18n/bundles.test.ts</code>：<code>BASE_LOCALE_BUNDLES</code> 与 <code>SUPPORTED_LOCALES</code> 一一对应、headless 入口不含 React。</li>
+<li><code>tests/i18n/no-bundles.test.ts</code>：从 <code>src/i18n/service.js</code> 直连（绕过包入口的 bundle 注册）， 钉住「一个语言包都没有」时 <code>createI18n</code> 抛 <code>I18N_NO_BUNDLES</code>，以及宿主传 <code>bundles</code> 时正常工作。</li>
+<li><code>src/core/layers/clipping.ts</code> 的 <code>createSiblingLookup</code>：裁剪链逐跳解析改为「父级顺序缓存 + id→下标 Map」，整条链从 O(N²) 降到 O(N)。</li>
+</ul>
+<h3 id="fixed">Fixed<a class="cf-anchor" href="#fixed" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>src/engine/leafer/leafer-canvas-bridge.ts</code> 改从 <code>src/core/layers/*</code> 取投影与裁剪数学，断开 <code>engine ↔ react</code> 的既有模块环。</li>
+<li><code>src/core/color/downconvert.ts</code> 不再从 <code>processor/png16</code> 取类型（processor ↔ core 的类型级环）。</li>
+<li><code>src/mcp/server.ts</code> 改用 core 的 <code>ensureBuiltinDesignActions()</code>，删掉自己那套 <code>builtinActionsRegistered</code> flag；注册表被测试重置后不会再出现“flag 说已注册、注册表其实为空”。</li>
+<li><code>src/i18n/bundles/index.ts</code> 的 <code>export type { enUS as EnUSMessages }</code> 改为 <code>export type EnUSMessages = typeof enUS</code>（前者导出的是 const 的“类型含义”，实际不可用）。</li>
+<li><code>src/core/layers/mask-projection.ts</code> 的环保护改按<strong>查找键</strong>去重（<code>document.layers</code> 的键）， 不再按 <code>layer.id</code>：外部补丁写出的文档可以让 id 与键不一致，只按 id 去重会漏掉键级环并挂死； 悬空 <code>parentId</code> 仍沿用旧语义（链到此为止，用已收集的祖先矩阵）。</li>
+<li><code>playground/main.tsx</code> 的 <code>onDocumentChange</code> 改用 <code>activeDocumentRef.current.id</code> 判定基线： <code>EditorProvider</code> 只捕获首帧的闭包，切换文档（Selection→Mask 输出不换 <code>key</code>、不重挂载）后 会拿旧文档 id 比较，把干净的基线文档标脏。</li>
+<li><code>playground/main.tsx</code> 保存期间切到别的文档时，也在 <code>else</code> 分支清掉这次保存文档的脏标记： 否则切回去仍提示未保存（基线/当前文档标记照旧不动）。</li>
+<li><code>playground/main.tsx</code> 的 <code>importImage</code> 补 <code>resetProtectionRef.current = true</code>：导入整体换掉文档， 旧文档的受保护资产键不清会让缓存永远删不掉。</li>
+<li><code>playground/main.tsx</code> 不再自带一份 <code>resolveLocalStorage</code> 与内存 Storage：直接复用 <code>src/react/layout/local-storage-layout-storage.ts</code> 的实现，拿不到存储就不传 <code>layoutStorage</code>， 由 <code>EditorWorkspace</code> 退回内存布局。<code>inspectImageWithBrowser</code> 参数收窄为 <code>Uint8Array&lt;ArrayBuffer&gt;</code>， 不再为满足 <code>BlobPart</code> 整份拷贝图片。</li>
+<li><code>playground/photocraft-wasm-runtime.ts</code>：<code>numberValue</code> 接受数字串（JSON 里的 <code>&quot;800&quot;</code>）， 不再把合法文档判成非法尺寸；删掉 <code>nativeId</code> 别名，记录键的说明留在循环上方。</li>
+<li><code>src/core/actions/builtin/index.ts</code>：订阅只在第一次 <code>ensure</code> 时建立，并把退订函数交给 <code>import.meta.hot?.dispose</code>——只热更新这一个模块时，旧实例的钩子不会再永久留在数组里； 注释里「package.json 声明了 sideEffects」的过时说法已改。</li>
+<li><code>src/react/layout/use-workspace-layout.ts</code> 的 <code>reset</code> 依赖补上 <code>reportSaveFailure</code>，与 <code>commit</code> 一致。</li>
+<li><code>src/engine/index.ts</code> 把 <code>./photocraft/index.js</code> 的四段导出合并成两段（值/类型各一），避免以后加导出时发散。</li>
+<li><code>src/core/layers/clipping.ts</code> / <code>mask-projection.ts</code> 的 JSDoc 收拢：<code>findClippingBaseBelow</code> 上方 两段注释只留一段描述函数做什么（实现史留在 CHANGELOG），<code>projectMaskIntoLeafSpace</code> 补完悬空的口径说明。</li>
+<li><code>experiments/rust-wasm-image-processor</code>：<code>build-wasm.mjs</code> 读全部锁定版本并按「命中任一」放行、 探测失败时带出 stderr、无 <code>Cargo.lock</code> 时不再传 <code>--locked</code>（此前该降级路径必定失败）； <code>benchmark-selection.mjs</code> 的产物缺失判定归一化反斜杠、<code>measure</code> 保留最快那次的输出； <code>src/main.ts</code> 给 <code>new URL(...)</code> 加 <code>@vite-ignore</code>（否则生产构建会指向 <code>dist/assets/</code> 的哈希副本）； <code>vite.config.ts</code> 按 <code>configResolved</code> 的 <code>build.outDir</code> 复制产物，并用 <code>Plugin</code> 类型标注插件对象。</li>
+<li><code>src/react/layout/use-workspace-layout.ts</code>：读取已保存布局的 effect 只依赖 <code>storage</code>，回调与 i18n 走 ref； 保存失败也改走 i18n 键（<code>editor.layout.saveFailed</code>）。</li>
+<li><code>playground/main.tsx</code>：<code>layoutStorage</code> 提到模块级稳定引用（原先每次渲染新建，布局被反复重置）； 导入按真实签名判格式并对失败收敛状态（不再留下已亮的 HDR 提示或卡在 loading）； 脏标记改为逐文档记录，切换文档不再把未保存改动说成“未修改”； 750ms 资产缓存轮询按内容签名去重，内容没变不再重渲染整棵树； <code>projectFailure</code> 复位 <code>projectStatus</code>；<code>ProjectIoBridgeError</code> 经 <code>playground/project-io.ts</code> 再导出。</li>
+<li><code>src/i18n/service.ts</code> 的 <code>createI18n</code> 在没有任何 bundle 时抛 <code>I18N_NO_BUNDLES</code>：此前会静默把整屏文案 渲染成 key。</li>
+<li><code>src/engine/{leafer,photocraft}</code> 不再 import 自己的 <code>../index.js</code> 桶，<code>EditorEngine</code> 直接取自 <code>src/engine/contract.ts</code>；<code>src/core/layers/*</code> 与 <code>src/processor/rust-wasm/worker.ts</code> 同样改为直连具体模块。</li>
+<li><code>src/react/actions/index.ts</code> 不再导出全局单例 <code>builtinActionRegistry</code>：进程级可变单例不该出现在公开面上， <code>createBuiltinActions()</code> 仍可自行装配。</li>
+<li><code>package.json</code>：删掉空的 <code>repository.directory</code>，补 <code>./i18n</code> 与 <code>./package.json</code> 子路径导出。 <strong>不声明 <code>sideEffects</code></strong>：i18n base bundle、本地资产 loader 与内置设计动作都靠模块顶层注册， 声明 <code>&quot;**/*.css&quot;</code> 会让打包器把其余模块判成可摇掉，进而触发 <code>I18N_NO_BUNDLES</code>。</li>
+<li><code>playground/main.tsx</code>：保存后的基线改为「真正写出去的那份文档」，保存期间的新改动不再被误判为已保存； 流式保存的 notices 不再被覆盖（保留 <code>OPFS_FALLBACK</code>）；OPFS 写入失败会 <code>console.warn</code> 说明回退； 复位/切换场景/打开工程都清空选区输出文档；处理器状态监听改为 <code>Set</code>，多订阅者不再互相顶掉； <code>activeDocumentRef</code> 的写入移出 render 体。</li>
+<li><code>experiments/rust-wasm-image-processor/scripts/build-wasm.mjs</code>：crate 名从 <code>Cargo.toml</code> 读取、<code>wasm-bindgen</code> 版本取自 <code>Cargo.lock</code>、工具探测改为 <code>--version</code>（Windows 无 <code>which</code>）、等 <code>close</code> 而非 <code>exit</code> 以免截断输出； 预检同时校验 <code>wasm-bindgen</code> 版本等于 <code>Cargo.lock</code> 锁定值，<code>cargo build</code> 后校验 <code>.wasm</code> 产物确实存在。</li>
+<li><code>playground</code> 首次进入类型检查（<code>tsconfig.json</code> 的 <code>include</code> 加入 <code>playground/**/*.ts</code> 与 <code>playground/**/*.tsx</code>）后 暴露的 29 处既有类型漂移：<code>photocraft-wasm-runtime.ts</code> 的桥接类型（<code>RustWasmBridge</code>）、缺失的 <code>PhotoCraftJsonValue</code> import、写死的渲染版本号、非法画布尺寸与缺失 <code>assetId</code> 的静默降级、 <code>Uint8Array</code> 与 <code>BlobPart</code> 的兼容、<code>EditorDocument</code> 上并不存在的 <code>name</code>、<code>writer.discard()</code> 与 <code>OpfsProjectWriter.abort()</code> 契约不一致等，全部按真实契约改齐。</li>
+<li><code>src/core/layers/clipping.ts</code>：<code>clippingLayers()</code> 只返回解析干净的结果，带 <code>CLIPPING_BASE_MISSING</code> 诊断的条目不再以「看似可用的 base」进入组合管线；裁剪链的隐式 base 回退不再把刚记入的图层 当作已访问，混环检测重新生效。</li>
+<li><code>src/core/layers/mask-projection.ts</code>：<code>invertAffine2D</code> 保留近似零行列式的符号（把负值一律夹到 <code>+1e-12</code> 会得到反号的巨量逆矩阵，整张蒙版静默变全透明）；<code>layerDocumentMatrix</code> 加父链环保护， 外部补丁写出 <code>parentId</code> 互指的文档不再无限递归；越界蒙版像素的 alpha 用 <code>?? 0</code> 而不是 <code>?? 255</code>。 回归用例见 <code>tests/react/clipping.test.ts</code>（<code>clippingLayers</code>）与 <code>tests/react/mask-projection.test.ts</code>（<code>degenerate matrices</code>）。</li>
+<li><code>experiments/rust-wasm-image-processor/scripts/benchmark-selection.mjs</code>：产物缺失时不再于 import 阶段崩 （改为带提示的动态 import），计时统一为「1 次热身 + 2 次取最小」。</li>
+<li><code>playground/main.tsx</code>：导入图片前先走 <code>confirmDiscardIfDirty()</code>，不再静默丢弃未保存改动；保存完成时区分 「保存期间又改了同一份文档」（仍 dirty、基线前进）与「保存期间切到了另一份文档」（不动这一份的基线）； <code>onDocumentChange</code> 判定文档干净时同步复位 <code>projectDirty</code>，状态栏不再停在「未保存」；资产快照签名改用 <code>JSON.stringify</code> 结构化比较，<code>key:updatedAt:byteSize</code> 里出现分隔符也不会误判； 包住整段导入的 no-op <code>try { } catch (error) { throw error }</code> 已删除（失败点都在改状态之前，调用方照原样收到异常）。</li>
+<li><code>playground/photocraft-wasm-runtime.ts</code>：原生层登记表统一以 <code>document.layers</code> 的记录键（<code>layerId</code>）为 key—— <code>applyNativeTransforms</code> 用 <code>patch.path[1]</code> 查表，改用 JSON 里的 <code>id</code> 字段会让变换落到别的图层；死 import <code>type RustWasmFacade</code> 一并删除。</li>
+<li><code>src/react/layout/use-workspace-layout.ts</code>：<code>commit</code> 与 <code>reset</code> 共用 <code>reportSaveFailure</code>，同一条保存失败诊断不再两处各写一遍。</li>
+<li><code>src/core/actions/types.ts</code>：<code>resetDesignActionsForTests()</code> 迭代 <code>[...resetHooks]</code> 快照，hook 在回调里退订自己不会再跳过下一个。</li>
+<li><code>src/i18n/index.ts</code> 改为 <code>export * from &#39;./headless.js&#39;</code> 并只保留 Provider 侧导出，<code>I18nProvider</code> 与 headless 入口不再各导出一次同名类型。</li>
+<li><code>src/i18n/service.ts</code>：<code>I18N_NO_BUNDLES</code> 的文案改为指向包入口（<code>@jkin8010/canvasforge-editor/i18n</code> 或 <code>/react</code>），不再让使用者去猜内部源码路径。</li>
+<li><code>experiments/rust-wasm-image-processor/scripts/build-wasm.mjs</code>：补上缺失的 <code>existsSync</code> import（此前 <code>cargo build</code> 之后必抛）； <code>Cargo.lock</code> 读取区分 <code>ENOENT</code>（显式告警后跳过版本闸门）与其他错误（照原样抛出），不再用 <code>.catch(() =&gt; &#39;&#39;)</code> 静默吞掉。</li>
+<li><code>experiments/rust-wasm-image-processor/vite.config.ts</code>：<code>generated/</code> 是 <code>build-wasm.mjs</code> 的产物、不在 <code>publicDir</code> 里， 新增 <code>copy-generated-artifacts</code> 插件在 <code>closeBundle</code> 时复制到 <code>dist/generated/</code>，修掉构建产物里 <code>new URL(&#39;../generated/…&#39;, import.meta.url)</code> 的 404。</li>
+<li><code>experiments/rust-wasm-image-processor/scripts/benchmark-selection.mjs</code>：只有产物缺失（<code>ERR_MODULE_NOT_FOUND</code> / <code>ENOENT</code>）才提示先跑构建脚本， 语法错、依赖缺失等其它失败照原样抛出，不再一律引导重跑 <code>build-wasm.mjs</code>。</li>
+<li><code>src/core/layers/clipping.ts</code>：删掉 <code>findClippingBaseBelow</code> 的死参数（<code>visited</code> 已由 <code>resolveClippingBase</code> 的 <code>seen</code> 承担）， <code>src/core/layers/mask-projection.ts</code> 的近似零行列式夹取改用 <code>clamped</code> 常量代替嵌套三元。</li>
+</ul>
+<h2 id="030-alpha---2026-12-02">[0.3.0-alpha] - 2026-12-02<a class="cf-anchor" href="#030-alpha---2026-12-02" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>主题：动作只有一份定义——菜单、快捷键与宿主扩展都读同一张表。</p>
+<h3 id="added-3">Added<a class="cf-anchor" href="#added-3" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>ActionDescriptor</code> 契约（<code>id</code> / <code>labelKey</code> / <code>group</code> / <code>shortcut</code> / <code>disabledReasonKey</code> / <code>isEnabled</code> / <code>isChecked</code> / <code>run</code>）与 <code>ActionRegistry</code>：重复 ID 注册原子失败（整个批次不落地）， 未知 ID 取用直接抛错而不是返回 <code>undefined</code>。</li>
+<li>17 个内置动作（<code>src/react/actions/builtin.ts</code>）：撤销/重做、全选/反选/取消选择、裁切应用/取消、 变形开始/应用/取消、贴图开始/应用/取消、四种背景预览。禁用状态带理由键，宿主可解释置灰原因。</li>
+<li><code>MenuBar</code>：Edit / Select / Image / Layer / View 五个菜单，WAI-ARIA <code>menubar</code> 键盘模型 （左右切菜单、上下循环、Home/End、Esc 收起并回焦），禁用项与未注册动作都以可见的禁用行呈现。</li>
+<li>快捷键展示与分发：<code>formatShortcut</code> 按平台输出 <code>⇧⌘Z</code> 或 <code>Ctrl+Shift+Z</code>，菜单项右侧显示；<code>matchesShortcut</code> 让菜单栏按同一份 <code>ActionDescriptor.shortcut</code> 真正接住按键（只处理没人认领的组合，见下）。</li>
+<li>Host 覆盖：<code>WorkspaceShell</code> / <code>EditorWorkspace</code> 的 <code>showMenuBar</code> 与 <code>actionRegistry</code>。</li>
+<li>文案：<code>editor.action.*</code> 与 <code>editor.menu.*</code> 中英双语，禁用理由逐条可解释。</li>
+<li><code>ActionDescriptor.disabledReason</code>：同一动作按状态给不同理由（例如应用裁切在 Trim 编辑中提示&quot;用错入口&quot;、 无草稿时提示&quot;没草稿&quot;），优先于静态 <code>disabledReasonKey</code>。</li>
+<li><code>MenuBar</code> 的 <code>onActionError</code>：动作失败由宿主接管上报，缺省写 <code>console.error</code>； <code>MenuBar</code> / <code>APPLICATION_MENUS</code> / <code>collectMenuActionIds</code> 从包入口导出，宿主自建顶栏可复用同一份菜单模型。</li>
+<li><code>src/react/actions/layer-entry.ts</code>：变形/贴图入口判定（<code>warpEntryGate</code> / <code>textureEntryGate</code> / <code>checkLayerEntry</code> / <code>resolveEntryLayerId</code>），菜单、动作注册表与图层右键菜单共用同一份， 同时校验 capability 与可选方法，且在 render 期间不抛错。</li>
+<li><code>MenuBar</code> 的快捷键分发器：Host 注入的动作只要写了 <code>shortcut</code> 就能被按到，不再只有菜单可点。</li>
+</ul>
+<h3 id="changed-3">Changed<a class="cf-anchor" href="#changed-3" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>runAction</code> 把动作的同步抛错转成 rejection：此前同步异常会绕过调用方的 <code>catch</code>， 菜单里表现为「点了没反应」。</li>
+<li>工作台默认渲染菜单栏；宿主不需要时显式传 <code>showMenuBar: false</code>。</li>
+</ul>
+<h3 id="fixed-2">Fixed<a class="cf-anchor" href="#fixed-2" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>菜单启用条件与画布/参数栏不一致：<code>layer.warp.cancel</code> / <code>layer.texture.cancel</code> 现在只在 <code>editing</code> 可用， <code>applying</code> 期间禁止取消，避免半提交文档；<code>image.crop.apply</code> 在 Trim 编辑中禁用。</li>
+<li><code>select.*</code> 不再要求&quot;必须先选图层&quot;：文档级与内容级作用域可用，mask 作用域要求该图层已有蒙版资产， 否则动作抛错而不是静默 no-op。</li>
+<li>键盘与可访问性：menubar 改 roving <code>tabIndex</code>（整条只有一个 Tab 停靠点）、↑ 展开落末项、 两个已展开菜单间左右切换不抢焦点、点外部用 <code>barRef.contains</code> 判定、背景预览整组为 <code>menuitemradio</code>、 禁用理由除 <code>title</code> 外同时进入 <code>aria-label</code>。</li>
+<li><code>ActionRegistry#emit</code> 隔离订阅方异常：某个订阅者抛错不再让 <code>register()</code> 失败或让其余订阅者收不到通知。</li>
+<li>快捷键文本：命名键按平台映射（<code>↩</code> / <code>⎋</code> / 方向箭头 / <code>Space</code>），查找改用 <code>Map</code>—— 对象字面量查找会命中 <code>Object.prototype</code>，<code>key: &#39;constructor&#39;</code> 会把函数源码渲染进菜单。</li>
+<li>变形/贴图入口的门禁与图层右键菜单对齐：需要图片图层、processor 具备对应能力、且没有进行中的草稿； <code>applied</code> 之后允许重新进入；<code>apply</code> 改用参数栏同一个「有没有净变化」判定；<code>beginWarp()</code> 失败时抛错而不是静默。</li>
+<li><code>image.crop.apply</code> 的门禁用 <code>normalizeCropRect</code> + 原地重合判定（原地裁切/非法矩形不再亮着）， 禁用理由按矩形派生（<code>crop.inPlace</code> / <code>crop.invalid</code>），不再复用 <code>cropNoticeKey</code>——后者只在 <code>applyCrop()</code> 失败后才写，草稿还在时会说「没有裁切草稿」；并且不再把 Enter 声明成全局快捷键。此前每次渲染都构造 一整套裁切补丁集（遍历全部图层），文档畸形时会在 render 期间抛错、白屏整条菜单栏。</li>
+<li><code>select.deselect</code> 取消门禁（幂等操作），<code>select.all/invert</code> 改用与 <code>selectionCommands</code> 同一份 <code>resolveSelectionScope</code> 解析（新增模块），不再自己维护一份更弱的拷贝。</li>
+<li>参数栏入口提示不再&quot;粘住&quot;：变形/贴图的失败提示只在两边都没有进行中的草稿时占用参数栏， 一次旧失败不会再压住之后打开的参数栏。</li>
+<li>菜单栏按键与画布快捷键不再互抢：<code>crop-options</code> 的捕获阶段 Enter/Escape 会放过菜单栏内的按键； popover 自己显式处理回车/空格激活；Tab 关闭前把焦点还给菜单按钮；<code>ArrowDown</code> 在已展开菜单上 能真正进入列表；整菜单禁用时复位内部焦点状态。</li>
+<li>菜单缺省注册表改为每个工作台自建一份（<code>builtinActionRegistry</code> 仍是可显式共享的单例）， <code>listByGroup()</code> 也按 revision 缓存，可以被安全地当作 <code>useSyncExternalStore</code> 快照。</li>
+<li>菜单样式选择器加上 <code>.canvasforge-menu-bar</code> / <code>.canvasforge-menu-popover</code> 前缀： 否则会被工作台通用的 <code>button</code> 规则（0,1,1）压过，菜单项变回带边框的按钮、禁用态透明度也不对； 菜单按钮本身的 <code>:hover</code> / <code>[aria-expanded]</code> / <code>:focus-visible</code> 同样需要前缀。</li>
+<li><code>runAction</code> 先校验 <code>isEnabled</code>：动作被禁用时 reject（带理由）而不是执行。它是包入口的公开 API， 缺这一道时任何调用方都能绕过门禁触发 <code>image.crop.apply</code> 这类破坏性动作。</li>
+<li>变形/贴图入口不再只看 <code>capabilities</code>：processor 声明了 <code>local-warp</code> 却没实现 <code>localWarp()</code> 时 草稿开得出来、应用时才失败，现在在入口就拒绝；图层右键菜单与动作注册表不再各自维护判定。</li>
+<li>快捷键分发不会执行两遍：内建组合由 provider 在捕获阶段 <code>preventDefault</code>，菜单栏的冒泡监听因此让开； 文本录入控件、长按重复、禁用动作都不抢按键；嵌套工作台（Mask 弹窗）有自己的作用域，外层不越界。</li>
+<li><code>crop-options</code> 的捕获阶段监听让开菜单栏里的回车/空格；Esc 只在<strong>弹层内</strong>让开（先收菜单，裁切框与 Trim 草稿都保留），在菜单按钮上仍落到「取消裁切/退出 Trim」——此前菜单收起、焦点回到按钮后按 Esc 完全没有反应，而菜单展开时又会误销毁草稿。整个处理还先比对 <code>isActiveEditorKeyboardScope</code>， 嵌套工作台的裁切栏不会吞掉内层菜单的回车。</li>
+<li>参数栏入口提示：<code>applied</code> 也算空闲，两条提示是各自独立的兄弟节点（不再要求「另一侧也空闲」， 否则会吞掉「变形草稿开着时贴图入口失败」这条），跨会话清理只在对方 <code>idle</code>/<code>applied</code> 时执行—— 无条件清会擦掉对方 <code>applyFailed</code> 的原因；提示 8 秒后自动清空（<code>ENTRY_NOTICE_DISMISS_MS</code>）， 不再永久占住参数栏。</li>
+<li>快捷键提示文字改用 CSS 变量 <code>--canvasforge-hint</code>（暗色 <code>#99958d</code>、浅色 <code>#666666</code>）： 原 <code>#888</code> 在白底约 3.5:1，不到 WCAG AA；而 <code>#8a867e</code> 比 <code>--canvasforge-muted</code> 更深， 悬停到 <code>--canvasforge-surface-2</code> 时只有约 3.9:1。</li>
+<li>变形/贴图入口的失败理由逐个具名（<code>noSourceAsset</code> / <code>svgSource</code> / <code>noDimension</code> / <code>layerLocked</code>）， 只有后端确实未实现能力时才用笼统的「构建不支持」：把「SVG 源」也说成「构建不支持」会让人去查后端。</li>
+<li>动作 <code>run</code> 不再读 <code>context.noticeKey</code> / <code>cropNoticeKey</code> 报错（那是 run 之前那次 render 的快照，永远是旧值）， 失败一律抛 <code>actionFailed</code>，真实原因由参数栏显示；<code>beginWarp()</code> 返回 false 时也不再静默。</li>
+<li>文本录入判定抽到 <code>src/react/editor/text-entry.ts</code>（<code>isTextEntryTarget</code> / <code>isEditableTarget</code>）， provider、菜单栏快捷键分发共用一份：原先两处各写一份，菜单栏漏了 <code>number</code> / <code>password</code>。</li>
+<li>快捷键分发不再要求必须带修饰键：<code>F2</code>、<code>Shift+Delete</code> 这类写在菜单上的组合此前只显示、按不动； 并修好两处误判——mac 上 <code>⌥</code> 会把 <code>event.key</code> 改写成 <code>Ω</code>（现按 <code>event.code</code> 比较物理键位）， 以及 <code>mod</code> 命中时拒绝另一平台修饰键（<code>⌃⌘Z</code> 不再被当成 <code>⌘Z</code> 执行）。</li>
+<li>菜单项补 <code>aria-keyshortcuts</code>（ARIA 键名，<code>formatAriaShortcut</code>）：读屏用户此前拿不到快捷键信息。</li>
+<li>菜单按钮上的回车/空格改为由 bar 显式处理并 <code>stopPropagation</code>：否则画布的空格平移会抢键， 原生 <code>click</code> 还会二次触发。</li>
+<li>快捷键分发的作用域守卫改用 <code>isActiveEditorKeyboardScope</code>（此前只看 DOM 焦点）：蒙版弹窗的 Save/Discard 挂在外层 DOM 上，焦点在 body 时会误派发；两个工作台都无焦点时也不会各执行一次。</li>
+<li>菜单按钮 <code>:hover</code> / <code>[aria-expanded]</code> 选择器提到 (0,4,0)：通用 <code>button:hover:not(:disabled)</code> 是 (0,3,1)， 原先浅色主题下悬停会变成深底浅字（约 1.3:1）；菜单项补 <code>cursor: default</code>（桌面菜单不是按钮）。</li>
+</ul>
+<h3 id="docs">Docs<a class="cf-anchor" href="#docs" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>docs/02-information-architecture/menu.md</code> 从「待研究」改写为已实现状态，含动作语义、键盘模型与未实现清单。</li>
+<li><code>ROADMAP.md</code> 标记 0.2.0 已发布、新增 0.3.0 能力表，并把剩余缺口排到 0.4.0。</li>
+</ul>
+<h2 id="020-alpha---2026-12-01">[0.2.0-alpha] - 2026-12-01<a class="cf-anchor" href="#020-alpha---2026-12-01" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>主题：编辑历史从&quot;能撤销&quot;变成&quot;能看清、能跳转、能合并&quot;。</p>
+<blockquote><p>发布说明：0.2.0-alpha 合入 <code>dev</code> 后未单独发布到 npm，与 0.3.0-alpha 一并发布； npm 上的版本序列是 <code>0.1.2-alpha → 0.3.0-alpha</code>，本条目保留其变更记录。</p></blockquote>
+<h3 id="added-4">Added<a class="cf-anchor" href="#added-4" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>Command.mergeKey</code> 与 <code>TransactionOptions.mergeKey</code>：同一合并键的连续编辑在 <code>DEFAULT_HISTORY_MERGE_WINDOW_MS</code>（800ms）窗口内合并为一条 History Entry。合并要求 kind/source 相同、revision 连续，且中间没有撤销或新分支，否则自动断开。</li>
+<li><code>HistoryState.entries</code> 改为携带 <code>HistoryEntrySummary</code>（<code>label</code>、<code>kind</code>、<code>source</code>、 <code>affectedLayerIds</code>、<code>mergeCount</code>），并包含已撤销项；<code>currentIndex</code> 之后的即已撤销。</li>
+<li><code>CommandManager.jumpTo(index)</code>、<code>TransactionManager.jumpTo(index)</code> 与 React <code>jumpToHistory(index)</code>：跳到任意历史位置（<code>-1</code> 为初始状态），逐条倒带/重放； 越界、非整数或事务未提交时显式报错而不是静默失败。</li>
+<li>History Panel（插件 <code>canvasforge.builtin.history-panel</code>，面板 <code>canvasforge.builtin.history</code>）： 完整时间线、当前项 <code>aria-current</code>、已撤销项降对比度但仍可点击回放、合并次数徽标。</li>
+<li>连续 Transform 手势自动合并：手势期间以 <code>transform:&lt;mode&gt;:&lt;sortedLayerIds&gt;</code> 作为合并键。</li>
+<li>文案：<code>panel.canvasforge.builtin.history.*</code> 中英双语。</li>
+</ul>
+<h3 id="changed-4">Changed<a class="cf-anchor" href="#changed-4" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><code>HistoryManager</code> 可注入 <code>{ now, mergeWindowMs }</code>；<code>TransactionManager</code> 与 <code>CommandManager</code> 接受外部 <code>HistoryManager</code>（测试用它钉住时钟与窗口）。默认行为不变。</li>
+</ul>
+<h3 id="docs-2">Docs<a class="cf-anchor" href="#docs-2" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>新增 <code>ROADMAP.md</code>，把文档里的「尚未实现」清单收敛成版本级计划。</li>
+<li>更新 <code>docs/04-editor-architecture/{command,react-workspace,overview}.md</code> 与 <code>docs/03-interaction/history.md</code> 的实现清单（History Panel、合并窗口、跳转语义）。</li>
+</ul>
+<h2 id="012-alpha---2026-12-01">[0.1.2-alpha] - 2026-12-01<a class="cf-anchor" href="#012-alpha---2026-12-01" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>将 npm 包默认 README 切换为英文，并提供 <code>README.zh-CN.md</code> 中文入口。</p>
+<h2 id="011-alpha---2026-12-01">[0.1.1-alpha] - 2026-12-01<a class="cf-anchor" href="#011-alpha---2026-12-01" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>发布流程与 npm Trusted Publishing 对齐，补齐 <code>release.yml</code>、环境绑定和当前版本元数据；功能基线沿用 0.1.0-alpha。</p>
+<h2 id="010-alpha---2026-12-01">[0.1.0-alpha] - 2026-12-01<a class="cf-anchor" href="#010-alpha---2026-12-01" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>首个公开 alpha 基线。仓库从零建立独立 Git 历史，版本号自此重新编号。</p>
+<h3 id="added-5">Added<a class="cf-anchor" href="#added-5" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>引擎无关的 Canonical Document（<code>EditorDocument</code>）与版本化 JSON Project Reader/Writer。</li>
+<li>Typed Service Token 与 Core Plugin Lifecycle；Engine Contract 与共享 Contract Test Suite。</li>
+<li>Leafer 渲染适配器（<code>@jkin8010/canvasforge-editor/engine-leafer</code>），Playground 默认入口。</li>
+<li>旧版画布文档 Importer。</li>
+<li>CommandManager、Undo/Redo 与键盘快捷键。</li>
+<li>React Workspace、Editor Session、布局持久化；Selection、Move、Text、Rectangle、Ellipse。</li>
+<li>图层面板与属性面板；Dock 缩放、折叠、浅色主题与 Vite Playground。</li>
+<li>多文档管理与切换基础。</li>
+<li>独立 Raster/Vector Mask、Mask Group、Channels 与 Mask Brush 基线。</li>
+<li>Rust/WASM Processor：Mask 与边缘精修、纯色键、Guided Matting、去色基础。</li>
+<li><code>.mopng</code> 项目容器（ZIP 兼容）打包/解包，含流式与 OPFS 写入路径。</li>
+<li>Editor Agent Bridge v1：类型化 wire 契约、请求校验、动态 Capability Registry 与结果投影。</li>
+<li>MCP 服务端：六个工具，全部写操作按 <code>expectedRevision</code> 校验，路径经工作区守卫。</li>
+<li>APNG/GIF/WebP 导出与 PNG 元数据读写。</li>
+</ul>
+<h3 id="notes">Notes<a class="cf-anchor" href="#notes" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>alpha 阶段 API 仍可能按 semver 预发布规则调整；破坏性变更只会在 minor 提级时发生。</li>
+</ul>
+<p>[0.4.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.0-alpha [0.3.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.1-alpha [0.3.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.0-alpha [0.2.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.2.0-alpha [0.1.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.0-alpha [0.1.2-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.2-alpha [0.1.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.1-alpha</p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/reference/mcp/"><small>上一页</small><span>MCP 服务端</span></a><a class="cf-pager-next" href="/canvasforge-editor/reference/roadmap/"><small>下一页</small><span>路线图</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#changelog">Changelog</a></li><li class="cf-toc-l2"><a href="#unreleased">[Unreleased]</a></li><li class="cf-toc-l3"><a href="#changed">Changed</a></li><li class="cf-toc-l2"><a href="#040-alpha---2026-12-02">[0.4.0-alpha] - 2026-12-02</a></li><li class="cf-toc-l3"><a href="#added">Added</a></li><li class="cf-toc-l3"><a href="#changed-2">Changed</a></li><li class="cf-toc-l3"><a href="#tests">Tests</a></li><li class="cf-toc-l2"><a href="#031-alpha---2026-12-02">[0.3.1-alpha] - 2026-12-02</a></li><li class="cf-toc-l3"><a href="#added-2">Added</a></li><li class="cf-toc-l3"><a href="#fixed">Fixed</a></li><li class="cf-toc-l2"><a href="#030-alpha---2026-12-02">[0.3.0-alpha] - 2026-12-02</a></li><li class="cf-toc-l3"><a href="#added-3">Added</a></li><li class="cf-toc-l3"><a href="#changed-3">Changed</a></li><li class="cf-toc-l3"><a href="#fixed-2">Fixed</a></li><li class="cf-toc-l3"><a href="#docs">Docs</a></li><li class="cf-toc-l2"><a href="#020-alpha---2026-12-01">[0.2.0-alpha] - 2026-12-01</a></li><li class="cf-toc-l3"><a href="#added-4">Added</a></li><li class="cf-toc-l3"><a href="#changed-4">Changed</a></li><li class="cf-toc-l3"><a href="#docs-2">Docs</a></li><li class="cf-toc-l2"><a href="#012-alpha---2026-12-01">[0.1.2-alpha] - 2026-12-01</a></li><li class="cf-toc-l2"><a href="#011-alpha---2026-12-01">[0.1.1-alpha] - 2026-12-01</a></li><li class="cf-toc-l2"><a href="#010-alpha---2026-12-01">[0.1.0-alpha] - 2026-12-01</a></li><li class="cf-toc-l3"><a href="#added-5">Added</a></li><li class="cf-toc-l3"><a href="#notes">Notes</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+</body></html>
