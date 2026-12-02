@@ -50,10 +50,13 @@ Host 自建顶栏时能复用同一份菜单模型，而不是抄一遍。
 
 | 动作 | 门禁 | 原因 |
 | --- | --- | --- |
+入口失败的理由逐个具名（`editor.menu.reason.noSourceAsset` / `svgSource` / `noDimension` / `layerLocked`），只有后端未实现能力才用笼统的「构建不支持」：把「SVG 源」也说成「构建不支持」会让用户去查后端。
+`run` 失败时**不读 `context.cropNoticeKey` / `noticeKey`**（那是 run 之前那次 render 的快照，永远是旧值），一律抛 `editor.menu.reason.actionFailed`，真实原因由参数栏显示。
+
 | `layer.warp.begin` / `layer.texture.begin` | 有图片图层目标 + processor **既声明** `local-warp` / `texture-composite` **又实现了** `localWarp()` / `textureComposite()` + 没有 `editing`/`applying` 草稿 | 判定搬进了 `src/react/actions/layer-entry.ts`（`warpEntryGate` / `textureEntryGate` / `checkLayerEntry`），菜单、动作注册表与图层右键菜单共用同一份；capability 与可选方法是分开声明的，只查前者会让草稿开得出来、应用时才失败。`applied` 必须允许重新进入，否则一次成功就永久禁用 |
 | `layer.warp.apply` / `layer.texture.apply` | `canApplyWarp(state)` / `hasTextureChange(state)` | 与参数栏的 `canApply` 同一个判定：没有净变化时菜单亮着、点了只返回 `false` |
 | `layer.warp.cancel` / `layer.texture.cancel` | `status === 'editing'` | `applying` 期间取消会留下半提交文档（面板一直禁用） |
-| `image.crop.apply` | `createCropPatches(document, frame).applied && !trimEditing` | Trim 模式下 `cropFrame` 是元数据草稿；原地裁切/非法矩形同样返回 `applied: false`。禁用理由**从补丁的 `reason` 派生**（`crop.inPlace` / `crop.invalid`），不用 `cropNoticeKey`——后者只在 `applyCrop()` 失败后才写，草稿还在时会给出「没有裁切草稿」的错误提示 |
+| `image.crop.apply` | `cropRejectionReason(context) === undefined`（`normalizeCropRect` + 原地重合判定，`!trimEditing`） | Trim 模式下 `cropFrame` 是元数据草稿；原地裁切/非法矩形同样不可用。判定**只规范化矩形**、不再跑 `createCropPatches`（补丁集会遍历全部图层，文档畸形时会在 render 期间抛错、白屏整条菜单栏）。禁用理由按矩形派生（`crop.inPlace` / `crop.invalid`），不用 `cropNoticeKey`——后者只在 `applyCrop()` 失败后才写 |
 | `select.all` / `select.invert` | `resolveSelectionScope(document, editTarget) !== undefined` | 与 `selectionCommands` 内部同一个解析函数（`src/react/editor/selection-scope.ts`）：mask 作用域还要求图层是 image 且蒙版资产带宽高；入口目标用 `.find` 而非 `.some`，与 `beginWarp()` 取第一个候选的顺序一致 |
 | `select.deselect` | **不设门禁** | 取消选择是幂等的，provider 的 Cmd/Ctrl+D 与 Masks 面板都不置灰 |
 
@@ -69,16 +72,19 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 
 按 WAI-ARIA menubar 惯例：
 
-- 顶层：←/→ 轮转、Home/End 到首尾、↑/↓ 或回车/空格展开；
+- 顶层：←/→ 轮转、Home/End 到首尾、↑/↓ 或回车/空格展开；菜单按钮上的回车/空格由 bar 的 `keydown` 显式
+  处理并 `stopPropagation`：画布的空格是抓手平移，不拦就被抢，且原生 `click` 会二次触发；
 - 整条 menubar 只有一个 Tab 停靠点（roving `tabIndex`）：活动项为 0，其余为 -1；
 - 弹层内：↑/↓ 循环（跳过禁用项）、Home/End、←/→ 切换菜单、Esc 收起并把焦点还给菜单按钮、Tab 收起；
 - 从关闭状态打开时焦点落到第一个可用项；↑ 打开则落到最后一个。在两个已展开菜单间左右切换时，
   焦点留在顶部按钮上（列表不抢焦点）；此时按 ↑/↓ 会直接进入已展开列表——`setOpenMenuId` 同值时
   React 会 bail out，展开 effect 不会重跑，不能靠它送焦点；
 - 菜单项上的回车/空格由 popover 显式激活：`crop-options` 的 Enter 处理装在 window 捕获阶段，
-  会先 `preventDefault` 掉原生 click，菜单项的 `onClick` 就永远不会跑；`crop-options` 因此只让开
-  **回车与空格**（`defersToMenuBar`），Esc 必须继续落到「取消裁切/退出 Trim」——菜单收起后焦点仍在
-  菜单按钮上，一起让掉的话键盘用户关掉菜单再按 Esc 就没反应了；
+  会先 `preventDefault` 掉原生 click，菜单项的 `onClick` 就永远不会跑；`crop-options` 因此让开
+  **菜单栏内的回车与空格**；Esc 只在 `[data-canvasforge-menu-popover]` 里让开（先收菜单，裁切框与 Trim
+  草稿都保留），在菜单按钮上仍落到「取消裁切/退出 Trim」——菜单收起后焦点会回到按钮，全让掉的话
+  键盘用户关掉菜单再按 Esc 就没反应了；整个 `onKeyDown` 还先用 `closest('[data-canvasforge-workspace-scope]')`
+  比对 `isActiveEditorKeyboardScope`，嵌套工作台的裁切栏不会吞掉内层菜单的回车；
 - Tab 收起前先把焦点还给菜单按钮，否则焦点落在已卸载节点上会掉回 `document.body`，
   浏览器的 Tab 要从文档开头重来；
 - 点外部关闭用捕获阶段的 `pointerdown`，并用 `barRef.contains(target)` 判断"是否本 bar"——
@@ -86,7 +92,10 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 - `role="none"` 包裹层不打断 `menubar > menuitem` 归属，弹层用 `aria-controls` / `aria-labelledby` 与按钮关联；
 - 单选类动作（背景预览）整组都是 `menuitemradio` + `aria-checked`（未选中项为 `false`）；
   禁用项除 `title` 外把理由并进 `aria-label`（原生 `disabled` 的部分 AT 不朗读 `title`）；
-- 快捷键提示文字用 `--canvasforge-hint`（暗色 `#8a867e`、浅色 `#666666`）：`#888` 在白底只有约 3.5:1，不到 AA。
+- 快捷键提示文字用 `--canvasforge-hint`（暗色 `#99958d`、浅色 `#666666`）：提示不能比 `--canvasforge-muted`
+  更深——悬停到 `--canvasforge-surface-2`（`#292c2f`）时 `#8a867e` 只有约 3.9:1，不到 AA；
+- 菜单项按钮带 `aria-keyshortcuts`（ARIA 键名，`formatAriaShortcut`），不是只画视觉符号：读屏用户拿不到
+  右侧的快捷键列，这个属性是唯一通路。
 
 快捷键文本按平台格式化：macOS 为 `⇧⌘Z`、`↩` / `⎋` / `↑↓←→` 等命名键用系统符号，其他平台为 `Ctrl+Shift+Z`（`formatShortcut`）。
 平台探测只读 `navigator.userAgent`；SSR 调用方应显式传 `platform`，否则服务端与浏览器文本不一致会触发水合告警。
@@ -101,18 +110,28 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 - `event.defaultPrevented || event.repeat` 直接返回。`editor-provider.tsx` 的全局监听在**捕获**阶段，
   且对 undo/redo/选区/删除这些内建组合 `preventDefault` 过；捕获先于冒泡，于是内建组合到不了这里，
   不会执行两遍，而宿主注入的动作用的是同一条通路（`matchesShortcut` 判定 `mod`：mac 看 `metaKey`，其余看 `ctrlKey`）；
-- 必须有 `meta`/`ctrl`/`alt` 之一；文本录入控件（`input[type=text]`、`textarea`、`contentEditable`）里让开，
-  `⌘J` 之类的系统手势不能被抢；
+- 不强制带修饰键：描述符命中就执行——`F2`、`Shift+Delete` 既然画在菜单上，就必须真的能按；
+  裸键（`j`）与长按（`repeat`）命不中，自然落到原处；
+- 文本录入控件里让开（`src/react/editor/text-entry.ts` 的 `isTextEntryTarget`），
+  `⌘J` 之类的系统手势不能被抢。这个判定必须与 provider 共用同一个函数：内置 `input[type=text]` 名单会漏掉
+  `number` / `password`，两处一分叉就会出现「菜单里打字被抢键」；
+- Alt 会把 `event.key` 改写成别的字符（mac 上 ⌥Z 是 `Ω`）：`matchesShortcut` 在 `alt` 为真且事件带 `code` 时
+  退回物理键位比较（`physicalCode`），否则 ⌥⌘Z 永远按不到；`mod` 为真时还会拒绝另一平台的修饰键
+  （mac 上同时按 ⌃、其他平台同时按 ⌘ 一律不命中）；
 - 作用域：`barRef.current.closest('[data-canvasforge-workspace-scope]')` 与 `document.activeElement` 所属作用域不一致时让开——
-  Mask 弹窗里内嵌的第二个工作台有自己的菜单条，外层不能去改外层文档；
+  Mask 弹窗里内嵌的第二个工作台有自己的菜单条，外层不能去改外层文档。只有 DOM 焦点比较还不够：
+  先按本 bar 的 `data-canvasforge-workspace-scope` 查 `isActiveEditorKeyboardScope(id)`，为假整条让开——
+  蒙版弹窗的 Save/Discard 挂在外层 DOM 上，焦点在 body 时会误派发；两个工作台都无焦点时也会各执行一次；
 - 禁用动作不抢按键（不禁用则 `preventDefault`），失败走 `onActionError`，缺省 `console.error`。
 
 ### 参数栏的入口提示
 
 变形/贴图进入失败时会话仍是 `idle`，只留一个 `noticeKey`；参数栏必须把它渲染出来，否则用户点完菜单
-只看到「没反应」。两条提示可能同时为真（先失败变形、后失败贴图），所以它们都要求**两个会话都空闲**
-（`idle` 或 `applied`）才渲染，且 `beginWarp` / `beginTexture` 的失败分支会先清掉**另一侧**的 `noticeKey`——
-否则更老的提示会永久压住更新的那条，参数栏也回不到正常形态（reducer 不会自动清 `noticeKey`）。
+只看到「没反应」。两条提示是**两个独立兄弟节点**，各自只要求本侧空闲（`idle` 或 `applied`）：要求
+「另一侧也空闲」会吞掉「变形草稿开着时贴图入口失败」这条提示，用户只看到自己正在编辑的那套参数。
+`beginWarp` / `beginTexture` 的失败分支会先清掉**另一侧的** `noticeKey`，但只在对方 `idle`/`applied` 时清——
+无条件清会擦掉对方 `applyFailed` 的原因。提示由 provider 在 8 秒后自动 dispatch 清空
+（`ENTRY_NOTICE_DISMISS_MS`）：reducer 不会自己清 `noticeKey`，否则更老的提示会永久压住参数栏。
 
 ### 禁用与缺口
 
@@ -143,10 +162,10 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 | --- | --- |
 | `tests/react/action-registry.test.ts` | 唯一 ID、原子批量、订阅、订阅方异常隔离、`list()`/`listByGroup()` 稳定引用、`runAction` 同步异常归一、`runAction` 拒绝执行被禁用的动作（含 `disabledReason` 优先与兜底 message） |
 | `tests/react/menu-model.test.ts` | 菜单顺序、动作唯一归属、无孤儿动作、分隔符不入列 |
-| `tests/react/menu-bar.test.tsx` | 展开/收起、禁用理由（含 Trim）、执行、快捷键文本、Esc 回焦、Tab 回焦、←/→ 切换后 ↓ 进入已展开菜单、↑↓ 进入与首末项、回车/空格激活、roving tabIndex、弹层内循环/Home/End、点外部关闭、radio 勾选、未注册项、失败上报、注入动作的快捷键分发（命中/禁用/已被认领/裸键与长按/文本录入/嵌套作用域） |
-| `tests/react/builtin-actions.test.ts` | cancel 在 applying 期间禁用、Trim 期间不执行裁切、选区门禁按作用域与资产尺寸、变形/贴图入口的能力与草稿门禁、apply 需要净变化、原地裁切不可用、crop 不声明 Enter |
-| `tests/react/shortcut.test.ts` | mac 符号顺序与命名键、非 mac 加号形式、平台探测回落、`matchesShortcut` 的 mod 平台映射、修饰键严格匹配、裸键不被 ⌘/Ctrl 触发、字符大小写与命名键比较 |
+| `tests/react/menu-bar.test.tsx` | 展开/收起、禁用理由（含 Trim）、执行、快捷键文本、Esc 回焦、Tab 回焦、←/→ 切换后 ↓ 进入已展开菜单、↑↓ 进入与首末项、回车/空格激活、roving tabIndex、弹层内循环/Home/End、点外部关闭、radio 勾选、未注册项、失败上报、注入动作的快捷键分发（命中/禁用/已被认领/裸键与长按/文本录入/嵌套作用域）、无修饰键组合、空格展开菜单、`aria-keyshortcuts` |
+| `tests/react/builtin-actions.test.ts` | cancel 在 applying 期间禁用、Trim 期间不执行裁切、选区门禁按作用域与资产尺寸、变形/贴图入口的能力与草稿门禁、apply 需要净变化、入口失败理由逐个具名（锁定/缺源图/SVG/缺尺寸）、原地与非法矩形的裁切理由、run 失败抛通用失败而非旧提示、crop 不声明 Enter |
+| `tests/react/shortcut.test.ts` | mac 符号顺序与命名键、非 mac 加号形式、平台探测回落、`matchesShortcut` 的 mod 平台映射、修饰键严格匹配、裸键不被 ⌘/Ctrl 触发、字符大小写与命名键比较、⌥ 改写字符时退回物理键位、拒绝另一平台修饰键、`formatAriaShortcut` 的 ARIA 键名 |
 | `tests/react/layer-entry.test.ts` | 入口目标用 `.find` 的顺序、锁定/缺资产/SVG/缺尺寸的失败原因、变形与贴图入口同时要求 capability 与可选方法、渲染期不因文档缺字段抛错 |
-| `tests/react/crop-options-keys.test.ts` | 菜单栏内的回车/空格让开（含父节点命中）、Esc 仍落到取消裁切、菜单栏外的回车/空格与 `window` 目标不被吞 |
+| `tests/react/crop-options-keys.test.ts` | 菜单栏内的回车/空格让开（含父节点命中）、Esc 仍落到取消裁切、弹层内 Esc 让开（先收菜单）、菜单栏外的回车/空格与 `window` 目标不被吞 |
 | `tests/react/menu-i18n.test.ts` | 每个菜单与动作的 `labelKey` / `disabledReasonKey` 在 zh-CN 与 en-US 都能解析 |
 | `tests/react/editor-workspace.test.tsx` | 默认渲染菜单栏、无 File 菜单、`showMenuBar: false` 时隐藏 |

@@ -1,20 +1,26 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useI18n } from '../../../i18n/index.js'
 import { useEditor } from '../../editor/editor-context.js'
+import { isActiveEditorKeyboardScope } from '../../editor/editor-keyboard-scope.js'
 import { constrainCropRectToAspect, createCropPatches, type CropRect } from '../../crop/crop-document.js'
 import { createTrimPatches, readTrim } from '../../crop/trim-document.js'
 
+export const MENU_BAR_SELECTOR = '.canvasforge-menu-bar'
+export const MENU_POPOVER_SELECTOR = '[data-canvasforge-menu-popover]'
+
 /**
- * 这个按键是否属于菜单栏自己的激活语义（回车/空格）。
+ * 这个按键是否属于菜单栏自己的语义。
  *
- * 本组件的监听在 window 捕获阶段，会先于菜单项的 click 跑：菜单里按回车若不在这里让开，
- * 执行的就是破坏性的『应用裁切』，而不是被聚焦的那一项。
- * 只让开回车与空格——Esc 必须继续落到取消裁切/退出 Trim，因为菜单收起后焦点还在菜单按钮上。
+ * 本组件的监听在 window 捕获阶段，会先于菜单项的 click 与 popover 的 keydown 跑：
+ * - 菜单里按回车/空格若不在这里让开，执行的就是破坏性的『应用裁切』，而不是被聚焦的那一项；
+ * - 菜单**展开**时按 Esc 只该收起菜单；不拦的话草稿会先被销毁，用户莫名其妙丢了一次裁切。
+ *   菜单收起后焦点回到菜单按钮，此时 target 已不在 popover 内，Esc 照旧落到取消裁切/退出 Trim。
  */
 export function defersToMenuBar(event: Pick<KeyboardEvent, 'key' | 'target'>): boolean {
-  if (event.key !== 'Enter' && event.key !== ' ') return false
   const target = event.target
-  return target instanceof Element && target.closest('.canvasforge-menu-bar') !== null
+  if (!(target instanceof Element) || target.closest(MENU_BAR_SELECTOR) === null) return false
+  if (event.key === 'Enter' || event.key === ' ') return true
+  return event.key === 'Escape' && target.closest(MENU_POPOVER_SELECTOR) !== null
 }
 
 /** CUT-07：裁切参数栏（X/Y/宽/高、比例锁定、应用/取消、Enter/Esc）。 */
@@ -39,6 +45,7 @@ export function CropToolOptions(): React.ReactNode {
   const canvas = document.canvas
   const frame = cropFrame
   const displayed: CropRect = frame ?? { x: 0, y: 0, width: canvas.width, height: canvas.height }
+  const rootRef = useRef<HTMLDivElement>(null)
   const savedTrim = readTrim(document)
   const patch = frame ? createCropPatches(document, frame) : null
   const canApply = patch?.applied === true
@@ -50,14 +57,13 @@ export function CropToolOptions(): React.ReactNode {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       /*
-       * 菜单栏里的回车/空格属于「激活菜单项」，不是「应用裁切」。
-       * 这里是 window 捕获阶段，会先于菜单项的 click 跑，所以必须自己让开——
-       * 否则键盘用户打开 Edit 菜单按回车，执行的是破坏性的裁切而不是 Undo。
-       *
-       * 只让开这两个键：菜单收起后 MenuBar 会把焦点还给菜单按钮，此时焦点仍在
-       * .canvasforge-menu-bar 里，Escape 必须继续落到下面的「取消裁切/退出 Trim」，
-       * 否则键盘用户关掉菜单后再按 Esc 就彻底没反应了。
+       * 只在"本工作台是当前键盘作用域"时才处理：监听挂在 window 捕获阶段，嵌套工作台
+       * （Mask 弹窗里还有一份编辑器）里敲的键同样会到这里。不判作用域的话，内层在改蒙版、
+       * 外层却在按自己那份裁切草稿执行 Enter/Esc。
        */
+      const scopeId = rootRef.current?.closest('[data-canvasforge-workspace-scope]')
+        ?.getAttribute('data-canvasforge-workspace-scope') ?? null
+      if (scopeId !== null && !isActiveEditorKeyboardScope(scopeId)) return
       if (defersToMenuBar(event)) return
       if (trimEditing) {
         if (event.key === 'Enter') {
@@ -107,7 +113,7 @@ export function CropToolOptions(): React.ReactNode {
           : '3:2'
 
   return (
-    <div className="canvasforge-crop-options" data-canvasforge-region="crop-options" role="group" aria-label={t('tool.canvasforge.builtin.crop.label')}>
+    <div ref={rootRef} className="canvasforge-crop-options" data-canvasforge-region="crop-options" role="group" aria-label={t('tool.canvasforge.builtin.crop.label')}>
       <label className="canvasforge-selection-options-field">
         <span>X</span>
         <input type="number" data-canvasforge-crop-field="x" value={displayed.x} onChange={(event) => updateField('x', event.target.value)} />

@@ -36,4 +36,16 @@ describe('defersToMenuBar', () => {
     // window 上的按键（target 是 window）不是 Element：不能因此吞掉应用裁切。
     expect(defersToMenuBar({ key: 'Enter', target: window })).toBe(false)
   })
+
+  it('lets Escape close an open popover instead of destroying the crop draft', () => {
+    const item = bar()
+    const popover = document.createElement('div')
+    popover.setAttribute('data-canvasforge-menu-popover', 'edit')
+    const entry = document.createElement('button')
+    popover.appendChild(entry)
+    item.parentElement?.appendChild(popover)
+    // 菜单展开时 Esc 属于菜单：先收菜单，裁切框与 Trim 草稿都还在。
+    expect(defersToMenuBar({ key: 'Escape', target: entry })).toBe(true)
+    expect(defersToMenuBar({ key: 'Escape', target: popover })).toBe(true)
+  })
 })

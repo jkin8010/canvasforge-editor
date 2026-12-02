@@ -6,8 +6,11 @@
   --canvasforge-line: #3a3d40;
   --canvasforge-text: #e8e5df;
   --canvasforge-muted: #99958d;
-  /* 菜单里的快捷键提示：浅色主题下比 muted 更深，保证 11px 文本过 AA。 */
-  --canvasforge-hint: #8a867e;
+  /*
+   * 菜单里的快捷键提示：暗色主题下与 muted 同值——比 muted 更深会让 hover 到
+   * surface-2 (#292c2f) 时掉到约 3.9:1，不到 AA；浅色主题在下面单独覆盖成 #666666。
+   */
+  --canvasforge-hint: #99958d;
   --canvasforge-accent: #e0523d;
   --canvasforge-tool-rail: 48px;
   --canvasforge-options-height: 42px;
@@ -268,8 +271,13 @@
   cursor: default;
 }
 
-.canvasforge-editor-workspace .canvasforge-menu-button:hover,
-.canvasforge-editor-workspace .canvasforge-menu-button[aria-expanded='true'] {
+/*
+ * 必须带上 .canvasforge-menu-bar：通用 hover 规则是 (0,3,1)——:not() 会把它参数里的
+ * :disabled 也算进去——只有 (0,3,0) 的选择器赢不了它，浅色主题 hover 会掉进写死的深底
+ * #34383c，配 #1a1a1a 文字约 1.3:1，几乎读不出来。
+ */
+.canvasforge-editor-workspace .canvasforge-menu-bar .canvasforge-menu-button:hover,
+.canvasforge-editor-workspace .canvasforge-menu-bar .canvasforge-menu-button[aria-expanded='true'] {
   background: var(--canvasforge-surface-2);
 }
 
@@ -301,6 +309,8 @@
 }
 
 .canvasforge-menu-popover .canvasforge-menu-item {
+  /* 桌面菜单不是按钮：不跟随工作台通用的 button { cursor: pointer } 与 :disabled 的 not-allowed。 */
+  cursor: default;
   display: flex;
   align-items: center;
   gap: 16px;

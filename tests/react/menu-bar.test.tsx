@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { activateEditorKeyboardScope, registerEditorKeyboardScope } from '../../src/react/editor/editor-keyboard-scope.js'
 
 const editor = vi.hoisted(() => {
   const history = { canUndo: true, canRedo: false }
@@ -416,6 +417,8 @@ describe('MenuBar', () => {
       { id: 'host.export', labelKey: 'editor.action.export', group: 'edit', shortcut: { key: 'j', mod: true }, run },
     ])
     const { view } = renderBar({ registry })
+    const disposeOuter = registerEditorKeyboardScope('outer')
+    const disposeInner = registerEditorKeyboardScope('inner')
     // 外层工作台作用域：菜单条属于它。
     view.container.setAttribute('data-canvasforge-workspace-scope', 'outer')
     // 内嵌的蒙版弹窗是另一个作用域：焦点在那边时，外层菜单条必须让开。
@@ -426,14 +429,45 @@ describe('MenuBar', () => {
     view.container.appendChild(inner)
     view.container.tabIndex = -1
 
+    // 内层工作台是当前键盘作用域（provider 后注册）。
     inner.focus()
     expect(document.activeElement).toBe(inner)
+    activateEditorKeyboardScope('inner')
     fireEvent.keyDown(window, { key: 'j', metaKey: true })
     expect(run).not.toHaveBeenCalled()
 
-    // 焦点回到外层作用域后，同一个组合才归本菜单条管。
+    // 焦点与作用域都回到外层后，同一个组合才归本菜单条管。
     view.container.focus()
+    activateEditorKeyboardScope('outer')
     fireEvent.keyDown(window, { key: 'j', metaKey: true })
     expect(run).toHaveBeenCalledTimes(1)
+    disposeInner()
+    disposeOuter()
+  })
+
+  it('tells assistive tech which keys activate an item', () => {
+    // 读屏用户拿不到右侧的快捷键列：aria-keyshortcuts 是唯一通路，用 ARIA 键名而不是 ⌘Z。
+    const { button, item } = renderBar()
+    fireEvent.click(button('edit'))
+    expect(item('edit.undo')?.getAttribute('aria-keyshortcuts')).toBe('Meta+Z')
+  })
+
+  it('opens a menu with Space and stops the canvas from claiming it', () => {
+    // 画布的空格是抓手平移：菜单按钮上的空格必须是"展开菜单"。
+    const { button, popover } = renderBar()
+    const event = fireEvent.keyDown(button('edit'), { key: ' ' })
+    expect(event).toBe(false)
+    expect(popover('edit')).not.toBeNull()
+  })
+
+  it('runs a modifier-less shortcut that the menu advertises', async () => {
+    const run = vi.fn()
+    const registry = createActionRegistry([
+      { id: 'host.rename', labelKey: 'editor.action.export', group: 'edit', shortcut: { key: 'F2' }, run },
+    ])
+    renderBar({ registry })
+    // 没有 mod 的快捷键（F2、Shift+Delete）以前只画在菜单上、按下去没反应。
+    expect(fireEvent.keyDown(window, { key: 'F2' })).toBe(false)
+    await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1))
   })
 });

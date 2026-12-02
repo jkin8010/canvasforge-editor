@@ -65,8 +65,6 @@ export function checkLayerEntry(context: EditorContextValue, layerId: string): L
 export function warpEntryGate(context: EditorContextValue, targetLayerId?: string): LayerEntryGate {
   const layerId = targetLayerId ?? resolveEntryLayerId(context)
   if (layerId === undefined) return { enabled: false, failure: 'noImageLayer' }
-  const failure = checkLayerEntry(context, layerId)
-  if (failure !== undefined) return { enabled: false, layerId, failure }
   /*
    * capabilities 与可选方法是两件事：后端可以声明 'local-warp' 却没实现 localWarp()
    * （ImageProcessor 把两者分开声明）。只查 capability 会让草稿开得出来、应用时

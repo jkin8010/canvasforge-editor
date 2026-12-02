@@ -2,7 +2,7 @@ import type { ActionDescriptor } from './types.js'
 import { createActionRegistry } from './registry.js'
 import type { EditorContextValue } from '../editor/editor-context.js'
 import { resolveSelectionScope } from '../editor/selection-scope.js'
-import { createCropPatches } from '../crop/crop-document.js'
+import { normalizeCropRect } from '../crop/crop-document.js'
 import { canApplyWarp, type WarpSessionStatus } from '../warp/warp-session.js'
 import { hasTextureChange, type TextureSessionStatus } from '../texture/texture-session.js'
 import { warpEntryGate, textureEntryGate, type LayerEntryFailure } from './layer-entry.js'
@@ -15,6 +15,10 @@ const NO_WARP_CHANGE = 'editor.menu.reason.noWarpChange'
 const NO_TEXTURE_CHANGE = 'editor.menu.reason.noTextureChange'
 const NO_IMAGE_LAYER = 'editor.menu.reason.noImageLayer'
 const LAYER_LOCKED = 'editor.menu.reason.layerLocked'
+const LAYER_NO_SOURCE = 'editor.menu.reason.noSourceAsset'
+const LAYER_SVG_SOURCE = 'editor.menu.reason.svgSource'
+const LAYER_NO_DIMENSION = 'editor.menu.reason.noDimension'
+const ACTION_FAILED = 'editor.menu.reason.actionFailed'
 const CROP_IN_PLACE = 'tool.canvasforge.builtin.crop.inPlace'
 const CROP_INVALID = 'tool.canvasforge.builtin.crop.invalid'
 const WARP_UNAVAILABLE = 'editor.menu.reason.warpUnavailable'
@@ -42,19 +46,21 @@ function selectionAvailable(context: EditorContextValue): boolean {
  * 反复点同一项。只有确实没有图片图层时才说"选图层"。
  */
 function entryReasonKey(failure: LayerEntryFailure | undefined, unsupportedKey: string): string {
+  /*
+   * 只有 'unsupported' 才该把责任推给构建（processor 缺能力/方法）。SVG 源、缺尺寸、
+   * 缺源资产都是"这个图层不行"，说成"当前构建不支持"会让用户反复点同一个灰项。
+   */
   if (failure === 'noImageLayer') return NO_IMAGE_LAYER
   if (failure === 'layerLocked') return LAYER_LOCKED
+  if (failure === 'noSourceAsset') return LAYER_NO_SOURCE
+  if (failure === 'svgSource') return LAYER_SVG_SOURCE
+  if (failure === 'noDimension') return LAYER_NO_DIMENSION
   return unsupportedKey
 }
 
 /** 会话里是否已有进行中的草稿（editing/applying）；applied 允许重新进入。 */
 function draftOpen(status: WarpSessionStatus | TextureSessionStatus): boolean {
   return status === 'editing' || status === 'applying'
-}
-
-/** 裁切补丁的失败原因 → 参数栏用的同一批文案。 */
-function cropReasonKey(reason: string | undefined): string {
-  return reason === 'in-place' ? CROP_IN_PLACE : CROP_INVALID
 }
 
 /**
@@ -66,10 +72,23 @@ function cropReasonKey(reason: string | undefined): string {
  */
 function cropRejectionReason(context: EditorContextValue): string | undefined {
   if (context.trimEditing) return TRIM_EDITING
-  if (context.cropFrame === null) return NO_CROP_FRAME
-  const patch = createCropPatches(context.document, context.cropFrame)
-  if (patch.applied) return undefined
-  return cropReasonKey(patch.reason)
+  const frame = context.cropFrame
+  if (frame === null) return NO_CROP_FRAME
+  /*
+   * 只做判定，不建补丁集：createCropPatches 会为每个图层建 transform 补丁并重建 guides，
+   * 而这里一个 render 内会被问两三次（isEnabled + disabledReason + runAction）。
+   * 判定口径与它一致：先规范化，再看是否与整幅画布重合。
+   */
+  try {
+    const canvas = context.document.canvas
+    const rect = normalizeCropRect(frame, { width: canvas.width, height: canvas.height })
+    if (rect === undefined) return CROP_INVALID
+    const inPlace = rect.x === 0 && rect.y === 0 && rect.width === canvas.width && rect.height === canvas.height
+    return inPlace ? CROP_IN_PLACE : undefined
+  } catch {
+    /* 文档缺字段不能让整条菜单栏在 render 期白屏。 */
+    return CROP_INVALID
+  }
 }
 
 /** 变形入口不可用的理由；与 beginWarp() 的实际判定同源。 */
@@ -170,7 +189,11 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       disabledReason: cropRejectionReason,
       run: async (context) => {
         const applied = await context.applyCrop()
-        if (!applied) throw new Error(context.cropNoticeKey ?? NO_CROP_FRAME)
+        /*
+         * 不能读 context.cropNoticeKey：它是 run 之前那次 render 的快照，applyCrop() 通过
+         * setState 写失败原因，快照里永远是旧值。真实原因由参数栏显示，这里只报"没成功"。
+         */
+        if (!applied) throw new Error(ACTION_FAILED)
       },
     },
     {
@@ -194,9 +217,8 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       isEnabled: (context) => warpRejectionReason(context) === undefined,
       disabledReason: warpRejectionReason,
       run: (context) => {
-        if (!context.beginWarp()) {
-          throw new Error(context.warpSession.noticeKey ?? WARP_UNAVAILABLE)
-        }
+        /* beginWarp() 用 setState 写失败原因，读不到；参数栏会把它显示出来。 */
+        if (!context.beginWarp()) throw new Error(ACTION_FAILED)
       },
     },
     {
@@ -211,7 +233,7 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       ),
       run: async (context) => {
         const applied = await context.applyWarp()
-        if (!applied) throw new Error(context.warpSession.noticeKey ?? NO_WARP_DRAFT)
+        if (!applied) throw new Error(ACTION_FAILED)
       },
     },
     {
@@ -243,7 +265,7 @@ export function createBuiltinActions(): readonly ActionDescriptor[] {
       ),
       run: async (context) => {
         const applied = await context.applyTexture()
-        if (!applied) throw new Error(context.textureSession.noticeKey ?? NO_TEXTURE_DRAFT)
+        if (!applied) throw new Error(ACTION_FAILED)
       },
     },
     {

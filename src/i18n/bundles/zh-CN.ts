@@ -256,6 +256,10 @@ cacheManage: {
         trimEditing: '正在编辑 Trim：请改用 Trim 的「应用」或「清除」。',
         noImageLayer: '请先选中一个图片图层。',
         layerLocked: '图层已锁定——请先解锁再改像素。',
+        noSourceAsset: '这个图层没有可重采样的源图。',
+        svgSource: '这个图层是矢量图——请先栅格化，再做变形或贴图。',
+        noDimension: '这个图层还没有像素尺寸——请重新导入后再试。',
+        actionFailed: '操作没有完成——具体原因见参数栏提示。',
         warpUnavailable: '当前构建不支持局部变形（processor 缺少 local-warp 能力）。',
         warpActive: '已经有一个局部变形草稿在进行中。',
         /* 同样用于「取消变形」（含 applying 期间），不能写成"没有草稿可应用"。 */
@@ -1056,6 +1060,7 @@ cacheManage: {
         applyTextureHint: '把一张纹理贴到当前图层并按平面/四角透视调整；应用后写入一笔可撤销的编辑。若要扭曲图片本身，请用「局部网格变形」',
         localWarpHint: '在选择范围内拖动网格控制点；应用后写入一笔可撤销的编辑',
         localWarpUnavailableHint: '当前不支持局部网格变形',
+        applyTextureUnavailableHint: '当前不支持贴图',
         trimApplied: '已裁切透明边界',
         trimInPlace: '无需裁切：图层已处于 Alpha 边界',
         trimEmpty: '图层完全透明，无法裁切',

@@ -50,9 +50,10 @@
   对象字面量查找会命中 `Object.prototype`，`key: 'constructor'` 会把函数源码渲染进菜单。
 - 变形/贴图入口的门禁与图层右键菜单对齐：需要图片图层、processor 具备对应能力、且没有进行中的草稿；
   `applied` 之后允许重新进入；`apply` 改用参数栏同一个「有没有净变化」判定；`beginWarp()` 失败时抛错而不是静默。
-- `image.crop.apply` 改用 `createCropPatches(...).applied` 判定（原地裁切/非法矩形不再亮着），
-  禁用理由改为从补丁的 `reason` 派生（`crop.inPlace` / `crop.invalid`），不再复用 `cropNoticeKey`——
-  后者只在 `applyCrop()` 失败后才写，草稿还在时会说「没有裁切草稿」；并且不再把 Enter 声明成全局快捷键。
+- `image.crop.apply` 的门禁用 `normalizeCropRect` + 原地重合判定（原地裁切/非法矩形不再亮着），
+  禁用理由按矩形派生（`crop.inPlace` / `crop.invalid`），不再复用 `cropNoticeKey`——后者只在 `applyCrop()`
+  失败后才写，草稿还在时会说「没有裁切草稿」；并且不再把 Enter 声明成全局快捷键。此前每次渲染都构造
+  一整套裁切补丁集（遍历全部图层），文档畸形时会在 render 期间抛错、白屏整条菜单栏。
 - `select.deselect` 取消门禁（幂等操作），`select.all/invert` 改用与 `selectionCommands` 同一份
   `resolveSelectionScope` 解析（新增模块），不再自己维护一份更弱的拷贝。
 - 参数栏入口提示不再"粘住"：变形/贴图的失败提示只在两边都没有进行中的草稿时占用参数栏，
@@ -71,12 +72,33 @@
   草稿开得出来、应用时才失败，现在在入口就拒绝；图层右键菜单与动作注册表不再各自维护判定。
 - 快捷键分发不会执行两遍：内建组合由 provider 在捕获阶段 `preventDefault`，菜单栏的冒泡监听因此让开；
   文本录入控件、长按重复、禁用动作都不抢按键；嵌套工作台（Mask 弹窗）有自己的作用域，外层不越界。
-- `crop-options` 的捕获阶段监听只让开菜单栏里的回车/空格，Esc 继续落到「取消裁切/退出 Trim」——
-  此前菜单收起、焦点回到菜单按钮后按 Esc 完全没有反应。
-- 参数栏入口提示互斥：`applied` 也算空闲，`beginWarp` / `beginTexture` 失败时先清掉另一侧的 `noticeKey`，
-  两条提示不会再互相压住或永久占住参数栏。
-- 快捷键提示文字改用 CSS 变量 `--canvasforge-hint`（暗色 `#8a867e`、浅色 `#666666`）：
-  原 `#888` 在白底约 3.5:1，不到 WCAG AA。
+- `crop-options` 的捕获阶段监听让开菜单栏里的回车/空格；Esc 只在**弹层内**让开（先收菜单，裁切框与
+  Trim 草稿都保留），在菜单按钮上仍落到「取消裁切/退出 Trim」——此前菜单收起、焦点回到按钮后按 Esc
+  完全没有反应，而菜单展开时又会误销毁草稿。整个处理还先比对 `isActiveEditorKeyboardScope`，
+  嵌套工作台的裁切栏不会吞掉内层菜单的回车。
+- 参数栏入口提示：`applied` 也算空闲，两条提示是各自独立的兄弟节点（不再要求「另一侧也空闲」，
+  否则会吞掉「变形草稿开着时贴图入口失败」这条），跨会话清理只在对方 `idle`/`applied` 时执行——
+  无条件清会擦掉对方 `applyFailed` 的原因；提示 8 秒后自动清空（`ENTRY_NOTICE_DISMISS_MS`），
+  不再永久占住参数栏。
+- 快捷键提示文字改用 CSS 变量 `--canvasforge-hint`（暗色 `#99958d`、浅色 `#666666`）：
+  原 `#888` 在白底约 3.5:1，不到 WCAG AA；而 `#8a867e` 比 `--canvasforge-muted` 更深，
+  悬停到 `--canvasforge-surface-2` 时只有约 3.9:1。
+- 变形/贴图入口的失败理由逐个具名（`noSourceAsset` / `svgSource` / `noDimension` / `layerLocked`），
+  只有后端确实未实现能力时才用笼统的「构建不支持」：把「SVG 源」也说成「构建不支持」会让人去查后端。
+- 动作 `run` 不再读 `context.noticeKey` / `cropNoticeKey` 报错（那是 run 之前那次 render 的快照，永远是旧值），
+  失败一律抛 `actionFailed`，真实原因由参数栏显示；`beginWarp()` 返回 false 时也不再静默。
+- 文本录入判定抽到 `src/react/editor/text-entry.ts`（`isTextEntryTarget` / `isEditableTarget`），
+  provider、菜单栏快捷键分发共用一份：原先两处各写一份，菜单栏漏了 `number` / `password`。
+- 快捷键分发不再要求必须带修饰键：`F2`、`Shift+Delete` 这类写在菜单上的组合此前只显示、按不动；
+  并修好两处误判——mac 上 `⌥` 会把 `event.key` 改写成 `Ω`（现按 `event.code` 比较物理键位），
+  以及 `mod` 命中时拒绝另一平台修饰键（`⌃⌘Z` 不再被当成 `⌘Z` 执行）。
+- 菜单项补 `aria-keyshortcuts`（ARIA 键名，`formatAriaShortcut`）：读屏用户此前拿不到快捷键信息。
+- 菜单按钮上的回车/空格改为由 bar 显式处理并 `stopPropagation`：否则画布的空格平移会抢键，
+  原生 `click` 还会二次触发。
+- 快捷键分发的作用域守卫改用 `isActiveEditorKeyboardScope`（此前只看 DOM 焦点）：蒙版弹窗的
+  Save/Discard 挂在外层 DOM 上，焦点在 body 时会误派发；两个工作台都无焦点时也不会各执行一次。
+- 菜单按钮 `:hover` / `[aria-expanded]` 选择器提到 (0,4,0)：通用 `button:hover:not(:disabled)` 是 (0,3,1)，
+  原先浅色主题下悬停会变成深底浅字（约 1.3:1）；菜单项补 `cursor: default`（桌面菜单不是按钮）。
 
 ### Docs
 

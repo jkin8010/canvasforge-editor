@@ -7,7 +7,7 @@ export {
   runAction,
 } from './registry.js'
 export type { ActionRegistryListener } from './registry.js'
-export { detectShortcutPlatform, formatShortcut, matchesShortcut } from './shortcut.js'
+export { detectShortcutPlatform, formatAriaShortcut, formatShortcut, matchesShortcut } from './shortcut.js'
 export type { ShortcutPlatform } from './shortcut.js'
 export {
   checkLayerEntry,

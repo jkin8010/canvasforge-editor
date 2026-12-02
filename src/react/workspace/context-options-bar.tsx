@@ -46,7 +46,9 @@ import { resolveFillSelectionSnapshot, resolveFillSelectionSnapshotFromCoverage,
 import { documentSelectionAssetId } from '../selection/selection-document-space.js'
 import { coverageToPngDataUrl } from '../selection/selection-overlay-geometry.js'
 import { WarpOptionsBar } from '../warp/warp-options-bar.js'
+import type { WarpSessionStatus } from '../warp/warp-session.js'
 import { TextureOptionsBar } from '../texture/texture-options-bar.js'
+import type { TextureSessionStatus } from '../texture/texture-session.js'
 
 interface ContextOptionsBarProps {
   activeTool: ToolPresentationDefinition | null
@@ -84,7 +86,7 @@ function RedoIcon(): React.ReactNode {
  * 入口失败提示（noticeKey）只在没有草稿时占用参数栏：提示不会被自动清掉，
  * 若不要求"两边都空闲"，一次旧失败会永久压住之后打开的参数栏。
  */
-function isSessionIdle(status: string): boolean {
+function isSessionIdle(status: WarpSessionStatus | TextureSessionStatus): boolean {
   return status === 'idle' || status === 'applied'
 }
 
@@ -106,6 +108,73 @@ export function ContextOptionsBar({
   const OptionsComponent = activeTool?.optionsComponent as
     | ComponentType<ToolOptionsProps>
     | undefined
+  /**
+   * 参数栏正文：贴图草稿 → 变形草稿 → 工具选项 → 兜底。
+   *
+   * 用早返回而不是嵌套三元：这条链原来有四层，任何一层条件写错都只表现为"参数栏空白"，
+   * 而且入口提示曾经被塞进同一条链里，导致另一侧有草稿时提示无处显示。
+   */
+  const renderSessionContent = (): React.ReactNode => {
+    if (!isSessionIdle(editor.textureSession.status)) {
+      return (
+        <TextureOptionsBar
+          state={editor.textureSession}
+          onChangeProjection={(projection) => editor.dispatchTexture({ type: 'setProjection', projection })}
+          onChangePlane={(patch) => {
+            const plane = editor.textureSession.draft?.plane
+            if (!plane) return
+            editor.dispatchTexture({
+              type: 'setPlane',
+              plane: {
+                offset: patch.offset ?? plane.offset,
+                scale: patch.scale ?? plane.scale,
+                rotation: patch.rotation ?? plane.rotation,
+              },
+            })
+          }}
+          onChangeOpacity={(opacity) => editor.dispatchTexture({ type: 'setOpacity', opacity })}
+          onChangeBlendMode={(blendMode) => editor.dispatchTexture({ type: 'setBlendMode', blendMode })}
+          maskOptions={editor.textureMaskOptions}
+          onChangeMask={(maskAssetId) => editor.dispatchTexture({ type: 'setMaskAsset', maskAssetId })}
+          onReset={() => editor.dispatchTexture({ type: 'reset' })}
+          onApply={() => { void editor.applyTexture() }}
+          onCancel={() => editor.cancelTexture()}
+        />
+      )
+    }
+    if (!isSessionIdle(editor.warpSession.status)) {
+      return (
+        <WarpOptionsBar
+          state={editor.warpSession}
+          selectedControlId={editor.warpControlId}
+          onChangeGridSize={(columns, rows) => editor.dispatchWarp({ type: 'setGridSize', columns, rows })}
+          onChangeQuality={(previewQuality, renderQuality) => editor.dispatchWarp({ type: 'setQuality', previewQuality, renderQuality })}
+          onMoveSelectedControl={(position) => {
+            if (editor.warpControlId) {
+              editor.dispatchWarp({ type: 'moveControlPoint', pointId: editor.warpControlId, position })
+            }
+          }}
+          onResetGrid={() => editor.dispatchWarp({ type: 'resetGrid' })}
+          // AI 候选默认**不显示**：当前实现基于分割掩码，无法提供曲面信息，
+          // 实测效果不稳定，已按用户要求隐藏。加 `?warp-candidate=1` 可恢复用于开发。
+          {...(warpCandidateEnabled ? { onProposeCandidate: () => { void editor.proposeWarpCandidate() } } : {})}
+          candidateBusy={editor.warpCandidateBusy}
+          onAcceptCandidate={() => editor.dispatchWarp({ type: 'acceptCandidate' })}
+          onRejectCandidate={() => editor.dispatchWarp({ type: 'setCandidate', candidate: null })}
+          onApply={() => { void editor.applyWarp() }}
+          onCancel={() => editor.cancelWarp()}
+        />
+      )
+    }
+    if (activeTool && OptionsComponent) return <OptionsComponent toolId={activeTool.toolId} />
+    return (
+      <span className="canvasforge-context-options-text">
+        {activeTool
+          ? (activeTool.labelKey ? t(activeTool.labelKey) : activeTool.label)
+          : t('editor.contextOptions.noTool')}
+      </span>
+    )
+  }
 
   // E2-EXPORT-01：文档离屏 PNG 导出（合成走 composeDocumentImage，最终编码走 Rust/WASM）。
   const [exporting, setExporting] = useState(false)
@@ -1244,77 +1313,25 @@ export function ContextOptionsBar({
       >
         <div className="canvasforge-context-options-content" ref={contentRef}>
           {/*
-            TEX-01：贴图进入失败时（例如源图层是 SVG、或选中图层不可贴图），
-            会话状态仍是 idle，但 `noticeKey` 有值。此前这种提示**没有任何地方渲染**，
-            用户点完菜单只看到"没反应"——这正是"找不到入口"的主要成因。
+            TEX-01 / WRP：入口失败时会话仍是 idle，只留下一个 noticeKey——没有这一行，
+            用户点完菜单只看到"没反应"。
           */}
           {/*
-            同贴图：局部变形进入失败时状态仍是 idle，noticeKey 有值——没有这一行菜单点完毫无反馈。
-            但提示会一直留着（reducer 只在 begin/cancel/applied 清它），所以这里必须要求
-            两个会话都没有进行中的草稿：否则一次旧失败会永久压住贴图/变形的参数栏。
+            提示与正文**并列**渲染，不是二选一：另一侧正开着草稿时（例如变形草稿期间贴图入口失败）
+            也要把原因说出来，否则那条路径又退回"点了没反应"。提示由 provider 在 8 秒后自动清掉，
+            不会再永久占住参数栏。
           */}
-          {isSessionIdle(editor.warpSession.status) && isSessionIdle(editor.textureSession.status) && editor.warpSession.noticeKey ? (
+          {isSessionIdle(editor.warpSession.status) && editor.warpSession.noticeKey ? (
             <span className="canvasforge-selection-options-error" role="alert" data-canvasforge-warp-entry-error>
               {t(editor.warpSession.noticeKey)}
             </span>
-          ) : isSessionIdle(editor.textureSession.status) && isSessionIdle(editor.warpSession.status) && editor.textureSession.noticeKey ? (
+          ) : null}
+          {isSessionIdle(editor.textureSession.status) && editor.textureSession.noticeKey ? (
             <span className="canvasforge-selection-options-error" role="alert" data-canvasforge-texture-entry-error>
               {t(editor.textureSession.noticeKey)}
             </span>
-          ) : !isSessionIdle(editor.textureSession.status) ? (
-            <TextureOptionsBar
-              state={editor.textureSession}
-              onChangeProjection={(projection) => editor.dispatchTexture({ type: 'setProjection', projection })}
-              onChangePlane={(patch) => {
-                const plane = editor.textureSession.draft?.plane
-                if (!plane) return
-                editor.dispatchTexture({
-                  type: 'setPlane',
-                  plane: {
-                    offset: patch.offset ?? plane.offset,
-                    scale: patch.scale ?? plane.scale,
-                    rotation: patch.rotation ?? plane.rotation,
-                  },
-                })
-              }}
-              onChangeOpacity={(opacity) => editor.dispatchTexture({ type: 'setOpacity', opacity })}
-              onChangeBlendMode={(blendMode) => editor.dispatchTexture({ type: 'setBlendMode', blendMode })}
-              maskOptions={editor.textureMaskOptions}
-              onChangeMask={(maskAssetId) => editor.dispatchTexture({ type: 'setMaskAsset', maskAssetId })}
-              onReset={() => editor.dispatchTexture({ type: 'reset' })}
-              onApply={() => { void editor.applyTexture() }}
-              onCancel={() => editor.cancelTexture()}
-            />
-          ) : !isSessionIdle(editor.warpSession.status) ? (
-            <WarpOptionsBar
-              state={editor.warpSession}
-              selectedControlId={editor.warpControlId}
-              onChangeGridSize={(columns, rows) => editor.dispatchWarp({ type: 'setGridSize', columns, rows })}
-              onChangeQuality={(previewQuality, renderQuality) => editor.dispatchWarp({ type: 'setQuality', previewQuality, renderQuality })}
-              onMoveSelectedControl={(position) => {
-                if (editor.warpControlId) {
-                  editor.dispatchWarp({ type: 'moveControlPoint', pointId: editor.warpControlId, position })
-                }
-              }}
-              onResetGrid={() => editor.dispatchWarp({ type: 'resetGrid' })}
-              // AI 候选默认**不显示**：当前实现基于分割掩码，无法提供曲面信息，
-              // 实测效果不稳定，已按用户要求隐藏。加 `?warp-candidate=1` 可恢复用于开发。
-              {...(warpCandidateEnabled ? { onProposeCandidate: () => { void editor.proposeWarpCandidate() } } : {})}
-              candidateBusy={editor.warpCandidateBusy}
-              onAcceptCandidate={() => editor.dispatchWarp({ type: 'acceptCandidate' })}
-              onRejectCandidate={() => editor.dispatchWarp({ type: 'setCandidate', candidate: null })}
-              onApply={() => { void editor.applyWarp() }}
-              onCancel={() => editor.cancelWarp()}
-            />
-          ) : activeTool && OptionsComponent ? (
-            <OptionsComponent toolId={activeTool.toolId} />
-          ) : (
-            <span className="canvasforge-context-options-text">
-              {activeTool
-                ? (activeTool.labelKey ? t(activeTool.labelKey) : activeTool.label)
-                : t('editor.contextOptions.noTool')}
-            </span>
-          )}
+          ) : null}
+          {renderSessionContent()}
         </div>
         {thumb && (
           <div

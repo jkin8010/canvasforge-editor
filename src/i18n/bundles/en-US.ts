@@ -257,6 +257,11 @@ cacheManage: {
         trimEditing: 'Trim editing is active — use the Trim apply or clear action instead.',
         noImageLayer: 'Select an image layer first.',
         layerLocked: 'This layer is locked — unlock it before editing pixels.',
+        noSourceAsset: 'This layer has no source image to resample.',
+        svgSource: 'This layer is vector art — rasterize it before warping or texturing it.',
+        noDimension: 'This layer has no pixel size yet — re-import it, then try again.',
+        /* 失败原因写在会话状态里（run 拿到的是旧快照），所以这里只指向参数栏。 */
+        actionFailed: 'The action did not complete — the reason is shown in the options bar.',
         warpUnavailable: 'Local warp is unavailable in this build (the processor lacks the local-warp capability).',
         warpActive: 'A local warp draft is already open.',
         /* 这个 key 也用在「取消变形」上（含 applying 期间），所以不能说"没有草稿可应用"。 */
@@ -1069,6 +1074,7 @@ cacheManage: {
         applyTextureHint: 'Map a texture onto this layer with plane or four-corner perspective; applying records one undoable edit. To distort the image itself, use Local grid warp',
         localWarpHint: 'Drag the grid control points, then apply to record one undoable edit',
         localWarpUnavailableHint: 'Local grid warp is not supported',
+        applyTextureUnavailableHint: 'Texture mapping is not supported',
         trimApplied: 'Trimmed transparent border',
         trimInPlace: 'Nothing to trim: layer is already at its alpha bounds',
         trimEmpty: 'Layer is fully transparent; nothing to trim',

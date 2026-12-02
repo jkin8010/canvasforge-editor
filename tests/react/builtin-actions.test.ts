@@ -154,6 +154,57 @@ describe('builtin action guards', () => {
     // 取消选择是幂等的：provider 的 Cmd/Ctrl+D 与 Masks 面板都不置灰。
     expect(enabled('select.deselect', context({ editTarget: { layerId: 'a', kind: 'mask' } }))).toBe(true)
   })
+
+  it('names the failing precondition instead of blaming the build', () => {
+    // 入口提示要说得清"为什么不能进"：笼统一句"构建不支持"会让用户去查后端。
+    const capable = {
+      capabilities: new Set(['local-warp', 'texture-composite']),
+      localWarp: () => undefined,
+      textureComposite: () => undefined,
+    }
+    const doc = (patch: Record<string, unknown>) => ({
+      id: 'doc',
+      metadata: { revision: 1 },
+      canvas: { width: 8, height: 8 },
+      layers: { a: { id: 'a', type: 'image', assetId: 'src' } },
+      assets: { src: { width: 8, height: 8 } },
+      ...patch,
+    })
+    const reasonOf = (patch: Record<string, unknown>) =>
+      action('layer.warp.begin').disabledReason?.(context({ document: doc(patch), processor: capable, selection: ['a'] }) as unknown as EditorContextValue)
+
+    expect(reasonOf({ layers: { a: { id: 'a', type: 'image', assetId: 'src', locked: true } } }))
+      .toBe('editor.menu.reason.layerLocked')
+    expect(reasonOf({ assets: {} })).toBe('editor.menu.reason.noSourceAsset')
+    expect(reasonOf({ assets: { src: { width: 8, height: 8, mimeType: 'image/svg+xml' } } }))
+      .toBe('editor.menu.reason.svgSource')
+    expect(reasonOf({ assets: { src: {} } })).toBe('editor.menu.reason.noDimension')
+    // 真没问题时不能编理由。
+    expect(reasonOf({})).toBeUndefined()
+  })
+
+  it('derives the crop reason from the rect instead of building patches', () => {
+    // 原地裁切与非法矩形都不是"没画框"：理由要说清是哪一种。
+    const inPlace = { x: 0, y: 0, width: 8, height: 8 }
+    expect(action('image.crop.apply').disabledReason?.(context({ cropFrame: inPlace }) as unknown as EditorContextValue))
+      .toBe('tool.canvasforge.builtin.crop.inPlace')
+    const invalid = { x: 0, y: 0, width: 0, height: 4 }
+    expect(action('image.crop.apply').disabledReason?.(context({ cropFrame: invalid }) as unknown as EditorContextValue))
+      .toBe('tool.canvasforge.builtin.crop.invalid')
+    // 没有裁切框时仍然是"先画框"，不能被 rect 判定吞掉。
+    expect(action('image.crop.apply').disabledReason?.(context() as unknown as EditorContextValue))
+      .toBe('editor.menu.reason.noCropFrame')
+  })
+
+  it('reports a failed apply as a generic failure, not the stale notice', async () => {
+    // cropNoticeKey 是 run 之前那次 render 的快照：用它报错会永远显示上一条原因。
+    const stale = context({
+      cropFrame: { x: 1, y: 1, width: 4, height: 4 },
+      cropNoticeKey: 'tool.canvasforge.builtin.crop.invalid',
+    }) as unknown as Record<string, unknown>
+    const run = action('image.crop.apply').run({ ...stale, applyCrop: async () => false } as unknown as EditorContextValue)
+    await expect(run).rejects.toThrow('editor.menu.reason.actionFailed')
+  })
 })
 
 

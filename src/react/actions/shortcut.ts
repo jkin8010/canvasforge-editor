@@ -83,18 +83,74 @@ export function formatShortcut(shortcut: ActionShortcut, platform: ShortcutPlatf
  */
 export function matchesShortcut(
   shortcut: ActionShortcut,
-  event: { readonly key: string; readonly metaKey: boolean; readonly ctrlKey: boolean; readonly shiftKey: boolean; readonly altKey: boolean },
+  event: {
+    readonly key: string
+    readonly metaKey: boolean
+    readonly ctrlKey: boolean
+    readonly shiftKey: boolean
+    readonly altKey: boolean
+    readonly code?: string
+  },
   platform: ShortcutPlatform,
 ): boolean {
   const modPressed = platform === 'mac' ? event.metaKey : event.ctrlKey
   if (shortcut.mod === true) {
     if (!modPressed) return false
+    /* 另一平台的修饰键不参与：mac 上 Ctrl+⌘Z 仍是 ⌘Z 的另一种按法，不能让同一条动作有两种语义。 */
+    if (platform === 'mac' ? event.ctrlKey : event.metaKey) return false
   } else if (event.metaKey || event.ctrlKey) {
     return false
   }
   if ((shortcut.shift === true) !== event.shiftKey) return false
   if ((shortcut.alt === true) !== event.altKey) return false
   const expected = shortcut.key
-  if (expected.length === 1) return event.key.toLowerCase() === expected.toLowerCase()
+  if (expected.length === 1) {
+    if (event.key.toLowerCase() === expected.toLowerCase()) return true
+    /*
+     * macOS 上 ⌥ 会改写 event.key（⌥Z 给出 'Ω'，⌥⌘I 给出 'ˆ'），只比 key 会让
+     * "菜单写着 ⌥⌘Z、按下去没反应"。带 alt 时退回物理键位 event.code。
+     */
+    if (shortcut.alt === true && event.code !== undefined) return physicalCode(expected) === event.code
+    return false
+  }
   return event.key === expected
+}
+
+/** 单字符键对应的物理键位（KeyboardEvent.code），只在 alt 改写 key 时兜底。 */
+function physicalCode(key: string): string | undefined {
+  if (/^[a-z]$/i.test(key)) return 'Key' + key.toUpperCase()
+  if (/^[0-9]$/.test(key)) return 'Digit' + key
+  return PHYSICAL_CODES.get(key)
+}
+
+const PHYSICAL_CODES = new Map<string, string>([
+  [' ', 'Space'],
+  ['-', 'Minus'],
+  ['=', 'Equal'],
+  ['/', 'Slash'],
+  ['.', 'Period'],
+  [',', 'Comma'],
+  [';', 'Semicolon'],
+  ["'", 'Quote'],
+  ['[', 'BracketLeft'],
+  [']', 'BracketRight'],
+  ['\\', 'Backslash'],
+  ['`', 'Backquote'],
+])
+/**
+ * 同一条快捷键的 ARIA 写法，用于 `aria-keyshortcuts`。
+ *
+ * AT 只认 KeyEvent 的键名（`Meta` / `Control` / `Shift` / `Alt` + `Z`），不认菜单上显示的
+ * `⇧⌘Z`。两种写法必须来自同一份描述符，否则读屏用户听到的键和画面上写的会分叉。
+ */
+export function formatAriaShortcut(shortcut: ActionShortcut, platform: ShortcutPlatform): string {
+  const parts: string[] = []
+  if (shortcut.mod === true) parts.push(platform === 'mac' ? 'Meta' : 'Control')
+  if (shortcut.alt === true) parts.push('Alt')
+  if (shortcut.shift === true) parts.push('Shift')
+  const raw = shortcut.key
+  if (raw === ' ') parts.push('Space')
+  else if (raw.length === 1) parts.push(raw.toUpperCase())
+  else parts.push(raw)
+  return parts.join('+')
 }

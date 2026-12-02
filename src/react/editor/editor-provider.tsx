@@ -22,6 +22,10 @@ import type { HistoryState } from '../../core/commands/types.js'
 import { EditorContext, type DrawingStyleSettings, type EditorContextValue, type MaskBrushSettings, type ProcessorResultTarget, type SelectionDraftActions } from './editor-context.js'
 import { useEditorSession } from '../session/editor-session-context.js'
 import { isActiveEditorKeyboardScope, registerEditorKeyboardScope } from './editor-keyboard-scope.js'
+import { isEditableTarget, isTextEntryTarget } from './text-entry.js'
+
+/** 入口提示自动消失的时长：用户已经看到过，不该永久占住参数栏。 */
+const ENTRY_NOTICE_DISMISS_MS = 8000
 import { isResizeModeShortcut, nextResizeMode } from './resize-mode-shortcut.js'
 import { ResizeModeToast, type ResizeModeNotice } from '../workspace/resize-mode-toast.js'
 import { DEFAULT_RESIZE_MODE, type ResizeMode } from '../../engine/types.js'
@@ -380,6 +384,29 @@ export function EditorProvider({
     return [{ assetId: maskAssetId, label: `${layer?.name ?? layerId} · mask` }]
   }, [document, textureState.draft?.layerId])
   // TEX-01：贴图预览需要已解码的纹理图片；按当前草稿的纹理资产加载一次。
+  /*
+   * 入口提示是瞬时反馈：reducer 不会自己清 noticeKey，一条旧失败会一直挂在参数栏上。
+   * 8 秒后自动清掉——它只在用户刚点完菜单的那几秒有意义，之后留着只会压住别的信息。
+   * 用 status 无关的清理：applyFailed 也写 noticeKey，同样属于"看过就该散"的提示。
+   */
+  const warpNoticeKey = warpState.noticeKey
+  useEffect(() => {
+    if (warpNoticeKey === null || warpNoticeKey === undefined) return
+    const timer = setTimeout(() => {
+      setWarpState((state) => warpSessionReducer(state, { type: 'notice', noticeKey: null }))
+    }, ENTRY_NOTICE_DISMISS_MS)
+    return () => clearTimeout(timer)
+  }, [warpNoticeKey])
+
+  const textureNoticeKey = textureState.noticeKey
+  useEffect(() => {
+    if (textureNoticeKey === null || textureNoticeKey === undefined) return
+    const timer = setTimeout(() => {
+      setTextureState((state) => textureSessionReducer(state, { type: 'notice', noticeKey: null }))
+    }, ENTRY_NOTICE_DISMISS_MS)
+    return () => clearTimeout(timer)
+  }, [textureNoticeKey])
+
   const [texturePreviewImage, setTexturePreviewImage] = useState<HTMLImageElement | null>(null)
   /**
    * WARP-02：变形预览用的**源图层图片**。
@@ -983,7 +1010,7 @@ export function EditorProvider({
         // mask editor never changes the main workspace mode (or vice versa).
         e.preventDefault()
         engine?.setResizeMode?.(nextResizeMode(resizeModeRef.current))
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !isTextInput(e.target) && !isLassoDraftKeyboardActive()) {
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && !isEditableTarget(e.target) && !isLassoDraftKeyboardActive()) {
         e.preventDefault()
         void deleteSelection()
       }
@@ -1221,7 +1248,12 @@ export function EditorProvider({
        * 新失败必须先清掉另一侧的提示，否则「最新一次失败」可能被一条更老的提示盖住，
        * 用户看到的理由与刚才点的菜单项对不上。
        */
-      setTextureState((state) => textureSessionReducer(state, { type: 'notice', noticeKey: null }))
+      /* 只清「入口提示」：另一侧若正开着草稿，它的 noticeKey 可能是 applyFailed 的原因。 */
+            setTextureState((state) => (
+        state.status === 'idle' || state.status === 'applied'
+          ? textureSessionReducer(state, { type: 'notice', noticeKey: null })
+          : state
+      ))
       setWarpState((state) => warpSessionReducer(state, {
         type: 'notice',
         noticeKey: reasonKey[entry.reason] ?? 'editor.warp.notice.failed',
@@ -1306,7 +1338,11 @@ export function EditorProvider({
     const candidateIds = [editTarget?.layerId, ...selection].filter((id): id is string => typeof id === 'string')
     const layerId = candidateIds.find((id) => current.layers[id]?.type === 'image')
     if (!layerId) {
-      setWarpState((state) => warpSessionReducer(state, { type: 'notice', noticeKey: null }))
+      setWarpState((state) => (
+        state.status === 'idle' || state.status === 'applied'
+          ? warpSessionReducer(state, { type: 'notice', noticeKey: null })
+          : state
+      ))
       setTextureState((state) => textureSessionReducer(state, { type: 'notice', noticeKey: 'editor.texture.notice.noLayer' }))
       return false
     }
@@ -1314,7 +1350,11 @@ export function EditorProvider({
     const width = asset?.width ?? 0
     const height = asset?.height ?? 0
     if (!(width > 0 && height > 0)) {
-      setWarpState((state) => warpSessionReducer(state, { type: 'notice', noticeKey: null }))
+      setWarpState((state) => (
+        state.status === 'idle' || state.status === 'applied'
+          ? warpSessionReducer(state, { type: 'notice', noticeKey: null })
+          : state
+      ))
       setTextureState((state) => textureSessionReducer(state, { type: 'notice', noticeKey: 'editor.texture.notice.failed' }))
       return false
     }
@@ -1333,7 +1373,11 @@ export function EditorProvider({
         svgSource: 'editor.texture.notice.svgSource',
         missingDimension: 'editor.texture.notice.failed',
       }
-      setWarpState((state) => warpSessionReducer(state, { type: 'notice', noticeKey: null }))
+      setWarpState((state) => (
+        state.status === 'idle' || state.status === 'applied'
+          ? warpSessionReducer(state, { type: 'notice', noticeKey: null })
+          : state
+      ))
       setTextureState((state) => textureSessionReducer(state, {
         type: 'notice',
         noticeKey: reasonKey[entry.reason] ?? 'editor.texture.notice.failed',
@@ -1890,18 +1934,11 @@ export function EditorProvider({
     // FIX-SHORTCUT：只有"文本录入类"控件才豁免；`<select>`/checkbox/range 等非文本控件
     // 不吞快捷键。用户切完场景/泊位后焦点常在 select 上——旧实现直接 return，
     // 导致 Cmd+D 被浏览器抢成"添加收藏"、Cmd+A 变成页面全选（看起来无反应）。
-    const isTextEntry = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false
-      if (target.isContentEditable || target.tagName === 'TEXTAREA') return true
-      if (target.tagName !== 'INPUT') return false
-      const type = (target as HTMLInputElement).type
-      return type === '' || /^(text|search|email|number|password|url|tel)$/.test(type)
-    }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (!isActiveEditorKeyboardScope(keyboardScopeId)) return
       if (!(event.metaKey || event.ctrlKey) || event.altKey) return
       const key = event.key.toLowerCase()
-      if (isTextEntry(event.target)) {
+      if (isTextEntryTarget(event.target)) {
         // 文本录入中不劫持 A/I；但必须拦住 Cmd/Ctrl+D 的浏览器"添加收藏"。
         if (!event.shiftKey && key === 'd') event.preventDefault()
         return
@@ -2079,13 +2116,7 @@ function cancelScheduledFrame(frame: number): void {
   else globalThis.clearTimeout(frame)
 }
 
-function isTextInput(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false
-  return target.isContentEditable
-    || target.tagName === 'INPUT'
-    || target.tagName === 'TEXTAREA'
-    || target.tagName === 'SELECT'
-}
+
 
 /**
  * 历史标签的 i18n 取值：Provider 之外（旧测试/宿主未包 I18nProvider）退回英文常量，

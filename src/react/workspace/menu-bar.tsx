@@ -2,10 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import { useI18n } from '../../i18n/index.js'
 import { useEditor } from '../editor/editor-context.js'
+import { isActiveEditorKeyboardScope } from '../editor/editor-keyboard-scope.js'
+import { isTextEntryTarget } from '../editor/text-entry.js'
 import {
   createActionRegistry,
   createBuiltinActions,
   detectShortcutPlatform,
+  formatAriaShortcut,
   formatShortcut,
   isActionChecked,
   isActionEnabled,
@@ -166,23 +169,27 @@ export function MenuBar({
    * data-canvasforge-workspace-scope，焦点在那边时本监听必须让开，否则会去改外层文档。
    */
   useEffect(() => {
-    const isTextEntry = (target: EventTarget | null): boolean => {
-      if (!(target instanceof HTMLElement)) return false
-      if (target.isContentEditable || target.tagName === 'TEXTAREA') return true
-      if (target.tagName !== 'INPUT') return false
-      const type = (target as HTMLInputElement).type
-      return type === '' || /^(text|search|email|url|tel)$/.test(type)
-    }
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.repeat) return
-      if (!event.metaKey && !event.ctrlKey && !event.altKey) return
-      if (isTextEntry(event.target)) return
-      const ownScope = barRef.current?.closest('[data-canvasforge-workspace-scope]') ?? null
+      if (isTextEntryTarget(event.target)) return
+      /*
+       * 作用域判定以 provider 的键盘作用域栈为准（isActiveEditorKeyboardScope）：
+       * 只看 DOM 焦点会漏两种情形——嵌套工作台的前台焦点可能落在它的弹窗外壳（属于外层 DOM）
+       * 或 body 上，外层菜单条就会替内层文档执行动作；两个工作台都没焦点时两份监听还会都放行。
+       * DOM 比较保留为额外的限制（同一作用域内的不同子树仍要自己管自己）。
+       */
+      const ownScopeElement = barRef.current?.closest('[data-canvasforge-workspace-scope]') ?? null
+      const ownScopeId = ownScopeElement?.getAttribute('data-canvasforge-workspace-scope') ?? null
+      if (ownScopeId !== null && !isActiveEditorKeyboardScope(ownScopeId)) return
       const active = document.activeElement
-      if (ownScope !== null && active instanceof Element) {
+      if (ownScopeElement !== null && active instanceof Element) {
         const activeScope = active.closest('[data-canvasforge-workspace-scope]')
-        if (activeScope !== null && activeScope !== ownScope) return
+        if (activeScope !== null && activeScope !== ownScopeElement) return
       }
+      /*
+       * 不预设"必须带修饰键"：ActionShortcut 里 mod 是可选的，fmt 也照样渲染 Shift+Del / F2。
+       * 这里只管"描述符能命中就执行"，否则菜单上写着、按下去没反应——正是本监听要消灭的那类分叉。
+       */
       const descriptor = registry.list().find((action) => (
         action.shortcut !== undefined && matchesShortcut(action.shortcut, event, shortcutPlatform)
       ))
@@ -208,6 +215,21 @@ export function MenuBar({
     if (event.key === 'Escape' && openMenuId !== null) {
       event.preventDefault()
       closeMenu(openMenuId)
+      return
+    }
+    /*
+     * 回车/空格必须显式处理：画布的空格平移监听挂在自己的容器上，会 preventDefault，
+     * 原生 keyup 的 click 就永远不会发生——菜单按钮因此"空格没反应"。
+     * 这里自己开合并 stopPropagation，免得空格同时把画布切进平移模式。
+     */
+    if (event.key === 'Enter' || event.key === ' ') {
+      const source = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-canvasforge-menu-button]')
+      const id = source?.dataset.canvasforgeMenuButton
+      if (id === undefined) return
+      event.preventDefault()
+      event.stopPropagation()
+      setFocusMenuId(id)
+      setOpenMenuId(openMenuId === id ? null : id)
       return
     }
     /*
@@ -407,6 +429,8 @@ export function MenuBar({
                       aria-checked={selectable ? checked : undefined}
                       className="canvasforge-menu-item"
                       data-canvasforge-menu-action={item.id}
+                      /* AT 只认 ARIA 键名（Meta+Z），不认画面上的 ⇧⌘Z。 */
+                      aria-keyshortcuts={descriptor?.shortcut === undefined ? undefined : formatAriaShortcut(descriptor.shortcut, shortcutPlatform)}
                       disabled={!enabled}
                       title={reason}
                       /* 原生 disabled 的按钮在部分 AT 里读不到 title：把理由并进可访问名。 */

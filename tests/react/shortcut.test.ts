@@ -1,7 +1,7 @@
 // 0.3.0-alpha：快捷键文本格式化与平台探测。
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { detectShortcutPlatform, formatShortcut, matchesShortcut } from '../../src/react/actions/shortcut.js'
+import { detectShortcutPlatform, formatAriaShortcut, formatShortcut, matchesShortcut } from '../../src/react/actions/shortcut.js'
 
 /** 只给 matchesShortcut 需要的字段，其余按"没按"处理。 */
 function key(overrides: Partial<{ key: string; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }> = {}) {
@@ -104,5 +104,29 @@ describe('matchesShortcut', () => {
     expect(matchesShortcut({ key: 'Enter' }, key({ key: 'Enter' }), 'other')).toBe(true)
     expect(matchesShortcut({ key: 'Enter' }, key({ key: 'enter' }), 'other')).toBe(false)
     expect(matchesShortcut({ key: ' ' }, key({ key: ' ' }), 'other')).toBe(true)
+  })
+
+  it('falls back to the physical key when Alt rewrites the character', () => {
+    // mac 上 ⌥Z 的 event.key 是 'Ω'：只比 key 的话 ⌥⌘Z 永远按不到。
+    const optionZ = { ...key({ metaKey: true, altKey: true }), key: 'Ω', code: 'KeyZ' }
+    expect(matchesShortcut({ key: 'z', mod: true, alt: true }, optionZ, 'mac')).toBe(true)
+    expect(matchesShortcut({ key: 'z', mod: true, alt: true }, { ...optionZ, code: 'KeyY' }, 'mac')).toBe(false)
+  })
+
+  it('rejects the other platform modifier riding along', () => {
+    // ⌃⌘Z 是系统级重做：当作 ⌘Z 执行会撤销用户没预期的东西。
+    expect(matchesShortcut({ key: 'z', mod: true }, key({ metaKey: true, ctrlKey: true }), 'mac')).toBe(false)
+    expect(matchesShortcut({ key: 'z', mod: true }, key({ metaKey: true, ctrlKey: true }), 'other')).toBe(false)
+  })
+})
+
+describe('formatAriaShortcut', () => {
+  it('uses ARIA key names, not the visual glyphs', () => {
+    // aria-keyshortcuts 只认 DOM 键名：'⌘Z' 读屏念不出来。
+    expect(formatAriaShortcut({ key: 'z', mod: true }, 'mac')).toBe('Meta+Z')
+    expect(formatAriaShortcut({ key: 'z', mod: true, shift: true }, 'mac')).toBe('Meta+Shift+Z')
+    expect(formatAriaShortcut({ key: 'z', mod: true }, 'other')).toBe('Control+Z')
+    expect(formatAriaShortcut({ key: ' ', mod: true }, 'mac')).toBe('Meta+Space')
+    expect(formatAriaShortcut({ key: 'Enter' }, 'other')).toBe('Enter')
   })
 })
