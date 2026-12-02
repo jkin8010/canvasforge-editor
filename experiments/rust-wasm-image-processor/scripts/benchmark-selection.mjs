@@ -100,11 +100,17 @@ let generated
 try {
   generated = await import('../generated/rust_wasm_processor.js')
 } catch (error) {
-  console.error('generated/ 产物缺失：先运行 node experiments/rust-wasm-image-processor/scripts/build-wasm.mjs')
+  console.error('generated/ artifacts are missing — run node experiments/rust-wasm-image-processor/scripts/build-wasm.mjs first')
   throw error
 }
 const { WasmFacade, initSync } = generated
-initSync({ module: readFileSync(new URL('../generated/rust_wasm_processor_bg.wasm', import.meta.url)) })
+try {
+  initSync({ module: readFileSync(new URL('../generated/rust_wasm_processor_bg.wasm', import.meta.url)) })
+} catch (error) {
+  // .js 在而 .wasm 缺失是同一个缺口，也要给同一条可执行的提示。
+  console.error('generated/rust_wasm_processor_bg.wasm is missing — run node experiments/rust-wasm-image-processor/scripts/build-wasm.mjs first')
+  throw error
+}
 const facade = new WasmFacade()
 facade.init()
 
@@ -118,7 +124,7 @@ const rows = []
 const RUNS = 2
 function measure(run) {
   run()
-  let output = run()
+  let output
   let best = Number.POSITIVE_INFINITY
   for (let index = 0; index < RUNS; index += 1) {
     const started = performance.now()

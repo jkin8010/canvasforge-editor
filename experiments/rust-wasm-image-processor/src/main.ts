@@ -41,7 +41,10 @@ try {
     const rgba = await bridge.render({ x: 0, y: 0, width: DEMO_WIDTH, height: DEMO_HEIGHT })
     canvas.width = DEMO_WIDTH
     canvas.height = DEMO_HEIGHT
-    canvas.getContext('2d')?.putImageData(new ImageData(new Uint8ClampedArray(rgba), DEMO_WIDTH, DEMO_HEIGHT), 0, 0)
+    const context = canvas.getContext('2d')
+    // 可选链会在拿不到 2d context 时静默跳过绘制，而下一行仍然报告渲染成功。
+    if (context === null) throw new Error('canvas 2d context is unavailable — smoke render cannot be verified')
+    context.putImageData(new ImageData(new Uint8ClampedArray(rgba), DEMO_WIDTH, DEMO_HEIGHT), 0, 0)
     const exported = await bridge.export({ name: DEMO_EXPORT_NAME })
     await bridge.openDocument(exported)
     const importedRgba = await bridge.render({ x: 0, y: 0, width: DEMO_WIDTH, height: DEMO_HEIGHT })

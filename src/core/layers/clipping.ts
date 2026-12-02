@@ -52,7 +52,10 @@ export function resolveClippingBase(document: EditorDocument, layerId: string): 
     seen.add(cursor)
     const current: EditorLayer | undefined = document.layers[cursor]
     if (!current?.clipping?.enabled) break
-    cursor = current.clipping.baseLayerId ?? findClippingBaseBelow(document, cursor, new Set(seen))
+    // 不要给 findClippingBaseBelow 传 seen：cursor 刚被记入 seen，传进去它的首行就会判定
+    // 「已访问」并返回 undefined，隐式 base 链永远走不通、混环也检测不出来。
+    // 循环由上面的 seen.has(cursor) 统一发现。
+    cursor = current.clipping.baseLayerId ?? findClippingBaseBelow(document, cursor)
   }
   return { enabled: true, baseLayerId }
 }
@@ -61,6 +64,9 @@ export function resolveClippingBase(document: EditorDocument, layerId: string): 
 export function clippingLayers(document: EditorDocument): readonly { layerId: string; baseLayerId: string }[] {
   return Object.keys(document.layers).flatMap((layerId) => {
     const resolution = resolveClippingBase(document, layerId)
-    return resolution.enabled && resolution.baseLayerId ? [{ layerId, baseLayerId: resolution.baseLayerId }] : []
+    // 带诊断的解析（base 缺失/成环）不能出现在这里：调用方会直接 deref document.layers[baseLayerId]。
+    return resolution.enabled && resolution.baseLayerId && resolution.diagnostic === undefined
+      ? [{ layerId, baseLayerId: resolution.baseLayerId }]
+      : []
   })
 }

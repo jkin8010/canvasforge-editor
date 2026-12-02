@@ -32,11 +32,19 @@ const artifactName = crateName.replace(/-/g, '_') + '.wasm'
 const wasmTarget = path.join(processor, 'target', 'wasm32-unknown-unknown', 'release', artifactName)
 
 /** 先确认工具链可用：直接 spawn 探测，不依赖 which（Windows 上没有）。 */
-function requireTool(name, args, hint) {
-  const probe = spawnSync(name, args, { stdio: 'ignore' })
-  if (probe.error === undefined && probe.status === 0) return
-  console.error('Missing required tool: ' + name + '. ' + hint)
-  process.exit(1)
+function requireTool(name, args, hint, expectVersion) {
+  // 收 stdout：hint 里承诺「CLI 版本必须与 Cargo.lock 一致」，不读版本就没法兑现这个承诺。
+  const probe = spawnSync(name, args, { stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' })
+  if (probe.error !== undefined || probe.status !== 0) {
+    console.error('Missing required tool: ' + name + '. ' + hint)
+    process.exit(1)
+  }
+  if (expectVersion === undefined) return
+  const found = String(probe.stdout ?? '').match(/(\d+\.\d+\.\d+(?:-[\w.]+)?)/)?.[1]
+  if (found !== expectVersion) {
+    console.error('wasm-bindgen CLI is ' + (found ?? 'unknown') + ' but Cargo.lock pins ' + expectVersion + '. ' + hint)
+    process.exit(1)
+  }
 }
 
 function run(command, args) {
@@ -53,7 +61,8 @@ const lockedBindgen = readLockedVersion(await readFile(lockfile, 'utf8').catch((
 requireTool('cargo', ['--version'], 'Install Rust via https://rustup.rs, then run: rustup target add wasm32-unknown-unknown')
 requireTool('wasm-bindgen', ['--version'], lockedBindgen === undefined
   ? 'Install the CLI with: cargo install wasm-bindgen-cli --locked'
-  : 'CLI 版本必须与 Cargo.lock 里的 wasm-bindgen 一致（' + lockedBindgen + '）: cargo install wasm-bindgen-cli --version ' + lockedBindgen + ' --locked')
+  : 'The CLI version must match Cargo.lock (' + lockedBindgen + '): cargo install wasm-bindgen-cli --version ' + lockedBindgen + ' --locked',
+  lockedBindgen)
 
 await run('cargo', [
   'build',
@@ -63,6 +72,13 @@ await run('cargo', [
   '--features', 'wasm-bindings',
   '--locked',
 ])
+
+// cargo 用 [lib] name 命名 cdylib 产物；只在 [package] name 上做推导，一旦有人加了 [lib] name
+// 就会指着一个 cargo 从不生成的文件，最后表现为 wasm-bindgen 的 ENOENT。
+if (!existsSync(wasmTarget)) {
+  console.error('cargo produced no artifact at ' + path.relative(process.cwd(), wasmTarget) + ' — the cdylib name may come from [lib] name rather than [package] name.')
+  process.exit(1)
+}
 
 await rm(generated, { recursive: true, force: true })
 await mkdir(generated, { recursive: true })

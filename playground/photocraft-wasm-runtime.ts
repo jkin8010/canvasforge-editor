@@ -8,6 +8,7 @@ import {
 } from '../experiments/rust-wasm-image-processor/src/rust-wasm-loader.js'
 import type {
   PhotoCraftDocumentProjection,
+  PhotoCraftJsonValue,
   PhotoCraftRuntime,
 } from '../src/engine/photocraft/index.js'
 import type { ExportOptions } from '../src/engine/index.js'
@@ -37,14 +38,18 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
   private previewTimer: ReturnType<typeof setTimeout> | undefined
   private previewPromise: Promise<void> | undefined
 
-  constructor(private readonly bridge: RustWasmFacade) {}
+  private runtimeVersion = 'rust-wasm'
+
+  // 收的是 bridge 而不是 facade：facade 要到 init 之后才存在，版本号也只能那时才拿得到。
+  constructor(private readonly bridge: RustWasmBridge) {}
 
   get version(): string {
-    return this.bridge.version
+    return this.runtimeVersion
   }
 
   async initialize(): Promise<void> {
-    await this.bridge.init()
+    const initialized = await this.bridge.init()
+    this.runtimeVersion = initialized.version
     this.initialized = true
   }
 
@@ -123,8 +128,12 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
     const canvas = this.canvas
     const projection = this.projection
     if (!canvas || !projection) return
-    const width = projection.canvas.width
-    const height = projection.canvas.height
+    // canvas 是 JSON 记录：宽高必须按 numberValue 取，不能当数字直接用。
+    const width = Math.round(numberValue(projection.canvas.width))
+    const height = Math.round(numberValue(projection.canvas.height))
+    if (width <= 0 || height <= 0) {
+      throw new Error(`PhotoCraft document has an invalid canvas size: ${width}×${height}`)
+    }
     const rgba = await this.bridge.render({ x: 0, y: 0, width, height })
     if (rgba.length !== width * height * 4) {
       throw new Error(`PhotoCraft returned ${rgba.length} RGBA bytes for ${width}×${height}`)
@@ -159,6 +168,8 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
       const width = Math.max(1, numberValue(size.width, 1) * numberValue(transform.scaleX, 1))
       const height = Math.max(1, numberValue(size.height, 1) * numberValue(transform.scaleY, 1))
       const name = typeof layer.name === 'string' ? layer.name : layerId
+      // 原生层登记表的 key 必须是字符串；文档是 JSON，id 字段得先验证。
+      const nativeId = typeof layer.id === 'string' ? layer.id : layerId
 
       if (layer.type === 'group') {
         const children = Array.isArray(layer.childIds)
@@ -171,19 +182,21 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
       if (!visible) continue
 
       if (layer.type === 'image') {
-        const asset = document.assets[layer.assetId]
-        if (!isRecord(asset)) throw new Error(`Missing image asset: ${layer.assetId}`)
+        const assetId = typeof layer.assetId === 'string' ? layer.assetId : undefined
+        if (assetId === undefined) throw new Error(`Image layer ${layerId} has no asset id`)
+        const asset = document.assets[assetId]
+        if (!isRecord(asset)) throw new Error(`Missing image asset: ${assetId}`)
         const resolved = await this.assetResolver.resolve(asset as unknown as DocumentAsset)
         const bytes = new Uint8Array(await resolved.blob.arrayBuffer())
         const assetWidth = numberValue(asset.width)
         const assetHeight = numberValue(asset.height)
-        const result = await this.bridge.placeImage(layer.name, bytes, {
+        const result = await this.bridge.placeImage(name, bytes, {
           center: [x + width / 2, y + height / 2],
           ...(assetWidth > 0 && assetHeight > 0
             ? { scale: Math.min(width / assetWidth, height / assetHeight) * 100 }
             : {}),
         })
-        this.rememberNativeLayer(layer.id, result)
+        this.rememberNativeLayer(nativeId, result)
         await this.applyLayerState(result, layer, opacity)
         await this.applyLayerTransform(result, layer)
         continue
@@ -200,7 +213,7 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
           ...(layer.radius ? { radius: layer.radius } : {}),
           name,
         })
-        this.rememberNativeLayer(layer.id, result)
+        this.rememberNativeLayer(nativeId, result)
         await this.applyLayerState(result, layer, opacity)
         await this.applyLayerTransform(result, layer)
         continue
@@ -217,7 +230,7 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
           color: toPhotoCraftColor(layer.fill),
           name,
         })
-        this.rememberNativeLayer(layer.id, result)
+        this.rememberNativeLayer(nativeId, result)
         await this.applyLayerState(result, layer, opacity)
         await this.applyLayerTransform(result, layer)
       }

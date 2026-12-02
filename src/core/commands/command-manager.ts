@@ -1,5 +1,5 @@
 import type { Command, CommandContext, HistoryState } from './types.js'
-import type { DocumentPatch as EngineDocumentPatch } from '../document/patch.js'
+import type { DocumentPatch } from '../document/patch.js'
 import type { HistoryManager } from '../history/history-manager.js'
 import { TransactionManager } from '../transaction/transaction-manager.js'
 import type { TransactionOptions } from '../transaction/types.js'
@@ -19,7 +19,7 @@ export class CommandManager {
 
   async execute(
     command: Command,
-    patches: readonly EngineDocumentPatch[],
+    patches: readonly DocumentPatch[],
     options: { baseRevision?: number; mergeKey?: string } = {},
   ): Promise<void> {
     await this.transactions.run({
@@ -33,7 +33,7 @@ export class CommandManager {
 
   async executeWorkflow(
     command: Command,
-    patches: readonly EngineDocumentPatch[],
+    patches: readonly DocumentPatch[],
     options: {
       kind?: 'workflow' | 'ai-result'
       source?: 'user' | 'editor-agent' | 'system'
@@ -65,7 +65,7 @@ export class CommandManager {
     })
   }
 
-  appendPatches(patches: readonly EngineDocumentPatch[]): Promise<void> {
+  appendPatches(patches: readonly DocumentPatch[]): Promise<void> {
     return this.transactions.appendPatches(patches)
   }
 
@@ -95,7 +95,7 @@ export class CommandManager {
   }
 
   /** 只更新文档、不写入 History 的补丁（会话选区资产等）。 */
-  async applyTransient(patches: readonly EngineDocumentPatch[]): Promise<void> {
+  async applyTransient(patches: readonly DocumentPatch[]): Promise<void> {
     if (patches.length === 0) return
     await this.context.applyPatches(patches)
   }

@@ -145,9 +145,15 @@ const resetHooks: Array<() => void> = []
  *
  * 幂等注册入口（如 ensureBuiltinDesignActions）用它清掉自己的 flag，
  * 这样重置后重新调用仍然生效——不用再要求测试额外调用一个 reset flag 的函数。
+ *
+ * 返回退订函数：订阅方持有的是进程级数组，HMR 或卸载时不退订会让闭包一直留着。
  */
-export function onDesignActionsReset(hook: () => void): void {
+export function onDesignActionsReset(hook: () => void): () => void {
   if (!resetHooks.includes(hook)) resetHooks.push(hook)
+  return () => {
+    const index = resetHooks.indexOf(hook)
+    if (index >= 0) resetHooks.splice(index, 1)
+  }
 }
 
 /** 仅供测试：清空注册表，并通知订阅方复位各自的幂等标志。 */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { EditorWorkspace } from '../src/react/workspace/editor-workspace.js'
 import { createBrowserLayoutStorage } from './browser-layout-storage.js'
@@ -6,6 +6,7 @@ import {
   createPlaygroundDocuments,
   createLeaferPreviewFactory,
   readPlaygroundEngineSelection,
+  type PlaygroundScenarioId,
 } from './editor-fixtures.js'
 import './playground.css'
 import '../src/react/styles.css'
@@ -96,7 +97,29 @@ const i18n = createI18n({ locale: readPlaygroundLocale(window.location.search) }
  * 若在 render 里 `createBrowserLayoutStorage(localStorage)`，每次渲染都会换身份、
  * 重新加载一次存储并覆盖掉用户刚拖出来的布局。
  */
-const playgroundLayoutStorage = createBrowserLayoutStorage(window.localStorage)
+const playgroundLayoutStorage = createBrowserLayoutStorage(resolveLocalStorage())
+
+/**
+ * 沙箱 iframe、禁用存储的浏览器里，读 `window.localStorage` 本身就抛 SecurityError。
+ * 在模块顶层摸它，整个 Playground 会在 import 阶段崩掉；降级成一次性内存实现，
+ * 布局照旧能用，只是不跨刷新。
+ */
+function resolveLocalStorage(): Storage {
+  try {
+    return window.localStorage
+  } catch (error) {
+    console.warn('[canvasforge] localStorage 不可用，布局不跨刷新保存', error)
+    const data = new Map<string, string>()
+    return {
+      get length(): number { return data.size },
+      clear(): void { data.clear() },
+      getItem(key: string): string | null { return data.get(key) ?? null },
+      key(index: number): string | null { return [...data.keys()][index] ?? null },
+      removeItem(key: string): void { data.delete(key) },
+      setItem(key: string, value: string): void { data.set(key, value) },
+    }
+  }
+}
 
 /** 引擎横幅：引擎名与处理器说明同样走 i18n，并承载语言切换入口（在实验室之外，见 PlaygroundLocalePicker）。 */
 function PlaygroundEngineBanner({
@@ -173,7 +196,9 @@ function PlaygroundApp(): React.ReactNode {
 
   // FIX-WAND-FULL-COMPOSITE：像素对拍探针（仅 `?wand-parity=1` 的实验室页面安装）。
   const activeDocumentRef = useRef(activeDocument)
-  useEffect(() => {
+  // layout effect：对拍探针在 commit 之后、事件/微任务之前就可能读这个 ref，
+  // 用 useEffect 会留出一个能读到上一份文档的窗口。
+  useLayoutEffect(() => {
     activeDocumentRef.current = activeDocument
   }, [activeDocument])
   useEffect(() => {
@@ -256,11 +281,12 @@ function PlaygroundApp(): React.ReactNode {
    */
   function applyAssetSnapshot(entries: readonly LocalAssetEntry[]): void {
     const currentKeys = collectDocumentLocalAssetKeys(currentDocumentRef.current)
-    const signature = [
-      entries.map((entry) => entry.key + ':' + entry.updatedAt + ':' + entry.byteSize).join('|'),
-      [...currentKeys].sort().join(','),
-      [...sessionProtectedRef.current].sort().join(','),
-    ].join('#')
+    // JSON 编码而不是拼分隔符：key 里本来就可能出现 : | , #，拼起来会撞签名。
+    const signature = JSON.stringify([
+      entries.map((entry) => [entry.key, entry.updatedAt, entry.byteSize]),
+      [...currentKeys].sort(),
+      [...sessionProtectedRef.current].sort(),
+    ])
     if (signature === assetSnapshotSignatureRef.current) return
     assetSnapshotSignatureRef.current = signature
     setCacheEntries(entries)
@@ -395,15 +421,18 @@ function PlaygroundApp(): React.ReactNode {
       setDiagnostic(undefined)
       setProjectExtras(undefined)
       dirtyDocumentIdsRef.current.clear()
+      // 与 openProjectFile / 复位 / 场景切换一致：导入同样换掉选区输出文档，
+      // 否则它们留在文档列表里却不再被 dirty 追踪。
+      setSelectionOutputDocuments([])
+      setSelectionOutputDocumentId(null)
       setProjectDirty(false)
       setProjectStatus('idle')
       setProjectError(null)
       setHdrNotice(Boolean(ihdr?.highBitDepth))
       setProjectNotice(fallbackCode ? i18n.t('editor.playground.localAssetFallback', { code: fallbackCode }) : null)
     } catch (error) {
-      // 失败不得留下半截状态：HDR 提示、工程条状态都要收回去，错误交给调用方展示。
-      setHdrNotice(false)
-      setProjectStatus('idle')
+      // 抛出之前没有写过任何状态（第一个改动状态的调用在所有会失败 await 之后），
+      // 所以这里也不该收别人的场：HDR 提示属于当前文档，projectStatus 可能正被并发保存占用。
       throw error
     }
   }
@@ -472,9 +501,7 @@ function PlaygroundApp(): React.ReactNode {
   }
 
   function safeProjectFilename(asCopy: boolean): string {
-    const name = (currentDocumentRef.current.metadata?.name as string | undefined)
-      ?? currentDocumentRef.current.name
-      ?? 'project'
+    const name = (currentDocumentRef.current.metadata?.name as string | undefined) ?? 'project'
     const safe = name.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'project'
     return `${safe}${asCopy ? '-copy' : ''}.mopng`
   }
@@ -543,7 +570,7 @@ function PlaygroundApp(): React.ReactNode {
             opfsFallback = true
             if (opened) {
               // 只清理本次临时文件；绝不删除已有的目标工程文件。
-              try { await opened.writer.discard() } catch { /* already cleaned */ }
+              try { await opened.writer.abort() } catch { /* already cleaned */ }
             }
           }
         } else {
@@ -554,8 +581,9 @@ function PlaygroundApp(): React.ReactNode {
         } else {
           const streamed = await packProjectStreaming(plan, { store: getLocalAssetStore(), bridge })
           bytes = streamed.bytes
-          // 合并而不是覆盖：流式打包自己的提示（如缺资产降级）不能因为 OPFS 回退被丢弃。
-          notices = opfsFallback ? [{ code: 'OPFS_FALLBACK' }, ...streamed.notices] : streamed.notices
+          // StreamingPackResult 没有 notices 通道（缺资产是 MISSING_ASSET 抛出），
+          // 这里只能报 OPFS 回退；等流式打包有了诊断通道再合并。
+          notices = opfsFallback ? [{ code: 'OPFS_FALLBACK' }] : []
         }
       } else {
         const built = await buildPackRequestAsync(document, projectExtras, previewBytes, new Date(), { resolveLocalAsset: (key) => getLocalAssetStore().getBlob(key) })
@@ -569,8 +597,14 @@ function PlaygroundApp(): React.ReactNode {
       downloadProject(opfsFile ?? bytes, asCopy)
       // 基线必须是这次真正打包的那份文档：保存过程中文档还能继续被编辑。
       baselineDocumentRef.current = document
-      dirtyDocumentIdsRef.current.delete(document.id)
-      setProjectDirty(false)
+      if (currentDocumentRef.current === document) {
+        dirtyDocumentIdsRef.current.delete(document.id)
+        setProjectDirty(false)
+      } else {
+        // 打包期间又有编辑：它们不在这次内容里，必须继续 dirty。
+        dirtyDocumentIdsRef.current.add(document.id)
+        setProjectDirty(true)
+      }
       setProjectStatus('saved')
       if (opfsFile) void refreshOpfsCache()
       if (notices.some((notice) => notice.code === 'OPFS_FALLBACK')) setProjectNotice(i18n.t('editor.project.opfsFallback'))
@@ -759,7 +793,10 @@ function PlaygroundApp(): React.ReactNode {
             const reset = resetProtectionRef.current
             resetProtectionRef.current = false
             mergeSessionProtection(next, reset)
-            if (next === baselineDocumentRef.current) {
+            // 只有「正在编辑的文档恰好就是基线」才算干净：工作台重新挂载时会拿初始文档
+            // 再触发一次 onDocumentChange，若此时用户其实停在别的文档上，直接删脏标记
+            // 会把基线文档未保存的改动说成已保存。
+            if (next === baselineDocumentRef.current && next.id === activeDocument.id) {
               dirtyDocumentIdsRef.current.delete(next.id)
               return
             }
@@ -812,7 +849,8 @@ function detectImportFormat(bytes: Uint8Array): { mimeType: 'image/png' | 'image
 }
 
 async function inspectImageWithBrowser(bytes: Uint8Array, mimeType: string): Promise<{ width: number; height: number }> {
-  const blob = new Blob([bytes], { type: mimeType })
+  // Uint8Array<ArrayBufferLike> 不是 BlobPart：拷进一个确定 ArrayBuffer 支撑的视图。
+  const blob = new Blob([new Uint8Array(bytes)], { type: mimeType })
   const url = URL.createObjectURL(blob)
   try {
     const image = new globalThis.Image()

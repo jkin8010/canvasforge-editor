@@ -37,9 +37,6 @@
     }
   },
   "packageManager": "pnpm@11.5.2",
-  "sideEffects": [
-    "**/*.css"
-  ],
   "files": [
     "bin",
     "dist",

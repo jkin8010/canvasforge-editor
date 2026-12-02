@@ -6,8 +6,8 @@ import type {
   ProcessorOperation,
   ProcessorCapability,
   RustWasmProcessorBackend,
+  ExportInput,
 } from '../types.js'
-import type { ExportInput } from '../types.js'
 import {
   createRustWasmLoader,
   type RustWasmModule,

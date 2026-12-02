@@ -53,14 +53,28 @@
   `src/engine/contract.ts`；`src/core/layers/*` 与 `src/processor/rust-wasm/worker.ts` 同样改为直连具体模块。
 - `src/react/actions/index.ts` 不再导出全局单例 `builtinActionRegistry`：进程级可变单例不该出现在公开面上，
   `createBuiltinActions()` 仍可自行装配。
-- `package.json`：删掉空的 `repository.directory`，补 `sideEffects: ["**/*.css"]`（样式不再被误判可摇掉）、
-  `./i18n` 与 `./package.json` 子路径导出。
+- `package.json`：删掉空的 `repository.directory`，补 `./i18n` 与 `./package.json` 子路径导出。
+  **不声明 `sideEffects`**：i18n base bundle、本地资产 loader 与内置设计动作都靠模块顶层注册，
+  声明 `"**/*.css"` 会让打包器把其余模块判成可摇掉，进而触发 `I18N_NO_BUNDLES`。
 - `playground/main.tsx`：保存后的基线改为「真正写出去的那份文档」，保存期间的新改动不再被误判为已保存；
   流式保存的 notices 不再被覆盖（保留 `OPFS_FALLBACK`）；OPFS 写入失败会 `console.warn` 说明回退；
   复位/切换场景/打开工程都清空选区输出文档；处理器状态监听改为 `Set`，多订阅者不再互相顶掉；
   `activeDocumentRef` 的写入移出 render 体。
 - `experiments/rust-wasm-image-processor/scripts/build-wasm.mjs`：crate 名从 `Cargo.toml` 读取、`wasm-bindgen`
-  版本取自 `Cargo.lock`、工具探测改为 `--version`（Windows 无 `which`）、等 `close` 而非 `exit` 以免截断输出。
+  版本取自 `Cargo.lock`、工具探测改为 `--version`（Windows 无 `which`）、等 `close` 而非 `exit` 以免截断输出；
+  预检同时校验 `wasm-bindgen` 版本等于 `Cargo.lock` 锁定值，`cargo build` 后校验 `.wasm` 产物确实存在。
+- `playground` 首次进入类型检查（`tsconfig.json` 的 `include` 加入 `playground/**/*.ts` 与 `playground/**/*.tsx`）后
+  暴露的 29 处既有类型漂移：`photocraft-wasm-runtime.ts` 的桥接类型（`RustWasmBridge`）、缺失的
+  `PhotoCraftJsonValue` import、写死的渲染版本号、非法画布尺寸与缺失 `assetId` 的静默降级、
+  `Uint8Array` 与 `BlobPart` 的兼容、`EditorDocument` 上并不存在的 `name`、`writer.discard()` 与
+  `OpfsProjectWriter.abort()` 契约不一致等，全部按真实契约改齐。
+- `src/core/layers/clipping.ts`：`clippingLayers()` 只返回解析干净的结果，带 `CLIPPING_BASE_MISSING`
+  诊断的条目不再以「看似可用的 base」进入组合管线；裁剪链的隐式 base 回退不再把刚记入的图层
+  当作已访问，混环检测重新生效。
+- `src/core/layers/mask-projection.ts`：`invertAffine2D` 保留近似零行列式的符号（把负值一律夹到
+  `+1e-12` 会得到反号的巨量逆矩阵，整张蒙版静默变全透明）；`layerDocumentMatrix` 加父链环保护，
+  外部补丁写出 `parentId` 互指的文档不再无限递归；越界蒙版像素的 alpha 用 `?? 0` 而不是 `?? 255`。
+  回归用例见 `tests/react/clipping.test.ts`（`clippingLayers`）与 `tests/react/mask-projection.test.ts`（`degenerate matrices`）。
 - `experiments/rust-wasm-image-processor/scripts/benchmark-selection.mjs`：产物缺失时不再于 import 阶段崩
   （改为带提示的动态 import），计时统一为「1 次热身 + 2 次取最小」。
 

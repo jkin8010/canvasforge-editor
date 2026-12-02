@@ -57,9 +57,13 @@ export function useWorkspaceLayout(
   // 回调与 i18n 用 ref 持有：它们每次渲染都可能是新函数，放进加载 effect 的依赖里
   // 会让「读已保存布局」在每次渲染后重跑，把用户刚改的布局覆盖回存储值。
   const onDiagnosticRef = useRef(onDiagnostic)
-  onDiagnosticRef.current = onDiagnostic
   const i18nRef = useRef(i18n)
-  i18nRef.current = i18n
+  // 不在 render 期写 ref：并发渲染下被丢弃的那次渲染会把 ref 指向过期回调。
+  // 这个 effect 排在加载 effect 之前，mount 时先同步一次。
+  useEffect(() => {
+    onDiagnosticRef.current = onDiagnostic
+    i18nRef.current = i18n
+  })
   const [loaded, setLoaded] = useState(false)
   const mountedRef = useRef(true)
   const layoutRef = useRef(layout)
@@ -190,7 +194,7 @@ export function useWorkspaceLayout(
       onDiagnosticRef.current?.({
         category: 'layout',
         code: 'layout-save-failed',
-        message: 'Failed to save workspace layout',
+        message: layoutMessage(i18nRef.current, 'editor.layout.saveFailed', 'Failed to save workspace layout'),
         cause,
       })
     }

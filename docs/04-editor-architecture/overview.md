@@ -36,7 +36,10 @@ React Workspace ──────────► Plugin Registry
 
 这条规则有机器守卫：`tests/meta/layering.test.ts` 会扫描 `src/core`、`src/engine`、`src/processor`
 的 import 说明符，任何跨层反向引用（core→engine/processor/react/i18n/mcp、engine→react/i18n/mcp、
-processor→react/i18n/mcp）都会让测试失败。2026-12-02 依据它清掉了三处既有违规：
+processor→react/i18n/mcp）都会让测试失败。同一份 `tsconfig.json` 的 `include` 也覆盖 `playground/**`：
+演示工程不是「随便写写」的旁支，它必须和 `src/` 走同一套严格模式，否则运行期才炸的契约漂移
+（`writer.discard()` vs `abort()`、不存在的 `streamed.notices`）会一直藏到人工点开为止。
+2026-12-02 依据这两条清掉了三处既有分层违规与 29 处 playground 类型漂移：
 
 - `DocumentPatch` 形状从 `src/engine/types.ts` 下沉到 `src/core/document/patch.ts`（`engine/types.ts`
   仅再导出）；否则 command / history / transaction 全都在反向依赖 engine；

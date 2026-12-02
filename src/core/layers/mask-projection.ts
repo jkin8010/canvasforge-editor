@@ -9,7 +9,7 @@ import type { EditorDocument, EditorLayer } from '../document/types.js'
  * - 叶层像素空间：图层自身尺寸 `layer.size`（图像/形状/文本的资产或投影尺寸与之一致时
  *   即"资产像素空间"；资产尺寸与图层尺寸不同是既有的 P3 近似，不在本卡扩大处理）；
  * - 文档空间：`layerLocalMatrix`（与 `composeDocumentImage` / Leafer 桥的图层变换完全一致，
- *   含 translate / scale / flip / rotation / skew / pivot 中心化）。
+ *   含 translate / scale / flip / rotation / skew；pivot 目前**不参与**，见 FIX-PIVOT-PARITY）。
  *
  * 因此投影矩阵对旋转/斜切也是**精确**的（纯仿射），渲染侧用 canvas `setTransform`
  * 与采样侧用同一矩阵求逆，两侧只在重采样（浏览器双线性 vs 采样最近邻）上不同。
@@ -47,7 +47,9 @@ export function multiplyAffine2D(left: Affine2D, right: Affine2D): Affine2D {
 
 export function invertAffine2D(matrix: Affine2D): Affine2D {
   const determinant = matrix.a * matrix.d - matrix.b * matrix.c
-  const safe = Math.abs(determinant) < 1e-12 ? 1e-12 : determinant
+  // 保留符号：把负的近似零行列式一律夹到 +1e-12 会翻转方向，得到巨大且反号的逆矩阵，
+  // 下游会把每个像素都映射到蒙版外，静默变成全透明蒙版。
+  const safe = Math.abs(determinant) < 1e-12 ? (determinant < 0 ? -1e-12 : 1e-12) : determinant
   return {
     a: matrix.d / safe,
     b: -matrix.b / safe,
@@ -119,8 +121,13 @@ export function layerLocalMatrix(
  */
 export function layerDocumentMatrix(document: EditorDocument, layerId: string): Affine2D {
   const chain: EditorLayer[] = []
+  const seen = new Set<string>()
   let current: EditorLayer | undefined = document.layers[layerId]
   while (current) {
+    // parentId 成环（外部补丁可以直接写出这种文档）会让这个 loop 无限增长：
+    // 显式返回 identity（= 无有效变换），由调用方按缺口处理，禁止挂死。
+    if (seen.has(current.id)) return IDENTITY_AFFINE
+    seen.add(current.id)
     chain.unshift(current)
     current = current.parentId ? document.layers[current.parentId] : undefined
   }
@@ -202,7 +209,8 @@ export function projectMaskIntoLeafSpace(projection: MaskProjection, mask: Pillo
       data[target] = mask.data[source] ?? 0
       data[target + 1] = mask.data[source + 1] ?? 0
       data[target + 2] = mask.data[source + 2] ?? 0
-      data[target + 3] = mask.data[source + 3] ?? 255
+      // 截断缓冲区时 alpha 必须往「透明」退，不能往不透明退：否则被裁掉的区域会被判为可见。
+      data[target + 3] = mask.data[source + 3] ?? 0
     }
   }
   return { width: leafWidth, height: leafHeight, data }
