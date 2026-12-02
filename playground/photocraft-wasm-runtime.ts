@@ -1,7 +1,4 @@
-import {
-  RustWasmBridge,
-  type RustWasmFacade,
-} from '../experiments/rust-wasm-image-processor/src/rust-wasm-bridge.js'
+import { RustWasmBridge } from '../experiments/rust-wasm-image-processor/src/rust-wasm-bridge.js'
 import {
   createRustWasmLoader,
   type RustWasmModule,
@@ -168,8 +165,9 @@ class BrowserPhotoCraftRuntime implements PhotoCraftRuntime {
       const width = Math.max(1, numberValue(size.width, 1) * numberValue(transform.scaleX, 1))
       const height = Math.max(1, numberValue(size.height, 1) * numberValue(transform.scaleY, 1))
       const name = typeof layer.name === 'string' ? layer.name : layerId
-      // 原生层登记表的 key 必须是字符串；文档是 JSON，id 字段得先验证。
-      const nativeId = typeof layer.id === 'string' ? layer.id : layerId
+      // 登记表按 `document.layers` 的记录键存：applyNativeTransforms 用 patch.path[1]（记录键）查表，
+      // JSON 里的 id 字段可能与记录键不一致，用它当 key 会让变换落到别的图层上。
+      const nativeId = layerId
 
       if (layer.type === 'group') {
         const children = Array.isArray(layer.childIds)

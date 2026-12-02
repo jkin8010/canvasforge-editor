@@ -170,20 +170,24 @@ export function useWorkspaceLayout(
     })
   }, [])
 
+  const reportSaveFailure = useCallback((cause: unknown) => {
+    onDiagnosticRef.current?.({
+      category: 'layout',
+      code: 'layout-save-failed',
+      message: layoutMessage(i18nRef.current, 'editor.layout.saveFailed', 'Failed to save workspace layout'),
+      cause,
+    })
+  }, [])
+
   const commit = useCallback(async () => {
     const snapshot = normalizeWorkspaceLayout(layoutRef.current)
     applyLayout(layoutRef, setLayout, snapshot)
     try {
       await storage.save(WORKSPACE_LAYOUT_KEY, snapshot)
     } catch (cause) {
-      onDiagnosticRef.current?.({
-        category: 'layout',
-        code: 'layout-save-failed',
-        message: layoutMessage(i18nRef.current, 'editor.layout.saveFailed', 'Failed to save workspace layout'),
-        cause,
-      })
+      reportSaveFailure(cause)
     }
-  }, [storage])
+  }, [reportSaveFailure, storage])
 
   const reset = useCallback(async () => {
     const defaults = createDefaultWorkspaceLayout()
@@ -191,12 +195,7 @@ export function useWorkspaceLayout(
     try {
       await storage.save(WORKSPACE_LAYOUT_KEY, defaults)
     } catch (cause) {
-      onDiagnosticRef.current?.({
-        category: 'layout',
-        code: 'layout-save-failed',
-        message: layoutMessage(i18nRef.current, 'editor.layout.saveFailed', 'Failed to save workspace layout'),
-        cause,
-      })
+      reportSaveFailure(cause)
     }
   }, [storage])
 

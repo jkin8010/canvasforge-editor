@@ -21,11 +21,14 @@ function siblings(document: EditorDocument, parentId: string | null): readonly s
 }
 
 /** 同父级绘制顺序中紧邻下方（数组前一项）的可见图层。 */
-export function findClippingBaseBelow(document: EditorDocument, layerId: string, visited: Set<string> = new Set()): string | undefined {
+/**
+ * 循环检测只在 `resolveClippingBase` 的 `seen` 里做。这里刻意不接 `visited` 参数：
+ * 传进来的集合必然已经包含 `layerId`，本函数第一行就会判「已访问」并返回 undefined，
+ * 隐式 base 链永远走不通。
+ */
+export function findClippingBaseBelow(document: EditorDocument, layerId: string): string | undefined {
   const layer = document.layers[layerId]
   if (!layer) return undefined
-  if (visited.has(layerId)) return undefined
-  visited.add(layerId)
   const order = siblings(document, layer.parentId)
   const index = order.indexOf(layerId)
   for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
@@ -52,9 +55,7 @@ export function resolveClippingBase(document: EditorDocument, layerId: string): 
     seen.add(cursor)
     const current: EditorLayer | undefined = document.layers[cursor]
     if (!current?.clipping?.enabled) break
-    // 不要给 findClippingBaseBelow 传 seen：cursor 刚被记入 seen，传进去它的首行就会判定
-    // 「已访问」并返回 undefined，隐式 base 链永远走不通、混环也检测不出来。
-    // 循环由上面的 seen.has(cursor) 统一发现。
+    // 循环由上面的 seen.has(cursor) 统一发现：隐式 base 一跳也要继续沿链前进。
     cursor = current.clipping.baseLayerId ?? findClippingBaseBelow(document, cursor)
   }
   return { enabled: true, baseLayerId }

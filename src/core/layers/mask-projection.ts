@@ -49,7 +49,8 @@ export function invertAffine2D(matrix: Affine2D): Affine2D {
   const determinant = matrix.a * matrix.d - matrix.b * matrix.c
   // 保留符号：把负的近似零行列式一律夹到 +1e-12 会翻转方向，得到巨大且反号的逆矩阵，
   // 下游会把每个像素都映射到蒙版外，静默变成全透明蒙版。
-  const safe = Math.abs(determinant) < 1e-12 ? (determinant < 0 ? -1e-12 : 1e-12) : determinant
+  const clamped = determinant < 0 ? -1e-12 : 1e-12
+  const safe = Math.abs(determinant) < 1e-12 ? clamped : determinant
   return {
     a: matrix.d / safe,
     b: -matrix.b / safe,
@@ -125,7 +126,8 @@ export function layerDocumentMatrix(document: EditorDocument, layerId: string): 
   let current: EditorLayer | undefined = document.layers[layerId]
   while (current) {
     // parentId 成环（外部补丁可以直接写出这种文档）会让这个 loop 无限增长：
-    // 显式返回 identity（= 无有效变换），由调用方按缺口处理，禁止挂死。
+    // 返回 identity 是「无有效变换」的保守取值，优先保证不挂死；矩阵本身无法承载
+    // 「文档非法」这个信息，诊断交给 `tests/meta` 的文档校验与宿主自己的补丁校验。
     if (seen.has(current.id)) return IDENTITY_AFFINE
     seen.add(current.id)
     chain.unshift(current)

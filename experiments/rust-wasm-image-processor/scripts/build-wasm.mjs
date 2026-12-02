@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, rm } from 'node:fs/promises'
 import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -56,7 +57,16 @@ function run(command, args) {
   })
 }
 
-const lockedBindgen = readLockedVersion(await readFile(lockfile, 'utf8').catch(() => ''), 'wasm-bindgen')
+// 读不到 lockfile 时不能静默降级成「不校验版本」：那正是这个闸门要防的错配。
+// 只有「文件不存在」算可接受（例如刚 checkout 还没跑过 cargo），且要显式告知跳过了校验。
+const lock = await readFile(lockfile, 'utf8').catch((error) => {
+  if (error?.code === 'ENOENT') {
+    console.warn('No Cargo.lock at ' + path.relative(process.cwd(), lockfile) + ' — the wasm-bindgen version check is skipped until the lockfile exists.')
+    return undefined
+  }
+  throw error
+})
+const lockedBindgen = lock === undefined ? undefined : readLockedVersion(lock, 'wasm-bindgen')
 
 requireTool('cargo', ['--version'], 'Install Rust via https://rustup.rs, then run: rustup target add wasm32-unknown-unknown')
 requireTool('wasm-bindgen', ['--version'], lockedBindgen === undefined

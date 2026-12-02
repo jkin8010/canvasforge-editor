@@ -96,19 +96,30 @@ function checksum(bytes) {
   return `${bytes.length}:${value.toString(16)}`
 }
 
+const MISSING_ARTIFACT_HINT = 'generated/ artifacts are missing — run node experiments/rust-wasm-image-processor/scripts/build-wasm.mjs first'
+
+/** 产物缺失（模块或 .wasm 文件 ENOENT）才值得给构建提示。 */
+function isMissingArtifact(error) {
+  const code = error?.code
+  if (code === 'ERR_MODULE_NOT_FOUND' || code === 'ENOENT') return true
+  const message = error instanceof Error ? error.message : String(error ?? '')
+  return message.includes('/generated/rust_wasm_processor')
+}
+
 let generated
 try {
   generated = await import('../generated/rust_wasm_processor.js')
 } catch (error) {
-  console.error('generated/ artifacts are missing — run node experiments/rust-wasm-image-processor/scripts/build-wasm.mjs first')
+  // 只有「产物不存在」才指向构建脚本；语法错、依赖缺失、加载期崩溃都各自照原样抛出。
+  if (isMissingArtifact(error)) console.error(MISSING_ARTIFACT_HINT)
   throw error
 }
 const { WasmFacade, initSync } = generated
 try {
   initSync({ module: readFileSync(new URL('../generated/rust_wasm_processor_bg.wasm', import.meta.url)) })
 } catch (error) {
-  // .js 在而 .wasm 缺失是同一个缺口，也要给同一条可执行的提示。
-  console.error('generated/rust_wasm_processor_bg.wasm is missing — run node experiments/rust-wasm-image-processor/scripts/build-wasm.mjs first')
+  // .js 在而 .wasm 缺失是同一个缺口，也要给同一条可执行的提示；其他失败照原样抛。
+  if (isMissingArtifact(error)) console.error(MISSING_ARTIFACT_HINT)
   throw error
 }
 const facade = new WasmFacade()

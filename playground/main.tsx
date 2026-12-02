@@ -385,56 +385,52 @@ function PlaygroundApp(): React.ReactNode {
     .map((layer) => layer.id), [activeDocument])
 
   async function importImage(file: File): Promise<void> {
-    try {
-      const bytes = new Uint8Array(await file.arrayBuffer())
-      // 不信任 file.type / 扩展名：只有真实签名才能决定解码路径。
-      // 标成 PNG 的 WebP 交给 Rust 解码，只会换回一个对用户没有意义的错误码。
-      const format = detectImportFormat(bytes)
-      if (!format) throw new Error(i18n.t('editor.playground.importUnsupportedFormat'))
-      const jpeg = format.jpeg
-      const mimeType = format.mimeType
-      // JPEG：浏览器 Image 读尺寸（不依赖 WASM）；PNG 保持 Rust 解码尺寸。
-      const ihdr = jpeg ? undefined : parsePngIhdr(bytes)
-      // HDR-16BIT-01：16-bit 直接读 IHDR 尺寸；不要让 Rust 解码/重编码，原始 bytes 原样入库。
-      const dimensions = jpeg
-        ? await inspectImageWithBrowser(bytes, mimeType)
-        : ihdr?.highBitDepth
-          ? { width: ihdr.width, height: ihdr.height }
-          : await inspectPngWithRust(bytes)
-      let dataUrl: string | undefined
-      let local: { key: string; mimeType: string; byteSize: number; checksum?: string } | undefined
-      let fallbackCode: string | undefined
-      if (bytes.length >= getLocalAssetThreshold()) {
-        const stored = await getLocalAssetStore().putBlob(new Blob([bytes], { type: mimeType }), { mimeType })
-        if (stored.ok) {
-          local = { key: stored.key, mimeType, byteSize: stored.byteSize, ...(stored.checksum ? { checksum: stored.checksum } : {}) }
-        } else {
-          fallbackCode = stored.error.code
-          dataUrl = bytesToDataUrl(bytes, mimeType)
-        }
+    // 导入会整份换掉文档：与打开工程/复位/场景切换一样先确认，否则未保存改动会被静默丢掉。
+    if (!confirmDiscardIfDirty()) return
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    // 不信任 file.type / 扩展名：只有真实签名才能决定解码路径。
+    // 标成 PNG 的 WebP 交给 Rust 解码，只会换回一个对用户没有意义的错误码。
+    const format = detectImportFormat(bytes)
+    if (!format) throw new Error(i18n.t('editor.playground.importUnsupportedFormat'))
+    const jpeg = format.jpeg
+    const mimeType = format.mimeType
+    // JPEG：浏览器 Image 读尺寸（不依赖 WASM）；PNG 保持 Rust 解码尺寸。
+    const ihdr = jpeg ? undefined : parsePngIhdr(bytes)
+    // HDR-16BIT-01：16-bit 直接读 IHDR 尺寸；不要让 Rust 解码/重编码，原始 bytes 原样入库。
+    const dimensions = jpeg
+      ? await inspectImageWithBrowser(bytes, mimeType)
+      : ihdr?.highBitDepth
+        ? { width: ihdr.width, height: ihdr.height }
+        : await inspectPngWithRust(bytes)
+    let dataUrl: string | undefined
+    let local: { key: string; mimeType: string; byteSize: number; checksum?: string } | undefined
+    let fallbackCode: string | undefined
+    if (bytes.length >= getLocalAssetThreshold()) {
+      const stored = await getLocalAssetStore().putBlob(new Blob([bytes], { type: mimeType }), { mimeType })
+      if (stored.ok) {
+        local = { key: stored.key, mimeType, byteSize: stored.byteSize, ...(stored.checksum ? { checksum: stored.checksum } : {}) }
       } else {
+        fallbackCode = stored.error.code
         dataUrl = bytesToDataUrl(bytes, mimeType)
       }
-      const selected = selectImportedImageSource({ byteSize: bytes.length, threshold: getLocalAssetThreshold(), mimeType, dataUrl: dataUrl ?? '', ...(local ? { local } : {}) })
-      preserveProjectNoticeRef.current = Boolean(fallbackCode)
-      setImportedDocument(createImportedPngDocument(file.name, dataUrl, dimensions.width, dimensions.height, mimeType, selected.source))
-      setDiagnostic(undefined)
-      setProjectExtras(undefined)
-      dirtyDocumentIdsRef.current.clear()
-      // 与 openProjectFile / 复位 / 场景切换一致：导入同样换掉选区输出文档，
-      // 否则它们留在文档列表里却不再被 dirty 追踪。
-      setSelectionOutputDocuments([])
-      setSelectionOutputDocumentId(null)
-      setProjectDirty(false)
-      setProjectStatus('idle')
-      setProjectError(null)
-      setHdrNotice(Boolean(ihdr?.highBitDepth))
-      setProjectNotice(fallbackCode ? i18n.t('editor.playground.localAssetFallback', { code: fallbackCode }) : null)
-    } catch (error) {
-      // 抛出之前没有写过任何状态（第一个改动状态的调用在所有会失败 await 之后），
-      // 所以这里也不该收别人的场：HDR 提示属于当前文档，projectStatus 可能正被并发保存占用。
-      throw error
+    } else {
+      dataUrl = bytesToDataUrl(bytes, mimeType)
     }
+    const selected = selectImportedImageSource({ byteSize: bytes.length, threshold: getLocalAssetThreshold(), mimeType, dataUrl: dataUrl ?? '', ...(local ? { local } : {}) })
+    preserveProjectNoticeRef.current = Boolean(fallbackCode)
+    setImportedDocument(createImportedPngDocument(file.name, dataUrl, dimensions.width, dimensions.height, mimeType, selected.source))
+    setDiagnostic(undefined)
+    setProjectExtras(undefined)
+    dirtyDocumentIdsRef.current.clear()
+    // 与 openProjectFile / 复位 / 场景切换一致：导入同样换掉选区输出文档，
+    // 否则它们留在文档列表里却不再被 dirty 追踪。
+    setSelectionOutputDocuments([])
+    setSelectionOutputDocumentId(null)
+    setProjectDirty(false)
+    setProjectStatus('idle')
+    setProjectError(null)
+    setHdrNotice(Boolean(ihdr?.highBitDepth))
+    setProjectNotice(fallbackCode ? i18n.t('editor.playground.localAssetFallback', { code: fallbackCode }) : null)
   }
 
   const refreshOpfsCache = useCallback(async (): Promise<void> => {
@@ -596,15 +592,17 @@ function PlaygroundApp(): React.ReactNode {
       }
       downloadProject(opfsFile ?? bytes, asCopy)
       // 基线必须是这次真正打包的那份文档：保存过程中文档还能继续被编辑。
-      baselineDocumentRef.current = document
       if (currentDocumentRef.current === document) {
+        baselineDocumentRef.current = document
         dirtyDocumentIdsRef.current.delete(document.id)
         setProjectDirty(false)
-      } else {
-        // 打包期间又有编辑：它们不在这次内容里，必须继续 dirty。
+      } else if (currentDocumentRef.current.id === document.id) {
+        // 同一文档在打包期间又被编辑：新基线是打包出去的那份，之后的改动继续算 dirty。
+        baselineDocumentRef.current = document
         dirtyDocumentIdsRef.current.add(document.id)
         setProjectDirty(true)
       }
+      // 打包期间已切到别的文档：这次保存的文档是干净的，但当前文档的基线与脏标记不能动。
       setProjectStatus('saved')
       if (opfsFile) void refreshOpfsCache()
       if (notices.some((notice) => notice.code === 'OPFS_FALLBACK')) setProjectNotice(i18n.t('editor.project.opfsFallback'))
@@ -798,6 +796,7 @@ function PlaygroundApp(): React.ReactNode {
             // 会把基线文档未保存的改动说成已保存。
             if (next === baselineDocumentRef.current && next.id === activeDocument.id) {
               dirtyDocumentIdsRef.current.delete(next.id)
+              setProjectDirty(false)
               return
             }
             if (initialLoadPendingRef.current) {
@@ -805,6 +804,7 @@ function PlaygroundApp(): React.ReactNode {
               try {
                 if (JSON.stringify(next) === JSON.stringify(baselineDocumentRef.current)) {
                   dirtyDocumentIdsRef.current.delete(next.id)
+                  setProjectDirty(false)
                   return
                 }
               } catch {

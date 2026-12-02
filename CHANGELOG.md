@@ -77,6 +77,24 @@
   回归用例见 `tests/react/clipping.test.ts`（`clippingLayers`）与 `tests/react/mask-projection.test.ts`（`degenerate matrices`）。
 - `experiments/rust-wasm-image-processor/scripts/benchmark-selection.mjs`：产物缺失时不再于 import 阶段崩
   （改为带提示的动态 import），计时统一为「1 次热身 + 2 次取最小」。
+- `playground/main.tsx`：导入图片前先走 `confirmDiscardIfDirty()`，不再静默丢弃未保存改动；保存完成时区分
+  「保存期间又改了同一份文档」（仍 dirty、基线前进）与「保存期间切到了另一份文档」（不动这一份的基线）；
+  `onDocumentChange` 判定文档干净时同步复位 `projectDirty`，状态栏不再停在「未保存」；资产快照签名改用 `JSON.stringify` 结构化比较，`key:updatedAt:byteSize` 里出现分隔符也不会误判；
+  包住整段导入的 no-op `try { } catch (error) { throw error }` 已删除（失败点都在改状态之前，调用方照原样收到异常）。
+- `playground/photocraft-wasm-runtime.ts`：原生层登记表统一以 `document.layers` 的记录键（`layerId`）为 key——
+  `applyNativeTransforms` 用 `patch.path[1]` 查表，改用 JSON 里的 `id` 字段会让变换落到别的图层；死 import `type RustWasmFacade` 一并删除。
+- `src/react/layout/use-workspace-layout.ts`：`commit` 与 `reset` 共用 `reportSaveFailure`，同一条保存失败诊断不再两处各写一遍。
+- `src/core/actions/types.ts`：`resetDesignActionsForTests()` 迭代 `[...resetHooks]` 快照，hook 在回调里退订自己不会再跳过下一个。
+- `src/i18n/index.ts` 改为 `export * from './headless.js'` 并只保留 Provider 侧导出，`I18nProvider` 与 headless 入口不再各导出一次同名类型。
+- `src/i18n/service.ts`：`I18N_NO_BUNDLES` 的文案改为指向包入口（`@jkin8010/canvasforge-editor/i18n` 或 `/react`），不再让使用者去猜内部源码路径。
+- `experiments/rust-wasm-image-processor/scripts/build-wasm.mjs`：补上缺失的 `existsSync` import（此前 `cargo build` 之后必抛）；
+  `Cargo.lock` 读取区分 `ENOENT`（显式告警后跳过版本闸门）与其他错误（照原样抛出），不再用 `.catch(() => '')` 静默吞掉。
+- `experiments/rust-wasm-image-processor/vite.config.ts`：`generated/` 是 `build-wasm.mjs` 的产物、不在 `publicDir` 里，
+  新增 `copy-generated-artifacts` 插件在 `closeBundle` 时复制到 `dist/generated/`，修掉构建产物里 `new URL('../generated/…', import.meta.url)` 的 404。
+- `experiments/rust-wasm-image-processor/scripts/benchmark-selection.mjs`：只有产物缺失（`ERR_MODULE_NOT_FOUND` / `ENOENT`）才提示先跑构建脚本，
+  语法错、依赖缺失等其它失败照原样抛出，不再一律引导重跑 `build-wasm.mjs`。
+- `src/core/layers/clipping.ts`：删掉 `findClippingBaseBelow` 的死参数（`visited` 已由 `resolveClippingBase` 的 `seen` 承担），
+  `src/core/layers/mask-projection.ts` 的近似零行列式夹取改用 `clamped` 常量代替嵌套三元。
 
 ## [0.3.0-alpha] - 2026-12-02
 

@@ -159,5 +159,6 @@ export function onDesignActionsReset(hook: () => void): () => void {
 /** 仅供测试：清空注册表，并通知订阅方复位各自的幂等标志。 */
 export function resetDesignActionsForTests(): void {
   REGISTRY.length = 0
-  for (const hook of resetHooks) hook()
+  // 快照：hook 可以在回调里退订自己或别人，直接迭代活数组会跳过下一个 hook。
+  for (const hook of [...resetHooks]) hook()
 }
