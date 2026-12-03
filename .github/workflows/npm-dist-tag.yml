@@ -27,10 +27,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 不写 registry-url：那会往 .npmrc 塞一个占位 NODE_AUTH_TOKEN，
+      # npm 就会拿它去认证、直接 E401，OIDC trusted publishing 根本没机会发生。
       - uses: actions/setup-node@v4
         with:
           node-version: 22.14.0
-          registry-url: 'https://registry.npmjs.org'
 
       # OIDC trusted publishing 要 npm >= 11.5；latest（12.x）要求更新的 node 才能装。
       - name: Upgrade npm
