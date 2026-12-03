@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/guide/processor.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
@@ -122,6 +124,7 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 <nav class="cf-crumbs"><a href="/canvasforge-editor/guide/processor/">使用指南</a><i>/</i><span>图像处理器</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/guide/processor.md" data-cf-copy-md-title="图像处理器"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/guide/processor.md" target="_blank" rel="noreferrer">原文 .md</a></div>
 <article class="cf-article"><h1 id="图像处理器">图像处理器<a class="cf-anchor" href="#图像处理器" aria-hidden="true" tabindex="-1">#</a></h1>
 <p>像素运算在 <code>@jkin8010/canvasforge-editor/processor</code>。它是一层<strong>客户端</strong>：定义操作语汇、能力协商与错误分类，真正的计算由宿主托管的运行时（当前是 Rust/WASM）执行。</p>
 <h2 id="为什么分层">为什么分层<a class="cf-anchor" href="#为什么分层" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -195,7 +198,7 @@ console.log(result.assetId, result.width, result.height)</code></pre></div>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/guide/engine/"><small>上一页</small><span>渲染引擎</span></a><a class="cf-pager-next" href="/canvasforge-editor/guide/export/"><small>下一页</small><span>导出</span></a></nav>
 <footer class="cf-foot">
 <p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
-<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
 <aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#图像处理器">图像处理器</a></li><li class="cf-toc-l2"><a href="#为什么分层">为什么分层</a></li><li class="cf-toc-l2"><a href="#能力协商">能力协商</a></li><li class="cf-toc-l2"><a href="#用处理器">用处理器</a></li><li class="cf-toc-l2"><a href="#宿主把运行时接进来">宿主：把运行时接进来</a></li><li class="cf-toc-l2"><a href="#作用域并发与隔离">作用域：并发与隔离</a></li><li class="cf-toc-l2"><a href="#错误">错误</a></li><li class="cf-toc-l2"><a href="#校验辅助">校验辅助</a></li></ul></div></aside>

@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/api/mcp.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
@@ -122,6 +124,7 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 <nav class="cf-crumbs"><a href="/canvasforge-editor/api/mcp/">API 参考</a><i>/</i><span>MCP 服务端</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/api/mcp.md" data-cf-copy-md-title="MCP 服务端"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/api/mcp.md" target="_blank" rel="noreferrer">原文 .md</a></div>
 <article class="cf-article"><h1 id="mcp-服务端">MCP 服务端<a class="cf-anchor" href="#mcp-服务端" aria-hidden="true" tabindex="-1">#</a></h1>
 <blockquote><p>Model Context Protocol 服务端装配与无头会话。</p></blockquote>
 <ul>
@@ -293,7 +296,7 @@
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/api/main/"><small>上一页</small><span>主入口</span></a><a class="cf-pager-next" href="/canvasforge-editor/api/processor/"><small>下一页</small><span>图像处理器</span></a></nav>
 <footer class="cf-foot">
 <p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
-<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
 <aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#mcp-服务端">MCP 服务端</a></li><li class="cf-toc-l2"><a href="#函数1">函数（1）</a></li><li class="cf-toc-l3"><a href="#createeditormcpserver">createEditorMcpServer</a></li><li class="cf-toc-l2"><a href="#类1">类（1）</a></li><li class="cf-toc-l3"><a href="#headlesseditorsession">HeadlessEditorSession</a></li><li class="cf-toc-l2"><a href="#常量与实例3">常量与实例（3）</a></li><li class="cf-toc-l3"><a href="#jobnotfound">JOBNOTFOUND</a></li><li class="cf-toc-l3"><a href="#providerfailed">PROVIDERFAILED</a></li><li class="cf-toc-l3"><a href="#providerunavailable">PROVIDERUNAVAILABLE</a></li><li class="cf-toc-l2"><a href="#类型别名13">类型别名（13）</a></li><li class="cf-toc-l3"><a href="#applyresult">ApplyResult</a></li><li class="cf-toc-l3"><a href="#cutoutinput">CutoutInput</a></li><li class="cf-toc-l3"><a href="#cutoutresult">CutoutResult</a></li><li class="cf-toc-l3"><a href="#editorimageprovider">EditorImageProvider</a></li><li class="cf-toc-l3"><a href="#editormcpmode">EditorMcpMode</a></li><li class="cf-toc-l3"><a href="#editormcpserverhandle">EditorMcpServerHandle</a></li><li class="cf-toc-l3"><a href="#editormcpserveroptions">EditorMcpServerOptions</a></li><li class="cf-toc-l3"><a href="#editortoolstate">EditorToolState</a></li><li class="cf-toc-l3"><a href="#headlesssessionopenoptions">HeadlessSessionOpenOptions</a></li><li class="cf-toc-l3"><a href="#maskrefineinput">MaskRefineInput</a></li><li class="cf-toc-l3"><a href="#maskrefineresult">MaskRefineResult</a></li><li class="cf-toc-l3"><a href="#providererrorcode">ProviderErrorCode</a></li><li class="cf-toc-l3"><a href="#providerproposal">ProviderProposal</a></li></ul></div></aside>

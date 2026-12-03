@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/architecture/edge-refine-decontaminate.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
@@ -122,6 +124,7 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 <nav class="cf-crumbs"><a href="/canvasforge-editor/architecture/edge-refine-decontaminate/">架构设计</a><i>/</i><span>Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/architecture/edge-refine-decontaminate.md" data-cf-copy-md-title="Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/architecture/edge-refine-decontaminate.md" target="_blank" rel="noreferrer">原文 .md</a></div>
 <article class="cf-article"><h1 id="refine-edge-decontaminate-colorhistory落点设计结论edge-refine-02">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）<a class="cf-anchor" href="#refine-edge-decontaminate-colorhistory落点设计结论edge-refine-02" aria-hidden="true" tabindex="-1">#</a></h1>
 <p>状态：<strong>设计结论 / 暂停实现</strong>。按 Lead 约束，不把 decontaminate 直接塞进 Edge Confirm， 避免主/子 History 半提交。</p>
 <h2 id="1-事实">1. 事实<a class="cf-anchor" href="#1-事实" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -187,7 +190,7 @@
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/architecture/apng-animation-editor/"><small>上一页</small><span>APNG 游戏动画编辑工作流</span></a><a class="cf-pager-next" href="/canvasforge-editor/architecture/gap-handling-policy/"><small>下一页</small><span>缺口处置策略与职责边界</span></a></nav>
 <footer class="cf-foot">
 <p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
-<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
 <aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#refine-edge-decontaminate-colorhistory落点设计结论edge-refine-02">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li><li class="cf-toc-l2"><a href="#1-事实">1. 事实</a></li><li class="cf-toc-l2"><a href="#2-方案">2. 方案</a></li><li class="cf-toc-l3"><a href="#a推荐-mvp保持两步显式操作">A（推荐 MVP）：保持两步显式操作</a></li><li class="cf-toc-l3"><a href="#bsave-后自动串行两步需要产品契约确认">B：Save 后自动串行两步（需要产品/契约确认）</a></li><li class="cf-toc-l3"><a href="#c把源图复制进-mask-editor-子文档不推荐">C：把源图复制进 Mask Editor 子文档（不推荐）</a></li><li class="cf-toc-l2"><a href="#3-结论-提案">3. 结论 / 提案</a></li><li class="cf-toc-l2"><a href="#4-未做本卡">4. 未做（本卡）</a></li></ul></div></aside>

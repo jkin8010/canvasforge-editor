@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/api/engine.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
@@ -122,6 +124,7 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 <nav class="cf-crumbs"><a href="/canvasforge-editor/api/engine/">API 参考</a><i>/</i><span>渲染引擎契约</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/api/engine.md" data-cf-copy-md-title="渲染引擎契约"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/api/engine.md" target="_blank" rel="noreferrer">原文 .md</a></div>
 <article class="cf-article"><h1 id="渲染引擎契约">渲染引擎契约<a class="cf-anchor" href="#渲染引擎契约" aria-hidden="true" tabindex="-1">#</a></h1>
 <blockquote><p>EditorEngine 接口、引擎工厂与 PhotoCraft 引擎实现。</p></blockquote>
 <ul>
@@ -457,7 +460,7 @@
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/api/engine-leafer/"><small>上一页</small><span>Leafer 引擎</span></a><a class="cf-pager-next" href="/canvasforge-editor/api/i18n/"><small>下一页</small><span>国际化</span></a></nav>
 <footer class="cf-foot">
 <p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
-<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
 <aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#渲染引擎契约">渲染引擎契约</a></li><li class="cf-toc-l2"><a href="#函数4">函数（4）</a></li><li class="cf-toc-l3"><a href="#createenginefactory">createEngineFactory</a></li><li class="cf-toc-l3"><a href="#createleaferengine">createLeaferEngine</a></li><li class="cf-toc-l3"><a href="#createphotocraftengine">createPhotoCraftEngine</a></li><li class="cf-toc-l3"><a href="#projectphotocraftdocument">projectPhotoCraftDocument</a></li><li class="cf-toc-l2"><a href="#类4">类（4）</a></li><li class="cf-toc-l3"><a href="#leaferengine">LeaferEngine</a></li><li class="cf-toc-l3"><a href="#photocraftcommandadapter">PhotoCraftCommandAdapter</a></li><li class="cf-toc-l3"><a href="#photocraftengine">PhotoCraftEngine</a></li><li class="cf-toc-l3"><a href="#photocraftengineerror">PhotoCraftEngineError</a></li><li class="cf-toc-l2"><a href="#常量与实例2">常量与实例（2）</a></li><li class="cf-toc-l3"><a href="#defaultresizemode">DEFAULTRESIZEMODE</a></li><li class="cf-toc-l3"><a href="#photocraftcapabilities">PHOTOCRAFTCAPABILITIES</a></li><li class="cf-toc-l2"><a href="#类型别名21">类型别名（21）</a></li><li class="cf-toc-l3"><a href="#canvassize">CanvasSize</a></li><li class="cf-toc-l3"><a href="#documentpatch">DocumentPatch</a></li><li class="cf-toc-l3"><a href="#documentpathsegment">DocumentPathSegment</a></li><li class="cf-toc-l3"><a href="#editorengine">EditorEngine</a></li><li class="cf-toc-l3"><a href="#editorrendereradapter">EditorRendererAdapter</a></li><li class="cf-toc-l3"><a href="#enginecapabilityid">EngineCapabilityId</a></li><li class="cf-toc-l3"><a href="#engineeventmap">EngineEventMap</a></li><li class="cf-toc-l3"><a href="#enginefactory">EngineFactory</a></li><li class="cf-toc-l3"><a href="#exportoptions">ExportOptions</a></li><li class="cf-toc-l3"><a href="#hittestresult">HitTestResult</a></li><li class="cf-toc-l3"><a href="#leafercanvasbridge">LeaferCanvasBridge</a></li><li class="cf-toc-l3"><a href="#leaferenginedependencies">LeaferEngineDependencies</a></li><li class="cf-toc-l3"><a href="#photocraftcommandexecutor">PhotoCraftCommandExecutor</a></li><li class="cf-toc-l3"><a href="#photocraftdocumentprojection">PhotoCraftDocumentProjection</a></li><li class="cf-toc-l3"><a href="#photocraftengineoptions">PhotoCraftEngineOptions</a></li><li class="cf-toc-l3"><a href="#photocraftexportpayload">PhotoCraftExportPayload</a></li><li class="cf-toc-l3"><a href="#photocraftjsonvalue">PhotoCraftJsonValue</a></li><li class="cf-toc-l3"><a href="#photocraftruntime">PhotoCraftRuntime</a></li><li class="cf-toc-l3"><a href="#point">Point</a></li><li class="cf-toc-l3"><a href="#resizemode">ResizeMode</a></li><li class="cf-toc-l3"><a href="#viewportstate">ViewportState</a></li></ul></div></aside>

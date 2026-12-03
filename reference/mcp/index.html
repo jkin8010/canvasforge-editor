@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/reference/mcp.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
@@ -122,6 +124,7 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 <nav class="cf-crumbs"><a href="/canvasforge-editor/reference/mcp/">项目文档</a><i>/</i><span>MCP 服务端</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/reference/mcp.md" data-cf-copy-md-title="MCP 服务端"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/reference/mcp.md" target="_blank" rel="noreferrer">原文 .md</a></div>
 <article class="cf-article"><h1 id="mcp-服务端">MCP 服务端<a class="cf-anchor" href="#mcp-服务端" aria-hidden="true" tabindex="-1">#</a></h1>
 <p><code>canvasforge/editor</code> 可以作为一个标准 MCP 服务运行，让任意 MCP 客户端在<strong>无浏览器</strong>环境里 打开、修改、保存工程文件。</p>
 <h2 id="快速开始">快速开始<a class="cf-anchor" href="#快速开始" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -186,7 +189,7 @@ const { server } = createEditorMcpServer({
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/reference/"><small>上一页</small><span>项目文档</span></a><a class="cf-pager-next" href="/canvasforge-editor/reference/changelog/"><small>下一页</small><span>更新日志</span></a></nav>
 <footer class="cf-foot">
 <p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
-<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
 <aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#mcp-服务端">MCP 服务端</a></li><li class="cf-toc-l2"><a href="#快速开始">快速开始</a></li><li class="cf-toc-l1"><a href="#先构建">先构建</a></li><li class="cf-toc-l1"><a href="#以-stdio-启动proposal-模式默认">以 stdio 启动（proposal 模式，默认）</a></li><li class="cf-toc-l1"><a href="#允许写文件">允许写文件</a></li><li class="cf-toc-l2"><a href="#客户端配置">客户端配置</a></li><li class="cf-toc-l2"><a href="#工具">工具</a></li><li class="cf-toc-l2"><a href="#两种模式">两种模式</a></li><li class="cf-toc-l2"><a href="#路径安全">路径安全</a></li><li class="cf-toc-l2"><a href="#提案类工具的前提">提案类工具的前提</a></li><li class="cf-toc-l2"><a href="#渲染边界">渲染边界</a></li><li class="cf-toc-l2"><a href="#apng-与-gif为什么两个都要">APNG 与 GIF：为什么两个都要</a></li><li class="cf-toc-l2"><a href="#文本与字体">文本与字体</a></li><li class="cf-toc-l2"><a href="#尚未提供">尚未提供</a></li></ul></div></aside>

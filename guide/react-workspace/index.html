@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/guide/react-workspace.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
@@ -122,6 +124,7 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 <nav class="cf-crumbs"><a href="/canvasforge-editor/guide/react-workspace/">使用指南</a><i>/</i><span>React 工作区</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/guide/react-workspace.md" data-cf-copy-md-title="React 工作区"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/guide/react-workspace.md" target="_blank" rel="noreferrer">原文 .md</a></div>
 <article class="cf-article"><h1 id="react-工作区">React 工作区<a class="cf-anchor" href="#react-工作区" aria-hidden="true" tabindex="-1">#</a></h1>
 <p><code>@jkin8010/canvasforge-editor/react</code> 提供一个装好的编辑器外壳。默认你会得到菜单栏、工具栏、画布、右侧双栏面板、历史与导出控件——不用一行布局代码。</p>
 <div class="cf-alert cf-alert-note"><p class="cf-alert-title">说明</p><p>别忘记样式：<code>import &#39;@jkin8010/canvasforge-editor/react/styles.css&#39;</code>。没有它面板会堆在画布下面。</p></div>
@@ -204,7 +207,7 @@ registry.registerAll(myActions)   // 重复 id 会抛 &#39;Action &quot;x&quot; 
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/guide/concepts/"><small>上一页</small><span>核心概念</span></a><a class="cf-pager-next" href="/canvasforge-editor/guide/core-model/"><small>下一页</small><span>核心模型：文档、补丁、命令</span></a></nav>
 <footer class="cf-foot">
 <p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
-<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
 <aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#react-工作区">React 工作区</a></li><li class="cf-toc-l2"><a href="#editorworkspace">EditorWorkspace</a></li><li class="cf-toc-l2"><a href="#内置插件">内置插件</a></li><li class="cf-toc-l2"><a href="#写一个插件">写一个插件</a></li><li class="cf-toc-l2"><a href="#布局持久化">布局持久化</a></li><li class="cf-toc-l2"><a href="#会话与底层-provider">会话与底层 Provider</a></li><li class="cf-toc-l2"><a href="#动作注册表">动作注册表</a></li><li class="cf-toc-l2"><a href="#诊断怎么读">诊断怎么读</a></li></ul></div></aside>

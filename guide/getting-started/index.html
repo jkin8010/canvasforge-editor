@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/guide/getting-started.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
@@ -122,6 +124,7 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 <nav class="cf-crumbs"><a href="/canvasforge-editor/guide/getting-started/">使用指南</a><i>/</i><span>快速开始</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/guide/getting-started.md" data-cf-copy-md-title="快速开始"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/guide/getting-started.md" target="_blank" rel="noreferrer">原文 .md</a></div>
 <article class="cf-article"><h1 id="快速开始">快速开始<a class="cf-anchor" href="#快速开始" aria-hidden="true" tabindex="-1">#</a></h1>
 <h2 id="环境要求">环境要求<a class="cf-anchor" href="#环境要求" aria-hidden="true" tabindex="-1">#</a></h2>
 <div class="cf-table"><table><thead><tr><th>项</th><th>版本</th><th>说明</th></tr></thead><tbody><tr><td>Node.js</td><td>&gt;= 20</td><td>仓库 <code>engines</code> 字段约束</td></tr><tr><td>pnpm</td><td>11.x</td><td>仓库使用 <code>pnpm@11.5.2</code>；npm/yarn 能装包，但跑不了本仓库脚本</td></tr><tr><td>React</td><td>19.x</td><td><code>react</code> / <code>react-dom</code> 是 peer 依赖，只在使用 <code>/react</code> 面时需要</td></tr><tr><td>浏览器</td><td>支持 WebAssembly 与 Canvas 2D</td><td>Playground 与 Leafer 引擎的实际运行环境</td></tr></tbody></table></div>
@@ -202,7 +205,7 @@ pnpm build</code></pre></div>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/guide/"><small>上一页</small><span>使用指南</span></a><a class="cf-pager-next" href="/canvasforge-editor/guide/concepts/"><small>下一页</small><span>核心概念</span></a></nav>
 <footer class="cf-foot">
 <p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
-<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
 <aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#快速开始">快速开始</a></li><li class="cf-toc-l2"><a href="#环境要求">环境要求</a></li><li class="cf-toc-l2"><a href="#安装">安装</a></li><li class="cf-toc-l2"><a href="#最小可运行工作区">最小可运行工作区</a></li><li class="cf-toc-l2"><a href="#无头闭环不用-react-也能改文档">无头闭环：不用 React 也能改文档</a></li><li class="cf-toc-l2"><a href="#跑本仓库的-playground">跑本仓库的 Playground</a></li><li class="cf-toc-l2"><a href="#提交前自检">提交前自检</a></li><li class="cf-toc-l2"><a href="#常见问题">常见问题</a></li></ul></div></aside>

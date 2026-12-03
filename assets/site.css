@@ -187,6 +187,20 @@ a:hover { text-decoration: underline; }
 .cf-crumbs a { color: var(--text-dim); }
 .cf-crumbs a:hover { color: var(--accent); }
 
+/* 页面级 Markdown 操作：复制整页给 coding agent */
+.cf-page-actions { display: flex; align-items: center; gap: 12px; margin: -2px 0 20px; }
+.cf-md-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  font: inherit; font-size: 12.5px; line-height: 1; padding: 7px 11px;
+  color: var(--text-dim); background: var(--bg-raise); border: 1px solid var(--line);
+  border-radius: 8px; cursor: pointer; transition: color 0.15s, border-color 0.15s;
+}
+.cf-md-btn::before { content: '⧉'; font-size: 12px; opacity: 0.7; }
+.cf-md-btn:hover { color: var(--text); border-color: var(--line-strong); }
+.cf-md-btn.is-busy { opacity: 0.6; cursor: progress; }
+.cf-md-link { font-size: 12.5px; color: var(--text-dim); }
+.cf-md-link:hover { color: var(--accent); }
+
 /* ── 正文 ───────────────────────────────────────────── */
 .cf-article { max-width: 780px; }
 .cf-article > h1:first-child { margin-top: 0; }
@@ -334,6 +348,8 @@ blockquote { margin: 16px 0; padding: 2px 16px; border-left: 3px solid var(--lin
 .cf-hero h1 { margin: 0 0 14px; font-size: 40px; line-height: 1.15; letter-spacing: -0.03em; }
 .cf-hero-lead { margin: 0 0 22px; font-size: 16.5px; color: var(--text-soft); max-width: 640px; }
 .cf-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.cf-hero-agent { margin: 6px 0 0; font-size: 12.5px; color: var(--text-dim); }
+.cf-hero-agent code { font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--bg-raise); border: 1px solid var(--line); }
 .cf-btn {
   display: inline-flex; align-items: center;
   height: 36px; padding: 0 16px;

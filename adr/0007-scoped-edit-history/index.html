@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/adr/0007-scoped-edit-history.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
@@ -122,6 +124,7 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 <nav class="cf-crumbs"><a href="/canvasforge-editor/adr/0007-scoped-edit-history/">架构决策记录</a><i>/</i><span>ADR 0007：抠图和贴图编辑使用独立 History 子会话</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/adr/0007-scoped-edit-history.md" data-cf-copy-md-title="ADR 0007：抠图和贴图编辑使用独立 History 子会话"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/adr/0007-scoped-edit-history.md" target="_blank" rel="noreferrer">原文 .md</a></div>
 <article class="cf-article"><h1 id="adr-0007抠图和贴图编辑使用独立-history-子会话">ADR 0007：抠图和贴图编辑使用独立 History 子会话<a class="cf-anchor" href="#adr-0007抠图和贴图编辑使用独立-history-子会话" aria-hidden="true" tabindex="-1">#</a></h1>
 <ul>
 <li>状态：Accepted（目标决策，实施待 E1/E2/E7）</li>
@@ -137,7 +140,7 @@
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/adr/0006-history-transaction-model/"><small>上一页</small><span>ADR 0006：History 以用户事务为单位，不按 Command 合并</span></a><a class="cf-pager-next" href="/canvasforge-editor/adr/0008-rust-file-codecs/"><small>下一页</small><span>ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</span></a></nav>
 <footer class="cf-foot">
 <p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
-<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
 <aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#adr-0007抠图和贴图编辑使用独立-history-子会话">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li><li class="cf-toc-l2"><a href="#决策">决策</a></li><li class="cf-toc-l2"><a href="#影响">影响</a></li></ul></div></aside>

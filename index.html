@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
@@ -122,7 +124,8 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 
-<article class="cf-article"><div class="cf-hero"><img class="cf-hero-logo" src="/canvasforge-editor/assets/logo.png" alt="CanvasForge Editor" width="72" height="72" /><p class="cf-hero-eyebrow">库文档 · API 参考 · Playground</p><h1>CanvasForge Editor</h1><p class="cf-hero-lead">把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。</p><div class="cf-hero-actions"><a class="cf-btn cf-btn-primary" href="/canvasforge-editor/guide/getting-started/">快速开始</a><a class="cf-btn" href="/canvasforge-editor/api/">API 参考</a><a class="cf-btn" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">打开 Playground</a></div></div><article class="cf-article cf-home-article"><h1 id="概览">概览<a class="cf-anchor" href="#概览" aria-hidden="true" tabindex="-1">#</a></h1>
+
+<article class="cf-article"><div class="cf-hero"><img class="cf-hero-logo" src="/canvasforge-editor/assets/logo.png" alt="CanvasForge Editor" width="72" height="72" /><p class="cf-hero-eyebrow">库文档 · API 参考 · Playground</p><h1>CanvasForge Editor</h1><p class="cf-hero-lead">把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。</p><div class="cf-hero-actions"><a class="cf-btn cf-btn-primary" href="/canvasforge-editor/guide/getting-started/">快速开始</a><a class="cf-btn" href="/canvasforge-editor/api/">API 参考</a><a class="cf-btn" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">打开 Playground</a></div><p class="cf-hero-agent">给 Coding Agent 取料：<a href="/canvasforge-editor/llms.txt">llms.txt</a> 索引 · <a href="/canvasforge-editor/llms-full.txt">llms-full.txt</a> 全文 · 每页正文都有同名 <code>.md</code></p></div><article class="cf-article cf-home-article"><h1 id="概览">概览<a class="cf-anchor" href="#概览" aria-hidden="true" tabindex="-1">#</a></h1>
 <p>CanvasForge Editor 是一个<strong>把图像编辑器当作库来交付</strong>的包：文档模型、命令与撤销栈、插件运行时、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器，以及一个 MCP 服务端。它不是一个&quot;装好就能用的修图软件&quot;，而是一组让你在自己的产品里组装编辑器的零件。</p>
 <div class="cf-alert cf-alert-note"><p class="cf-alert-title">说明</p><p>本文档站由仓库内容在 CI 中生成，页面版本与 npm 包版本一致。API 参考从源码类型实时抽取，不手工维护。</p></div>
 <h2 id="设计取向">设计取向<a class="cf-anchor" href="#设计取向" aria-hidden="true" tabindex="-1">#</a></h2>
@@ -153,6 +156,15 @@ if (engine.contractVersion !== EDITOR_CONTRACT_VERSION) {
 <li>内置的 React 工具与面板是&quot;可用的默认值&quot;，不是产品定稿。改交互优先走插件覆盖，而不是改 <code>src/react</code>。</li>
 <li>文档 schema 目前是 <code>schemaVersion: 1</code>，没有历史迁移器；跨版本读旧项目文件属于宿主责任。</li>
 </ul>
+<h2 id="写给-coding-agent">写给 Coding Agent<a class="cf-anchor" href="#写给-coding-agent" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>文档站不只给人看。每页正文都同时以 Markdown 落盘，模型可以直接取原文，不用解析 HTML：</p>
+<ul>
+<li><code>llms.txt</code>：全站目录，每行是「标题 + Markdown 地址 + 一句摘要」，先看它再决定抓哪几页。</li>
+<li><code>llms-full.txt</code>：整站 Markdown 拼成一份，适合一次性喂进上下文。</li>
+<li>单页原文：把页面地址末尾的 <code>/</code> 换成 <code>.md</code>，例如 <code>/guide/getting-started/</code> → <code>/guide/getting-started.md</code>。</li>
+<li>页面顶部的「复制 Markdown」按钮，复制的是同一份原文，开头带一行出处注释（页面地址、构建版本、源文件路径）。</li>
+</ul>
+<p>站点根地址之后直接拼文件名，例如 <code>https://jkin8010.github.io/canvasforge-editor/llms.txt</code>。这些文件由 CI 在每次构建时重新生成，和页面版本同源。</p>
 <h2 id="从这里开始">从这里开始<a class="cf-anchor" href="#从这里开始" aria-hidden="true" tabindex="-1">#</a></h2>
 <ul>
 <li>第一次接入：<a href="/canvasforge-editor/guide/getting-started/"><code>快速开始</code></a></li>
@@ -163,7 +175,7 @@ if (engine.contractVersion !== EDITOR_CONTRACT_VERSION) {
 
 <footer class="cf-foot">
 <p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
-<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
 </div>

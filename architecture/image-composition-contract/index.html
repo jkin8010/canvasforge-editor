@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
 <link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/architecture/image-composition-contract.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
 <script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
@@ -122,6 +124,7 @@
 <div class="cf-scrim" data-cf-scrim hidden></div>
 <main class="cf-main">
 <nav class="cf-crumbs"><a href="/canvasforge-editor/architecture/image-composition-contract/">架构设计</a><i>/</i><span>Mask、像素与导出契约</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/architecture/image-composition-contract.md" data-cf-copy-md-title="Mask、像素与导出契约"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/architecture/image-composition-contract.md" target="_blank" rel="noreferrer">原文 .md</a></div>
 <article class="cf-article"><h1 id="mask像素与导出契约">Mask、像素与导出契约<a class="cf-anchor" href="#mask像素与导出契约" aria-hidden="true" tabindex="-1">#</a></h1>
 <ul>
 <li>状态：目标规范；现有 Adapter/Processor 待按此统一</li>
@@ -179,7 +182,7 @@ outputAlpha = sourceAlpha * layerOpacity * effectiveMask</code></pre></div>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/architecture/i18n-architecture/"><small>上一页</small><span>Editor 国际化（i18n）架构与验收</span></a><a class="cf-pager-next" href="/canvasforge-editor/architecture/legacy-import/"><small>下一页</small><span>旧文档导入</span></a></nav>
 <footer class="cf-foot">
 <p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
-<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+<p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
 <aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#mask像素与导出契约">Mask、像素与导出契约</a></li><li class="cf-toc-l2"><a href="#1-mask-编辑和计算">1. Mask 编辑和计算</a></li><li class="cf-toc-l3"><a href="#编辑视图与操作分配">编辑视图与操作分配</a></li><li class="cf-toc-l2"><a href="#2-应用与恢复">2. 应用与恢复</a></li><li class="cf-toc-l2"><a href="#3-坐标与像素描述">3. 坐标与像素描述</a></li><li class="cf-toc-l2"><a href="#4-文档级导出">4. 文档级导出</a></li><li class="cf-toc-l2"><a href="#5-pngapnghdr-保存规则">5. PNG/APNG/HDR 保存规则</a></li><li class="cf-toc-l2"><a href="#6-测试与性能">6. 测试与性能</a></li></ul></div></aside>
