@@ -91,6 +91,34 @@
     document.body.removeChild(area);
   }
 
+  // ── 整页 Markdown 复制：给 coding agent 递料用 ──
+  document.querySelectorAll('[data-cf-copy-md]').forEach(function (button) {
+    var label = button.querySelector('.cf-md-btn-label') || button;
+    var idle = label.textContent;
+    var busy = false;
+    var restore = function (text, delay) {
+      setTimeout(function () { label.textContent = idle; busy = false; }, delay || 1600);
+      label.textContent = text;
+    };
+    var copy = function (text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { restore('已复制 Markdown'); }, function () { fallback(text, function () { restore('已复制 Markdown'); }); });
+      } else {
+        fallback(text, function () { restore('已复制 Markdown'); });
+      }
+    };
+    button.addEventListener('click', function () {
+      if (busy) return;
+      busy = true;
+      label.textContent = '读取中…';
+      // 页面旁就有同名 .md，直接取原文，避免再从 DOM 反推 Markdown。
+      fetch(button.dataset.cfCopyMd, { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.text() : Promise.reject(new Error('HTTP ' + res.status)); })
+        .then(copy)
+        .catch(function () { restore('读取失败，请开原文 .md', 2600); });
+    });
+  });
+
   // ── 目录高亮 ──
   var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.cf-toc a'));
   if (tocLinks.length && 'IntersectionObserver' in window) {

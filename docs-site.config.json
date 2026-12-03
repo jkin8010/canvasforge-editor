@@ -4,6 +4,7 @@
   "description": "把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。",
   "lang": "zh-CN",
   "repo": "https://github.com/jkin8010/canvasforge-editor",
+  "siteUrl": "https://jkin8010.github.io/canvasforge-editor",
   "branch": "main",
   "sections": [
     {

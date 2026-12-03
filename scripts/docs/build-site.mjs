@@ -102,6 +102,45 @@ function joinRoute(base, route) {
   return routePrefix(base) + route.replace(/^\//, '')
 }
 
+/** 页面正文的 Markdown 地址：/guide/x/ -> /guide/x.md。 */
+function markdownRoute(route) {
+  return route.replace(/\/$/, '') + '.md'
+}
+
+/** 站点绝对地址。llms.txt 里给完整 URL，别让 agent 去猜主机名。 */
+function siteOrigin(config) {
+  const configured = (config.siteUrl ?? '').replace(/\/$/, '')
+  if (configured) return configured
+  const repo = (config.repo ?? '').replace(/\.git$/, '').replace(/\/$/, '')
+  const match = repo.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)$/)
+  return match ? 'https://' + match[1] + '.github.io/' + match[2] : ''
+}
+
+/**
+ * 供复制/下载的 Markdown：原文一字不动，只在最前面加一行注释说明出处。
+ * 注释对渲染不可见，但把版本、页面地址、源文件都留给了接手的 agent。
+ */
+function markdownDocument({ markdown, version, pageUrl, sourcePath }) {
+  const notes = ['页面 ' + pageUrl, '版本 v' + version, '源文件 ' + sourcePath]
+  return '<!-- canvasforge-docs: ' + notes.join(' · ') + ' -->\n\n' + markdown.replace(/\s*$/, '\n')
+}
+
+/** route -> 绝对地址；origin 为空时退回站内路径。 */
+function siteUrl(origin, route) {
+  const clean = String(route ?? '').replace(/^\/+/, '')
+  if (!origin) return '/' + clean
+  return clean ? origin + '/' + clean : origin + '/'
+}
+
+/** llms.txt 的一行摘要：剥掉标题、截到第一个句号，别把整段正文塞进索引。 */
+function summarize(plain, title) {
+  let text = String(plain ?? '').replace(/\s+/g, ' ').trim()
+  if (title && text.startsWith(title)) text = text.slice(title.length).trim()
+  const sentence = text.match(/^(.{12,150}?)[。！？]/)
+  if (sentence) return sentence[1] + '。'
+  return text.length > 120 ? text.slice(0, 120) + '…' : text
+}
+
 function splitHash(href) {
   const at = href.indexOf('#')
   return at === -1 ? [href, ''] : [href.slice(0, at), href.slice(at)]
@@ -196,7 +235,7 @@ function tocHtml(toc) {
   return '<div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul>' + items.join('') + '</ul></div>'
 }
 
-function layout({ config, base, playgroundHref, body, nav, toc, pageTitle, version, description, breadcrumb, pager, pageClass = '' }) {
+function layout({ config, base, playgroundHref, body, nav, toc, pageTitle, version, description, breadcrumb, pager, pageClass = '', actions = '', markdownHref = '' }) {
   const title = pageTitle ? pageTitle + ' · ' + config.title : config.title
   const head = [
     '<!doctype html>',
@@ -209,6 +248,9 @@ function layout({ config, base, playgroundHref, body, nav, toc, pageTitle, versi
     '<link rel="icon" type="image/png" href="' + joinRoute(base, 'assets/favicon.png') + '" />',
     '<link rel="apple-touch-icon" href="' + joinRoute(base, 'assets/apple-touch-icon.png') + '" />',
     '<link rel="stylesheet" href="' + joinRoute(base, 'assets/site.css') + '?v=' + encodeURIComponent(version) + '" />',
+    // 页面自己的 Markdown 原文就在这里，agent 抓页面时能直接发现。
+    markdownHref ? '<link rel="alternate" type="text/markdown" href="' + markdownHref + '" title="Markdown 原文" />' : '',
+    '<link rel="alternate" type="text/plain" href="' + joinRoute(base, 'llms-full.txt') + '" title="全文 Markdown" />',
     '<script>window.__CF__={base:' + JSON.stringify(routePrefix(base)) + ',version:' + JSON.stringify(version) + '};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>',
     '</head>',
     '<body>',
@@ -231,11 +273,12 @@ function layout({ config, base, playgroundHref, body, nav, toc, pageTitle, versi
     '<div class="cf-scrim" data-cf-scrim hidden></div>',
     '<main class="cf-main">',
     breadcrumb ?? '',
+    actions,
     '<article class="cf-article">' + body + '</article>',
     pager ?? '',
     '<footer class="cf-foot">',
     '<p>本站由仓库内容自动生成 · 版本 ' + escapeHtml(version) + '</p>',
-    '<p><a href="' + joinRoute(base, 'reference/changelog/') + '">更新日志</a> · <a href="' + joinRoute(base, 'reference/roadmap/') + '">路线图</a>' + (config.repo ? ' · <a href="' + config.repo + '">源码</a>' : '') + '</p>',
+    '<p><a href="' + joinRoute(base, 'reference/changelog/') + '">更新日志</a> · <a href="' + joinRoute(base, 'reference/roadmap/') + '">路线图</a> · <a href="' + joinRoute(base, 'llms.txt') + '">llms.txt</a>' + (config.repo ? ' · <a href="' + config.repo + '">源码</a>' : '') + '</p>',
     '</footer>',
     '</main>',
   ]
@@ -295,7 +338,7 @@ function copyDir(from, to) {
   return true
 }
 
-function renderPageToFile({ page, pages, fileMap, config, repoRoot, base, playgroundHref, outDir, version, searchIndex }) {
+function renderPageToFile({ page, pages, fileMap, config, repoRoot, base, playgroundHref, outDir, version, searchIndex, markdownPages }) {
   const markdown = readFileSafe(page.file)
   if (markdown === null) return null
   const resolveLink = createLinkResolver({ page, fileMap, repoRoot, config, base })
@@ -303,6 +346,27 @@ function renderPageToFile({ page, pages, fileMap, config, repoRoot, base, playgr
   const rendered = renderMarkdown(markdown, { resolveLink, resolveImage })
   const pageTitle = titleFromMarkdown(markdown, page.navLabel)
   const nav = navHtml({ pages, base, currentRoute: page.route, homeRoute: '' })
+  // 每页在 HTML 旁边落一份 .md，浏览器、curl 和 coding agent 都能直接拿原文。
+  const mdRoute = markdownRoute(page.route)
+  const mdHref = joinRoute(base, mdRoute)
+  const origin = siteOrigin(config)
+  const sourcePath = page.sectionId === 'api'
+    ? '由 src 的公开导出类型生成'
+    : path.relative(repoRoot, page.file)
+  const mdDocument = markdownDocument({
+    markdown,
+    version,
+    pageUrl: siteUrl(origin, page.route),
+    sourcePath,
+  })
+  writeFile(path.join(outDir, mdRoute), mdDocument)
+  const actions = [
+    '<div class="cf-page-actions">',
+    '<button class="cf-md-btn" type="button" data-cf-copy-md="' + mdHref + '" data-cf-copy-md-title="' + escapeHtml(pageTitle) + '">',
+    '<span class="cf-md-btn-label">复制 Markdown</span></button>',
+    '<a class="cf-md-link" href="' + mdHref + '" target="_blank" rel="noreferrer">原文 .md</a>',
+    '</div>',
+  ].join('')
   const html = layout({
     config,
     base,
@@ -314,6 +378,8 @@ function renderPageToFile({ page, pages, fileMap, config, repoRoot, base, playgr
     description: rendered.plain.slice(0, 160),
     breadcrumb: breadcrumbHtml({ page, base }),
     pager: pagerHtml({ pages, page, base, sectionId: page.sectionId }),
+    actions,
+    markdownHref: mdHref,
   })
   writeFile(path.join(outDir, page.route, 'index.html'), html)
   searchIndex.push({
@@ -321,6 +387,14 @@ function renderPageToFile({ page, pages, fileMap, config, repoRoot, base, playgr
     t: pageTitle,
     s: page.sectionLabel,
     x: rendered.plain.slice(0, 2600),
+  })
+  markdownPages.push({
+    title: pageTitle,
+    section: page.sectionLabel,
+    url: siteUrl(origin, page.route),
+    mdUrl: siteUrl(origin, mdRoute),
+    summary: summarize(rendered.plain, pageTitle),
+    markdown: mdDocument,
   })
   return { pageTitle, markdown, rendered }
 }
@@ -350,7 +424,9 @@ function homeHtml({ config, base, playgroundHref, version, introHtml, sections, 
     '<a class="cf-btn cf-btn-primary" href="' + joinRoute(base, 'guide/getting-started/') + '">快速开始</a>',
     '<a class="cf-btn" href="' + joinRoute(base, 'api/') + '">API 参考</a>',
     '<a class="cf-btn" href="' + playgroundHref + '" target="_blank" rel="noreferrer">打开 Playground</a>',
-    '</div></div>',
+    '</div>',
+    '<p class="cf-hero-agent">给 Coding Agent 取料：<a href="' + joinRoute(base, 'llms.txt') + '">llms.txt</a> 索引 · <a href="' + joinRoute(base, 'llms-full.txt') + '">llms-full.txt</a> 全文 · 每页正文都有同名 <code>.md</code></p>',
+    '</div>',
     '<article class="cf-article cf-home-article">' + introHtml + '</article>',
     '<div class="cf-cards">' + cards + '</div>',
   ].join('')
@@ -367,6 +443,55 @@ function homeHtml({ config, base, playgroundHref, version, introHtml, sections, 
     pager: '',
     pageClass: 'cf-home',
   })
+}
+
+/**
+ * llms.txt：给 agent 的目录。只列页面标题、Markdown 地址和一句摘要，
+ * 先看索引再决定抓哪几页，比一次吞掉全文省 token。
+ */
+function llmsTxt({ config, version, markdownPages }) {
+  const origin = siteOrigin(config)
+  const grouped = new Map()
+  for (const entry of markdownPages) {
+    if (!grouped.has(entry.section)) grouped.set(entry.section, [])
+    grouped.get(entry.section).push(entry)
+  }
+  const lines = [
+    '# ' + config.title,
+    '',
+    '> ' + (config.description ?? '').replace(/\s+/g, ' ').trim(),
+    '',
+    '- 版本：v' + version,
+    '- 站点：' + siteUrl(origin, ''),
+    '- 全文（所有页面拼成一份）：' + siteUrl(origin, 'llms-full.txt'),
+    '- 单页 Markdown：把页面地址末尾的斜杠换成 ".md"，例如 ' + (markdownPages[1] ?? markdownPages[0])?.mdUrl,
+    '- 生成方式：CI 从仓库内容生成，随版本发布同步更新。',
+    '',
+  ]
+  for (const [section, entries] of grouped) {
+    lines.push('## ' + section, '')
+    for (const entry of entries) {
+      lines.push('- [' + entry.title + '](' + entry.mdUrl + ')' + (entry.summary ? '：' + entry.summary : ''))
+    }
+    lines.push('')
+  }
+  return lines.join('\n')
+}
+
+/** llms-full.txt：整站 Markdown 拼接，一份文件喂满上下文。 */
+function llmsFullTxt({ config, version, markdownPages }) {
+  const header = [
+    '# ' + config.title + ' · 全文 Markdown',
+    '',
+    '> ' + (config.description ?? '').replace(/\s+/g, ' ').trim(),
+    '',
+    '版本 v' + version + ' · 共 ' + markdownPages.length + ' 页 · 由仓库 CI 生成，随版本发布同步更新。',
+    '',
+  ].join('\n')
+  const body = markdownPages
+    .map((entry) => '<!-- 页面：' + entry.url + ' -->\n\n' + entry.markdown.replace(/\s*$/, '\n'))
+    .join('\n---\n\n')
+  return header + '\n' + body
 }
 
 export async function buildSite(options) {
@@ -439,8 +564,9 @@ export async function buildSite(options) {
   }
 
   const searchIndex = []
+  const markdownPages = []
   for (const page of pages) {
-    renderPageToFile({ page, pages, fileMap, config, repoRoot, base, playgroundHref, outDir, version, searchIndex })
+    renderPageToFile({ page, pages, fileMap, config, repoRoot, base, playgroundHref, outDir, version, searchIndex, markdownPages })
   }
 
   const guideIndex = pages.find((page) => page.sectionId === 'guide' && /^(index|readme)$/i.test(page.slug))
@@ -467,5 +593,10 @@ export async function buildSite(options) {
   }
 
   writeFile(path.join(outDir, 'search-index.json'), JSON.stringify(searchIndex))
-  return { pages: pages.length, outDir, base, version }
+
+  // 给 coding agent 的两个入口：目录和全文。放在站点根，任何静态托管都能直接取。
+  writeFile(path.join(outDir, 'llms.txt'), llmsTxt({ config, version, markdownPages }))
+  writeFile(path.join(outDir, 'llms-full.txt'), llmsFullTxt({ config, version, markdownPages }))
+
+  return { pages: pages.length, outDir, base, version, markdownPages: markdownPages.length }
 }

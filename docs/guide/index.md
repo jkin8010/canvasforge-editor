@@ -46,6 +46,17 @@ if (engine.contractVersion !== EDITOR_CONTRACT_VERSION) {
 - 内置的 React 工具与面板是"可用的默认值"，不是产品定稿。改交互优先走插件覆盖，而不是改 `src/react`。
 - 文档 schema 目前是 `schemaVersion: 1`，没有历史迁移器；跨版本读旧项目文件属于宿主责任。
 
+## 写给 Coding Agent
+
+文档站不只给人看。每页正文都同时以 Markdown 落盘，模型可以直接取原文，不用解析 HTML：
+
+- `llms.txt`：全站目录，每行是「标题 + Markdown 地址 + 一句摘要」，先看它再决定抓哪几页。
+- `llms-full.txt`：整站 Markdown 拼成一份，适合一次性喂进上下文。
+- 单页原文：把页面地址末尾的 `/` 换成 `.md`，例如 `/guide/getting-started/` → `/guide/getting-started.md`。
+- 页面顶部的「复制 Markdown」按钮，复制的是同一份原文，开头带一行出处注释（页面地址、构建版本、源文件路径）。
+
+站点根地址之后直接拼文件名，例如 `https://jkin8010.github.io/canvasforge-editor/llms.txt`。这些文件由 CI 在每次构建时重新生成，和页面版本同源。
+
 ## 从这里开始
 
 - 第一次接入：[`快速开始`](./getting-started.md)

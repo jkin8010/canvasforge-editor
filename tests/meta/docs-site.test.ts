@@ -12,8 +12,12 @@ import { describe, expect, it } from 'vitest'
 const ROOT = resolve(import.meta.dirname, '../..')
 const CONFIG = JSON.parse(readFileSync(resolve(ROOT, 'docs-site.config.json'), 'utf8')) as {
   repo: string
+  siteUrl?: string
   sections: { id: string; dir?: string; files?: string[] }[]
 }
+const BUILD = readFileSync(resolve(ROOT, 'scripts/docs/build-site.mjs'), 'utf8')
+const SITE_JS = readFileSync(resolve(ROOT, 'scripts/docs/assets/site.js'), 'utf8')
+const SERVE = readFileSync(resolve(ROOT, 'scripts/docs/serve.mjs'), 'utf8')
 const WORKFLOW = readFileSync(resolve(ROOT, '.github/workflows/docs.yml'), 'utf8')
 const PUBLISH = readFileSync(resolve(ROOT, 'scripts/docs/publish-gh-pages.sh'), 'utf8')
 const PACKAGE = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')) as {
@@ -36,6 +40,21 @@ describe('docs site', () => {
   it('ships the playground with the site so its wasm assets resolve', () => {
     expect(PACKAGE.scripts['docs:playground']).toContain('--with-playground')
     expect(PACKAGE.scripts['docs:build']).toContain('scripts/docs/build.mjs')
+  })
+
+  it('hands every page to coding agents as markdown', () => {
+    // 每页写一份同名 .md、页面里给出复制按钮与 alternate 链接、站点根给出 llms.txt 索引。
+    expect(BUILD).toContain('markdownRoute(page.route)')
+    expect(BUILD).toContain("path.join(outDir, mdRoute)")
+    expect(BUILD).toContain('data-cf-copy-md')
+    expect(BUILD).toContain('type="text/markdown"')
+    expect(BUILD).toContain("'llms.txt'")
+    expect(BUILD).toContain("'llms-full.txt'")
+    expect(SITE_JS).toContain('data-cf-copy-md')
+    // 本地预览也要把 .md 当文本发，否则浏览器会当附件下载。
+    expect(SERVE).toContain("'.md': 'text/markdown; charset=utf-8'")
+    // llms.txt 里写绝对地址，站点根必须配置，不能靠推断。
+    expect(CONFIG.siteUrl).toMatch(/^https:\/\//)
   })
 
   it('archives released versions instead of overwriting them', () => {
