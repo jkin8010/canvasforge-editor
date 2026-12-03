@@ -95,3 +95,20 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           echo "publishing $VERSION with dist-tag $TAG"
           npm publish --access public --provenance --tag "$TAG"
+
+      # 预发布再补一个通道标签（0.4.1-alpha → alpha）：latest 表达「当前用哪个版本」，
+      # 通道标签表达「这条线的最新预发布」，两者不冲突，缺了它 @alpha 会停在旧版本上。
+      - name: Point prerelease channel tag
+        continue-on-error: true
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          case "$VERSION" in
+            *-*) ;;
+            *) echo "稳定版不发通道标签"; exit 0 ;;
+          esac
+          CHANNEL="${VERSION#*-}"
+          CHANNEL="${CHANNEL%%.*}"
+          PKG=$(node -p "require('./package.json').name")
+          echo "$PKG@$VERSION -> $CHANNEL"
+          npm dist-tag add "$PKG@$VERSION" "$CHANNEL"
+          npm dist-tag ls "$PKG"

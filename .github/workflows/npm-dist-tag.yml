@@ -1,0 +1,47 @@
+name: npm dist-tag
+
+# 预发布版本发出去以后，把 alpha/beta/rc 这类通道标签一并指到同一个版本，
+# 否则 `pnpm add <pkg>@alpha` 会停在很早以前的那次发布上。
+# 平时 release.yml 会自动做；这里是手动入口，用来回填历史上漂移的通道标签。
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '要打标签的版本，例如 0.4.1-alpha'
+        required: true
+        default: ''
+      tag:
+        description: 'dist-tag 名称，例如 alpha'
+        required: true
+        default: alpha
+
+permissions:
+  contents: read
+  id-token: write   # npm trusted publishing (OIDC) 需要
+
+jobs:
+  retag:
+    runs-on: ubuntu-latest
+    environment: npm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+          registry-url: 'https://registry.npmjs.org'
+
+      # OIDC trusted publishing 需要足够新的 npm。
+      - name: Upgrade npm
+        run: npm install -g npm@latest && npm --version
+
+      - name: Point dist-tag
+        env:
+          VERSION: ${{ inputs.version }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          PKG=$(node -p "require('./package.json').name")
+          echo "$PKG@$VERSION -> $TAG"
+          npm dist-tag add "$PKG@$VERSION" "$TAG"
+          npm dist-tag ls "$PKG"
