@@ -32,9 +32,9 @@ jobs:
           node-version: 22.14.0
           registry-url: 'https://registry.npmjs.org'
 
-      # OIDC trusted publishing 需要足够新的 npm。
+      # OIDC trusted publishing 要 npm >= 11.5；latest（12.x）要求更新的 node 才能装。
       - name: Upgrade npm
-        run: npm install -g npm@latest && npm --version
+        run: npm install -g npm@11 && npm --version
 
       - name: Point dist-tag
         env:
