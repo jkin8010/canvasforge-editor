@@ -67,8 +67,10 @@ for dir in v*/; do
 done
 
 find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-cp -a "$DOCS_DIR/." .
+# 先铺历史快照，再铺本次构建：同一版本被重建时，新产物必须赢过旧副本，
+# 反过来会把刚修好的页面用旧快照盖回去（root 修了、/v<version>/ 还是旧的）。
 cp -a "$work/keep/." .
+cp -a "$DOCS_DIR/." .
 
 node -e '
   const fs = require("node:fs")

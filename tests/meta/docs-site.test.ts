@@ -65,6 +65,8 @@ describe('docs site', () => {
     expect(BUILD).toContain('layout 缺少 playgroundHref')
     expect(WORKFLOW).toContain('bash scripts/docs/publish-gh-pages.sh')
     expect(PUBLISH).toContain('\"${dir%/}\"')
+    // 历史快照先铺、本次构建后铺：顺序反了，重建的快照会被旧副本盖掉。
+    expect(PUBLISH.indexOf('cp -a "$work/keep/." .')).toBeLessThan(PUBLISH.indexOf('cp -a "$DOCS_DIR/." .'))
     expect(PUBLISH).toContain('versions.json')
   })
 
