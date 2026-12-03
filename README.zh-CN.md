@@ -54,7 +54,7 @@ pnpm add @jkin8010/canvasforge-editor
 需要可复现时请锁定精确版本：
 
 ```bash
-pnpm add @jkin8010/canvasforge-editor@0.4.0-alpha
+pnpm add @jkin8010/canvasforge-editor@0.4.1-alpha
 ```
 
 ## 快速开始
@@ -81,7 +81,7 @@ export function App() {
 也可以按固定 Git tag 或 commit 引入，不依赖任何私有 registry：
 
 ```bash
-pnpm add github:jkin8010/canvasforge-editor#v0.4.0-alpha
+pnpm add github:jkin8010/canvasforge-editor#v0.4.1-alpha
 ```
 
 ## 包入口

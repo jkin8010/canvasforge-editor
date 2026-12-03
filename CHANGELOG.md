@@ -6,8 +6,23 @@
 
 ## [Unreleased]
 
+## [0.4.1-alpha] - 2026-12-03
+
+主题：**文档站上线**——对外接口文档、使用文档与 Playground 展示页由 CI 生成并发布到 `gh-pages`；同一份文档同时对 agent 开放 Markdown 出口。
+
+### Added
+
+- `scripts/docs/`：零新依赖的文档站生成器。`markdown.mjs` 渲染 GFM 子集（标题锚点、表格、列表、引用、围栏代码）、`build-site.mjs` 出导航/面包屑/翻页/搜索索引/版本快照、`extract-api.mjs` 用 TypeScript Compiler API 从各入口的 `index.ts` 抽取导出符号、`serve.mjs` 本地预览、`publish-gh-pages.sh` 发布。
+- 使用指南 `docs/guide/`：快速开始、核心概念、React 工作区、核心模型、渲染引擎、图像处理器、导出、扩展、测试；API 参考按 10 个包入口自动生成。
+- Playground 展示页编入站点 `/playground/`，`playground:build` 用 `vite base` 注入部署子路径。
+- 每页在 `index.html` 旁落同名 `.md`（正文一字不动，头部一行出处注释），页面顶部给「复制 Markdown / 原文 `.md`」，head 里给 `<link rel="alternate" type="text/markdown">`；站点根输出 `llms.txt`（分节索引 + 一句摘要）与 `llms-full.txt`（整站拼版）。
+- `.github/workflows/docs.yml`：PR 上只构建、非 PR 事件发布到 `gh-pages`；发布版本时另存 `/v<version>/` 快照并更新 `versions.json`。
+- 站点 Logo（`docs/assets/logo.png`、`apple-touch-icon.png`、`favicon.png`）与 README 徽章（npm 版本、周下载、在线文档、许可证、Node 版本）。
+
 ### Changed
 
+- `playground/rust-wasm-processor.ts`、`playground/project-io.ts`：WASM 与素材地址由根绝对路径改为 `document.baseURI` 相对解析，站点部署在 `/<repo>/` 子路径下不再 404。
+- README / README.zh-CN 的文档区指向 `llms.txt` 与每页 `.md`。
 - 发布通道改回 npm 的 `latest`：此前 `.github/workflows/release.yml` 把带 `-alpha` 的版本一律发到
   `alpha` dist-tag，`latest` 就停在第一次发布会（0.1.0-alpha）上——npmjs.com 的包页面、裸
   `npm install @jkin8010/canvasforge-editor` 和页面上的 README 全部跟随 `latest`，于是长期显示 /
@@ -352,6 +367,7 @@
 
 - alpha 阶段 API 仍可能按 semver 预发布规则调整；破坏性变更只会在 minor 提级时发生。
 
+[0.4.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.1-alpha
 [0.4.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.0-alpha
 [0.3.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.1-alpha
 [0.3.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.0-alpha

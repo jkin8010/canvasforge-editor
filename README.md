@@ -63,7 +63,7 @@ Releases follow npm's `latest` dist-tag, so the command above installs the newes
 version still carries a `-alpha` suffix. Pin an exact version when you need reproducibility:
 
 ```bash
-pnpm add @jkin8010/canvasforge-editor@0.4.0-alpha
+pnpm add @jkin8010/canvasforge-editor@0.4.1-alpha
 ```
 
 ## Quick start
@@ -90,7 +90,7 @@ export function App() {
 You can also consume a fixed Git tag or commit without any private registry:
 
 ```bash
-pnpm add github:jkin8010/canvasforge-editor#v0.4.0-alpha
+pnpm add github:jkin8010/canvasforge-editor#v0.4.1-alpha
 ```
 
 ## Entry points

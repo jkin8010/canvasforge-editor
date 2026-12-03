@@ -1,7 +1,7 @@
 # CanvasForge Editor 路线图
 
 状态：生效中
-最后验证：2026-12-02（0.4.0-alpha 发布）
+最后验证：2026-12-03（0.4.1-alpha 发布）
 事实来源：`CHANGELOG.md`、`docs/04-editor-architecture/*` 的「尚未实现」清单、`tests/` 中的可执行用例
 
 本文件只记录**版本级意图**。单篇文档的状态表（如 `docs/04-editor-architecture/README.md`）才是能力级别的
