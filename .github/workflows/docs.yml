@@ -36,7 +36,13 @@ on:
       - '.github/workflows/docs.yml'
   release:
     types: [published]
+  # 手动触发用于排查；snapshot 输入让「补一次版本快照」不必移动已经发布的 tag。
   workflow_dispatch:
+    inputs:
+      snapshot:
+        description: '额外产出的版本快照目录名，例如 0.4.1-alpha；留空则只更新站点'
+        required: false
+        default: ''
 
 # 默认只读；只有 publish job 需要写 gh-pages。
 permissions:
@@ -110,11 +116,13 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           echo "current=$VERSION" >> "$GITHUB_OUTPUT"
-          if [ "${{ github.event_name }}" = "release" ] || [ "${{ github.ref_type }}" = "tag" ]; then
-            echo "snapshot=$VERSION" >> "$GITHUB_OUTPUT"
-          else
-            echo "snapshot=" >> "$GITHUB_OUTPUT"
+          SNAPSHOT=""
+          if [ -n "${{ inputs.snapshot }}" ]; then
+            SNAPSHOT="${{ inputs.snapshot }}"
+          elif [ "${{ github.event_name }}" = "release" ] || [ "${{ github.ref_type }}" = "tag" ]; then
+            SNAPSHOT="$VERSION"
           fi
+          echo "snapshot=$SNAPSHOT" >> "$GITHUB_OUTPUT"
 
       # 站点挂在 Pages 的仓库子路径下；base 从仓库名推，仓库改名也不会 404。
       - name: Build docs site

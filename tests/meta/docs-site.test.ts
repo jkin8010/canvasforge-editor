@@ -59,6 +59,8 @@ describe('docs site', () => {
 
   it('archives released versions instead of overwriting them', () => {
     expect(WORKFLOW).toContain('DOCS_SNAPSHOT_VERSION: ${{ steps.version.outputs.snapshot }}')
+    // 补快照不能靠挪已经发布的 tag：手动触发要能直接指定快照目录。
+    expect(WORKFLOW).toContain('inputs.snapshot')
     expect(WORKFLOW).toContain('bash scripts/docs/publish-gh-pages.sh')
     expect(PUBLISH).toContain('\"${dir%/}\"')
     expect(PUBLISH).toContain('versions.json')
