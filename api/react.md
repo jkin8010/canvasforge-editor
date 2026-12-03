@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/react/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/react/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # React 工作区
 

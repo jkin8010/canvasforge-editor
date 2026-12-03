@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0001-canonical-document-model/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0001-canonical-document-model.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0001-canonical-document-model/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0001-canonical-document-model.md -->
 
 # ADR 0001：采用引擎无关的 Canonical Document Model
 

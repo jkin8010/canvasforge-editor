@@ -7,16 +7,16 @@
 <meta name="description" content="ADR 0007：抠图和贴图编辑使用独立 History 子会话 状态：Accepted（目标决策，实施待 E1/E2/E7） 日期：2026-10-12 依据：用户明确要求 Mask 精修和贴图编辑具有独立于前序图片编辑/AI 抠图的 History。 决策 Document 主栈记录已确认工程操作。Mask 和贴图" />
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.1-alpha" />
 <link rel="alternate" type="text/markdown" href="/canvasforge-editor/adr/0007-scoped-edit-history.md" title="Markdown 原文" />
 <link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
-<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
 <header class="cf-top">
 <button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
 <a class="cf-brand" href="/canvasforge-editor/"><img class="cf-brand-mark" src="/canvasforge-editor/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
-<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-version" title="包版本">v0.4.1-alpha</span>
 <span class="cf-top-spacer"></span>
 <button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
 <a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
@@ -139,7 +139,7 @@
 <p>行为及验收见 <a href="/canvasforge-editor/architecture/scoped-history/">分层 History</a>。</p></article>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/adr/0006-history-transaction-model/"><small>上一页</small><span>ADR 0006：History 以用户事务为单位，不按 Command 合并</span></a><a class="cf-pager-next" href="/canvasforge-editor/adr/0008-rust-file-codecs/"><small>下一页</small><span>ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</span></a></nav>
 <footer class="cf-foot">
-<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
 <p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
@@ -150,5 +150,5 @@
 <input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
 <div class="cf-modal-results" data-cf-search-results></div>
 </div></div>
-<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.1-alpha" defer></script>
 </body></html>

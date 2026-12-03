@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0004-external-services-as-plugins/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0004-external-services-as-plugins.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0004-external-services-as-plugins/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0004-external-services-as-plugins.md -->
 
 # ADR 0004：所有外部服务通过 Plugin 接入
 

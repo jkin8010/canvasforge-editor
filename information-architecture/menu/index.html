@@ -7,16 +7,16 @@
 <meta name="description" content="Menu 信息架构 状态：已实现（0.3.0-alpha；Command Palette 仍未实现） 最后代码核对：2026-12-02（ src/react/actions/* 、 src/react/workspace/menu-bar.tsx 、 tests/react/{menu,action,builtin," />
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.1-alpha" />
 <link rel="alternate" type="text/markdown" href="/canvasforge-editor/information-architecture/menu.md" title="Markdown 原文" />
 <link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
-<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
 <header class="cf-top">
 <button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
 <a class="cf-brand" href="/canvasforge-editor/"><img class="cf-brand-mark" src="/canvasforge-editor/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
-<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-version" title="包版本">v0.4.1-alpha</span>
 <span class="cf-top-spacer"></span>
 <button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
 <a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
@@ -219,7 +219,7 @@
 <div class="cf-table"><table><thead><tr><th>用例</th><th>覆盖</th></tr></thead><tbody><tr><td><code>tests/react/action-registry.test.ts</code></td><td>唯一 ID、原子批量、订阅、订阅方异常隔离、<code>list()</code>/<code>listByGroup()</code> 稳定引用、<code>runAction</code> 同步异常归一、<code>runAction</code> 拒绝执行被禁用的动作（含 <code>disabledReason</code> 优先与兜底 message）</td></tr><tr><td><code>tests/react/menu-model.test.ts</code></td><td>菜单顺序、动作唯一归属、无孤儿动作、分隔符不入列</td></tr><tr><td><code>tests/react/menu-bar.test.tsx</code></td><td>展开/收起、禁用理由（含 Trim）、执行、快捷键文本、Esc 回焦、Tab 回焦、←/→ 切换后 ↓ 进入已展开菜单、↑↓ 进入与首末项、回车/空格激活、roving tabIndex、弹层内循环/Home/End、点外部关闭、radio 勾选、未注册项、失败上报、注入动作的快捷键分发（命中/禁用/已被认领/裸键与长按/文本录入/嵌套作用域）、无修饰键组合、空格展开菜单、<code>aria-keyshortcuts</code></td></tr><tr><td><code>tests/react/builtin-actions.test.ts</code></td><td>cancel 在 applying 期间禁用、Trim 期间不执行裁切、选区门禁按作用域与资产尺寸、变形/贴图入口的能力与草稿门禁、apply 需要净变化、入口失败理由逐个具名（锁定/缺源图/SVG/缺尺寸）、原地与非法矩形的裁切理由、run 失败抛通用失败而非旧提示、crop 不声明 Enter</td></tr><tr><td><code>tests/react/shortcut.test.ts</code></td><td>mac 符号顺序与命名键、非 mac 加号形式、平台探测回落、<code>matchesShortcut</code> 的 mod 平台映射、修饰键严格匹配、裸键不被 ⌘/Ctrl 触发、字符大小写与命名键比较、⌥ 改写字符时退回物理键位、拒绝另一平台修饰键、<code>formatAriaShortcut</code> 的 ARIA 键名</td></tr><tr><td><code>tests/react/layer-entry.test.ts</code></td><td>入口目标用 <code>.find</code> 的顺序、锁定/缺资产/SVG/缺尺寸的失败原因、变形与贴图入口同时要求 capability 与可选方法、渲染期不因文档缺字段抛错</td></tr><tr><td><code>tests/react/crop-options-keys.test.ts</code></td><td>菜单栏内的回车/空格让开（含父节点命中）、Esc 仍落到取消裁切、弹层内 Esc 让开（先收菜单）、菜单栏外的回车/空格与 <code>window</code> 目标不被吞</td></tr><tr><td><code>tests/react/menu-i18n.test.ts</code></td><td>每个菜单与动作的 <code>labelKey</code> / <code>disabledReasonKey</code> 在 zh-CN 与 en-US 都能解析</td></tr><tr><td><code>tests/react/editor-workspace.test.tsx</code></td><td>默认渲染菜单栏、无 File 菜单、<code>showMenuBar: false</code> 时隐藏</td></tr></tbody></table></div></article>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/information-architecture/document/"><small>上一页</small><span>Document 信息架构</span></a><a class="cf-pager-next" href="/canvasforge-editor/information-architecture/panel/"><small>下一页</small><span>Panel 信息架构</span></a></nav>
 <footer class="cf-foot">
-<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
 <p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
@@ -230,5 +230,5 @@
 <input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
 <div class="cf-modal-results" data-cf-search-results></div>
 </div></div>
-<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.1-alpha" defer></script>
 </body></html>

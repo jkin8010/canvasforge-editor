@@ -7,16 +7,16 @@
 <meta name="description" content="渲染引擎 渲染是可替换的。核心只认 EditorEngine 这份契约， 用 Leafer 还是自己写 WebGL 是宿主的选择。 契约 带 ? 的都是 可选能力 。调用方必须先声明式地查 capabilities ，而不是 调用完 catch 一下 ——否则缺能力的引擎会安静地什么都不做。 工厂 createEngi" />
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.0-alpha" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.1-alpha" />
 <link rel="alternate" type="text/markdown" href="/canvasforge-editor/guide/engine.md" title="Markdown 原文" />
 <link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
-<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.0-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
 <header class="cf-top">
 <button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
 <a class="cf-brand" href="/canvasforge-editor/"><img class="cf-brand-mark" src="/canvasforge-editor/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
-<span class="cf-version" title="包版本">v0.4.0-alpha</span>
+<span class="cf-version" title="包版本">v0.4.1-alpha</span>
 <span class="cf-top-spacer"></span>
 <button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
 <a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
@@ -198,7 +198,7 @@ defineEngineContractTests(&#39;my-engine&#39;, () =&gt; myFactory)</code></pre><
 <div class="cf-table"><table><thead><tr><th>现象</th><th>原因</th></tr></thead><tbody><tr><td>画布尺寸是 0</td><td>容器没有显式尺寸；引擎在 <code>mount</code> 时读到 <code>0x0</code></td></tr><tr><td>第二次挂载白屏</td><td><code>unmount</code> 没解绑 ResizeObserver / 没清空容器</td></tr><tr><td>补丁应用后错位</td><td><code>applyPatches</code> 当作全量重绘或忽略了 <code>parentId</code> 顺序</td></tr><tr><td>导出空白</td><td><code>renderDocumentRgba</code> 未实现却直接调用；先查 <code>capabilities</code></td></tr><tr><td>React 严格模式下闪烁</td><td>工厂每次 render 新建，引擎被反复创建销毁</td></tr></tbody></table></div></article>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/guide/core-model/"><small>上一页</small><span>核心模型：文档、补丁、命令</span></a><a class="cf-pager-next" href="/canvasforge-editor/guide/processor/"><small>下一页</small><span>图像处理器</span></a></nav>
 <footer class="cf-foot">
-<p>本站由仓库内容自动生成 · 版本 0.4.0-alpha</p>
+<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
 <p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
@@ -209,5 +209,5 @@ defineEngineContractTests(&#39;my-engine&#39;, () =&gt; myFactory)</code></pre><
 <input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
 <div class="cf-modal-results" data-cf-search-results></div>
 </div></div>
-<script src="/canvasforge-editor/assets/site.js?v=0.4.0-alpha" defer></script>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.1-alpha" defer></script>
 </body></html>

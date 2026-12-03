@@ -1,8 +1,8 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # API 参考
 
-> 按包入口划分，共 10 个入口、1343 个导出符号，版本 `0.4.0-alpha`。
+> 按包入口划分，共 10 个入口、1343 个导出符号，版本 `0.4.1-alpha`。
 
 这些页面在每次构建时用 TypeScript Compiler API 从 `src/` 抽取，签名不做手工简化。
 
@@ -21,5 +21,5 @@
 
 ## 契约版本
 
-- 包版本：`0.4.0-alpha`
+- 包版本：`0.4.1-alpha`
 - 契约版本：`EDITOR_CONTRACT_VERSION` 由包入口导出，宿主据此判断兼容性

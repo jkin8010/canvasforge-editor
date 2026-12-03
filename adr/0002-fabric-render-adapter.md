@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0002-fabric-render-adapter/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0002-fabric-render-adapter.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0002-fabric-render-adapter/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0002-fabric-render-adapter.md -->
 
 # ADR 0002：将 Fabric.js 隔离在 Engine Contract 后
 

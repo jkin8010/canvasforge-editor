@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/export/ · 版本 v0.4.0-alpha · 源文件 docs/guide/export.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/export/ · 版本 v0.4.1-alpha · 源文件 docs/guide/export.md -->
 
 # 导出
 

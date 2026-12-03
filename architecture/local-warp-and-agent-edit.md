@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/local-warp-and-agent-edit/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/local-warp-and-agent-edit.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/local-warp-and-agent-edit/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/local-warp-and-agent-edit.md -->
 
 # 局部网格变形与 Agent 图像编辑
 

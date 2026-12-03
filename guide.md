@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/ · 版本 v0.4.0-alpha · 源文件 docs/guide/index.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/ · 版本 v0.4.1-alpha · 源文件 docs/guide/index.md -->
 
 # 概览
 

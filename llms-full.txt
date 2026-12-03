@@ -2,11 +2,11 @@
 
 > 把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。
 
-版本 v0.4.0-alpha · 共 68 页 · 由仓库 CI 生成，随版本发布同步更新。
+版本 v0.4.1-alpha · 共 68 页 · 由仓库 CI 生成，随版本发布同步更新。
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/guide/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/ · 版本 v0.4.0-alpha · 源文件 docs/guide/index.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/ · 版本 v0.4.1-alpha · 源文件 docs/guide/index.md -->
 
 # 概览
 
@@ -78,7 +78,7 @@ if (engine.contractVersion !== EDITOR_CONTRACT_VERSION) {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/guide/getting-started/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/getting-started/ · 版本 v0.4.0-alpha · 源文件 docs/guide/getting-started.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/getting-started/ · 版本 v0.4.1-alpha · 源文件 docs/guide/getting-started.md -->
 
 # 快速开始
 
@@ -216,7 +216,7 @@ pnpm build
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/guide/concepts/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/concepts/ · 版本 v0.4.0-alpha · 源文件 docs/guide/concepts.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/concepts/ · 版本 v0.4.1-alpha · 源文件 docs/guide/concepts.md -->
 
 # 核心概念
 
@@ -359,7 +359,7 @@ if (engine.capabilities.has('mask-brush')) {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/guide/react-workspace/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/react-workspace/ · 版本 v0.4.0-alpha · 源文件 docs/guide/react-workspace.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/react-workspace/ · 版本 v0.4.1-alpha · 源文件 docs/guide/react-workspace.md -->
 
 # React 工作区
 
@@ -517,7 +517,7 @@ registry.registerAll(myActions)   // 重复 id 会抛 'Action "x" is already reg
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/guide/core-model/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/core-model/ · 版本 v0.4.0-alpha · 源文件 docs/guide/core-model.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/core-model/ · 版本 v0.4.1-alpha · 源文件 docs/guide/core-model.md -->
 
 # 核心模型：文档、补丁、命令
 
@@ -765,7 +765,7 @@ const applicable = listApplicableActions(selection, doc)
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/guide/engine/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/engine/ · 版本 v0.4.0-alpha · 源文件 docs/guide/engine.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/engine/ · 版本 v0.4.1-alpha · 源文件 docs/guide/engine.md -->
 
 # 渲染引擎
 
@@ -885,7 +885,7 @@ defineEngineContractTests('my-engine', () => myFactory)
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/guide/processor/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/processor/ · 版本 v0.4.0-alpha · 源文件 docs/guide/processor.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/processor/ · 版本 v0.4.1-alpha · 源文件 docs/guide/processor.md -->
 
 # 图像处理器
 
@@ -1021,7 +1021,7 @@ export const PROCESSOR_ERROR_CODES = [
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/guide/export/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/export/ · 版本 v0.4.0-alpha · 源文件 docs/guide/export.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/export/ · 版本 v0.4.1-alpha · 源文件 docs/guide/export.md -->
 
 # 导出
 
@@ -1101,7 +1101,7 @@ export interface ExportOptions {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/guide/extensions/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/extensions/ · 版本 v0.4.0-alpha · 源文件 docs/guide/extensions.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/extensions/ · 版本 v0.4.1-alpha · 源文件 docs/guide/extensions.md -->
 
 # 扩展：插件、动作、国际化
 
@@ -1184,7 +1184,7 @@ const i18n = createI18n({ locale: 'zh-CN' })
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/guide/testing/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/testing/ · 版本 v0.4.0-alpha · 源文件 docs/guide/testing.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/testing/ · 版本 v0.4.1-alpha · 源文件 docs/guide/testing.md -->
 
 # 测试
 
@@ -1278,11 +1278,11 @@ pnpm build
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # API 参考
 
-> 按包入口划分，共 10 个入口、1343 个导出符号，版本 `0.4.0-alpha`。
+> 按包入口划分，共 10 个入口、1343 个导出符号，版本 `0.4.1-alpha`。
 
 这些页面在每次构建时用 TypeScript Compiler API 从 `src/` 抽取，签名不做手工简化。
 
@@ -1301,14 +1301,14 @@ pnpm build
 
 ## 契约版本
 
-- 包版本：`0.4.0-alpha`
+- 包版本：`0.4.1-alpha`
 - 契约版本：`EDITOR_CONTRACT_VERSION` 由包入口导出，宿主据此判断兼容性
 
 ---
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/core/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/core/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/core/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # 核心模型
 
@@ -5763,7 +5763,7 @@ export type Unregister = () => void
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/engine-leafer/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/engine-leafer/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/engine-leafer/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # Leafer 引擎
 
@@ -5853,7 +5853,7 @@ export interface LeaferEngineDependencies {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/engine/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/engine/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/engine/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # 渲染引擎契约
 
@@ -6368,7 +6368,7 @@ export interface ViewportState {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/i18n/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/i18n/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/i18n/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # 国际化
 
@@ -6667,7 +6667,7 @@ export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/main/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/main/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/main/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # 主入口
 
@@ -13692,7 +13692,7 @@ export interface ViewportState {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/mcp/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/mcp/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/mcp/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # MCP 服务端
 
@@ -13970,7 +13970,7 @@ export interface ProviderProposal {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/processor/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/processor/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/processor/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # 图像处理器
 
@@ -16096,7 +16096,7 @@ export interface TrimPngMetadata {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/react-plugins/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/react-plugins/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/react-plugins/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # React 插件
 
@@ -16710,7 +16710,7 @@ export interface ToolPresentationDefinition {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/react/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/react/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/react/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # React 工作区
 
@@ -19078,7 +19078,7 @@ export interface WorkspaceLayoutController {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/api/testing/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/testing/ · 版本 v0.4.0-alpha · 源文件 由 src 的公开导出类型生成 -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/api/testing/ · 版本 v0.4.1-alpha · 源文件 由 src 的公开导出类型生成 -->
 
 # 测试工具
 
@@ -19117,7 +19117,7 @@ export interface EngineContractTestHarness {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/README.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/README.md -->
 
 # Editor 架构
 
@@ -19182,7 +19182,7 @@ export interface EngineContractTestHarness {
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/overview/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/overview/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/overview.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/overview/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/overview.md -->
 
 # Editor 总体架构
 
@@ -19297,7 +19297,7 @@ SSR 侧在不起 React 的前提下取文案。
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/document-model/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/document-model/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/document-model.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/document-model/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/document-model.md -->
 
 # Canonical Document Model
 
@@ -19373,7 +19373,7 @@ History 属于 Session，除非宿主明确单独存储。自动保存只序列�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/command/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/command/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/command.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/command/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/command.md -->
 
 # Command 与 History
 
@@ -19444,7 +19444,7 @@ Undo Stack / React Subscription
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/plugin/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/plugin/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/plugin.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/plugin/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/plugin.md -->
 
 # Plugin 机制
 
@@ -19518,7 +19518,7 @@ Integration Plugin 拥有 API Client、Authentication、Retry Policy 和相关 U
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/engine/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/engine/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/engine.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/engine/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/engine.md -->
 
 # Engine Contract
 
@@ -19650,7 +19650,7 @@ Adapter 对合法 Patch Batch 的处理必须以原子性与正确性优先；�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/react-workspace/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/react-workspace/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/react-workspace.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/react-workspace/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/react-workspace.md -->
 
 # React Workspace
 
@@ -19755,7 +19755,7 @@ React Plugin 通过 Disposable Registry 注册 Tool Presentation 和 Panel。Set
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/scoped-history/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/scoped-history/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/scoped-history.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/scoped-history/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/scoped-history.md -->
 
 # 分层 History 与编辑子会话
 
@@ -19849,7 +19849,7 @@ HistoryScope.kind 扩展 animation。批量帧 Trim/锚点对齐在独立动画�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/automation-boundary/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/automation-boundary/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/automation-boundary.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/automation-boundary/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/automation-boundary.md -->
 
 # 自动化边界：MCP / 多模态 / 人
 
@@ -19940,7 +19940,7 @@ MCP 在多模态场景里的角色是**通道**，不是决策者：它把 provi
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/ai-plugin-architecture/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/ai-plugin-architecture/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/ai-plugin-architecture.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/ai-plugin-architecture/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/ai-plugin-architecture.md -->
 
 # AI 插件与任务运行时
 
@@ -20023,7 +20023,7 @@ Web 和 Native 共享请求/结果语义；浏览器 Worker、HTTP 与 Native �
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/apng-animation-editor/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/apng-animation-editor/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/apng-animation-editor.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/apng-animation-editor/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/apng-animation-editor.md -->
 
 # APNG 游戏动画编辑工作流
 
@@ -20118,7 +20118,7 @@ APNG 不标准化游戏 pivot/重心语义；对齐的可见结果烘焙到帧�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/edge-refine-decontaminate/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/edge-refine-decontaminate/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/edge-refine-decontaminate.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/edge-refine-decontaminate/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/edge-refine-decontaminate.md -->
 
 # Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）
 
@@ -20191,7 +20191,7 @@ APNG 不标准化游戏 pivot/重心语义；对齐的可见结果烘焙到帧�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/gap-handling-policy/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/gap-handling-policy/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/gap-handling-policy.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/gap-handling-policy/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/gap-handling-policy.md -->
 
 # 缺口处置策略与职责边界
 
@@ -20300,7 +20300,7 @@ editor 只持有第一层。**这也是为什么 MCP 的每个工具都要求 `e
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/hdr-pipeline-contract/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/hdr-pipeline-contract/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/hdr-pipeline-contract.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/hdr-pipeline-contract/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/hdr-pipeline-contract.md -->
 
 # HDR 与位深管线契约
 
@@ -20389,7 +20389,7 @@ E6.2b 是真正的工程量所在：需要 Rust 侧 16 位通路与前端缓冲�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/i18n-architecture/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/i18n-architecture/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/i18n-architecture.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/i18n-architecture/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/i18n-architecture.md -->
 
 # Editor 国际化（i18n）架构与验收
 
@@ -20465,7 +20465,7 @@ React UI / canvas overlays / accessibility / Playground
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/image-composition-contract/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/image-composition-contract/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/image-composition-contract.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/image-composition-contract/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/image-composition-contract.md -->
 
 # Mask、像素与导出契约
 
@@ -20560,7 +20560,7 @@ Worker 负责重计算，Promise 不等于后台执行。ROI/缓存/分块减少
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/legacy-import/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/legacy-import/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/legacy-import.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/legacy-import/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/legacy-import.md -->
 
 # 旧文档导入
 
@@ -20617,7 +20617,7 @@ Host 必须保留原始 Project Payload，直到显式迁移成功并完成保�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/local-warp-and-agent-edit/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/local-warp-and-agent-edit/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/local-warp-and-agent-edit.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/local-warp-and-agent-edit/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/local-warp-and-agent-edit.md -->
 
 # 局部网格变形与 Agent 图像编辑
 
@@ -20797,7 +20797,7 @@ Playground 入口：场景选 `local-warp`（位图 PNG）→ 图层右键「局
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/png-compatibility-matrix/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/png-compatibility-matrix/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/png-compatibility-matrix.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/png-compatibility-matrix/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/png-compatibility-matrix.md -->
 
 # PNG 兼容矩阵
 
@@ -20896,7 +20896,7 @@ PNG 的元数据散落在多个 Chunk 里，不同软件对未知 Chunk、CRC、
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/render-parity/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/render-parity/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/render-parity.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/render-parity/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/render-parity.md -->
 
 # 渲染一致性
 
@@ -20984,7 +20984,7 @@ PNG 的元数据散落在多个 Chunk 里，不同软件对未知 Chunk、CRC、
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/rust-wasm-image-processor-architecture.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/rust-wasm-image-processor-architecture/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/rust-wasm-image-processor-architecture.md -->
 
 # Rust/WASM Image Processor 正式架构
 
@@ -21053,7 +21053,7 @@ http://localhost:5173/?engine=leafer&runtime=wasm
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/architecture/rust-wasm-reuse-architecture/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/rust-wasm-reuse-architecture/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/rust-wasm-reuse-architecture.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/rust-wasm-reuse-architecture/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/rust-wasm-reuse-architecture.md -->
 
 # Rust/WASM 跨平台复用架构
 
@@ -21182,7 +21182,7 @@ Worker/取消/ROI/分块是目标能力，当前 Promise 调用不自动满足�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/interaction/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/ · 版本 v0.4.0-alpha · 源文件 docs/03-interaction/README.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/ · 版本 v0.4.1-alpha · 源文件 docs/03-interaction/README.md -->
 
 # 交互模型
 
@@ -21201,7 +21201,7 @@ Worker/取消/ROI/分块是目标能力，当前 Promise 调用不自动满足�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/interaction/brush/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/brush/ · 版本 v0.4.0-alpha · 源文件 docs/03-interaction/brush.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/brush/ · 版本 v0.4.1-alpha · 源文件 docs/03-interaction/brush.md -->
 
 # Brush 交互
 
@@ -21229,7 +21229,7 @@ Worker/取消/ROI/分块是目标能力，当前 Promise 调用不自动满足�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/interaction/history/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/history/ · 版本 v0.4.0-alpha · 源文件 docs/03-interaction/history.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/history/ · 版本 v0.4.1-alpha · 源文件 docs/03-interaction/history.md -->
 
 # History 交互
 
@@ -21271,7 +21271,7 @@ Worker/取消/ROI/分块是目标能力，当前 Promise 调用不自动满足�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/interaction/selection/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/selection/ · 版本 v0.4.0-alpha · 源文件 docs/03-interaction/selection.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/selection/ · 版本 v0.4.1-alpha · 源文件 docs/03-interaction/selection.md -->
 
 # Selection 交互
 
@@ -21306,7 +21306,7 @@ Idle → Pointer Down → Hit Test / Marquee → Preview Selection → Commit / 
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/interaction/transform/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/transform/ · 版本 v0.4.0-alpha · 源文件 docs/03-interaction/transform.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/transform/ · 版本 v0.4.1-alpha · 源文件 docs/03-interaction/transform.md -->
 
 # Transform 交互
 
@@ -21348,7 +21348,7 @@ Idle
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/information-architecture/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/information-architecture/ · 版本 v0.4.0-alpha · 源文件 docs/02-information-architecture/README.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/information-architecture/ · 版本 v0.4.1-alpha · 源文件 docs/02-information-architecture/README.md -->
 
 # 信息架构
 
@@ -21369,7 +21369,7 @@ Idle
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/information-architecture/document/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/information-architecture/document/ · 版本 v0.4.0-alpha · 源文件 docs/02-information-architecture/document.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/information-architecture/document/ · 版本 v0.4.1-alpha · 源文件 docs/02-information-architecture/document.md -->
 
 # Document 信息架构
 
@@ -21406,7 +21406,7 @@ Selection 是 Session State，不是 Document Child；Asset 与 Patch 当前主�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/information-architecture/menu/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/information-architecture/menu/ · 版本 v0.4.0-alpha · 源文件 docs/02-information-architecture/menu.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/information-architecture/menu/ · 版本 v0.4.1-alpha · 源文件 docs/02-information-architecture/menu.md -->
 
 # Menu 信息架构
 
@@ -21612,7 +21612,7 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/information-architecture/panel/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/information-architecture/panel/ · 版本 v0.4.0-alpha · 源文件 docs/02-information-architecture/panel.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/information-architecture/panel/ · 版本 v0.4.1-alpha · 源文件 docs/02-information-architecture/panel.md -->
 
 # Panel 信息架构
 
@@ -21642,7 +21642,7 @@ Mask Editor 弹窗内嵌的 `EditorWorkspace` 传 `showMenuBar={false}`：子文
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/information-architecture/workspace/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/information-architecture/workspace/ · 版本 v0.4.0-alpha · 源文件 docs/02-information-architecture/workspace.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/information-architecture/workspace/ · 版本 v0.4.1-alpha · 源文件 docs/02-information-architecture/workspace.md -->
 
 # Workspace 信息架构
 
@@ -21680,7 +21680,7 @@ Status
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/adr/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/ · 版本 v0.4.0-alpha · 源文件 docs/adr/README.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/ · 版本 v0.4.1-alpha · 源文件 docs/adr/README.md -->
 
 # Architecture Decision Records
 
@@ -21704,7 +21704,7 @@ ADR 记录已经接受的关键技术决定。产品研究发现新证据时，�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/adr/0001-canonical-document-model/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0001-canonical-document-model/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0001-canonical-document-model.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0001-canonical-document-model/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0001-canonical-document-model.md -->
 
 # ADR 0001：采用引擎无关的 Canonical Document Model
 
@@ -21727,7 +21727,7 @@ ADR 记录已经接受的关键技术决定。产品研究发现新证据时，�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/adr/0002-fabric-render-adapter/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0002-fabric-render-adapter/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0002-fabric-render-adapter.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0002-fabric-render-adapter/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0002-fabric-render-adapter.md -->
 
 # ADR 0002：将 Fabric.js 隔离在 Engine Contract 后
 
@@ -21752,7 +21752,7 @@ Tool 必须声明所需 Engine Capability，并在不支持时安全降级。每
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/adr/0003-git-based-consumption/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0003-git-based-consumption/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0003-git-based-consumption.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0003-git-based-consumption/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0003-git-based-consumption.md -->
 
 # ADR 0003：通过 Git 消费 Package
 
@@ -21775,7 +21775,7 @@ Tag 与 Commit 在没有 Registry Infrastructure 的情况下提供可复现集�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/adr/0004-external-services-as-plugins/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0004-external-services-as-plugins/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0004-external-services-as-plugins.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0004-external-services-as-plugins/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0004-external-services-as-plugins.md -->
 
 # ADR 0004：所有外部服务通过 Plugin 接入
 
@@ -21800,7 +21800,7 @@ Core 暴露 Typed Service Token 与 Service Registry。外部 Capability 由可�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/adr/0005-agentic-editor-platform/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0005-agentic-editor-platform/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0005-agentic-editor-platform.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0005-agentic-editor-platform/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0005-agentic-editor-platform.md -->
 
 # ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界
 
@@ -21827,7 +21827,7 @@ Editor 的能力可以在没有默认 React Workspace 的情况下被调用和�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/adr/0006-history-transaction-model/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0006-history-transaction-model/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0006-history-transaction-model.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0006-history-transaction-model/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0006-history-transaction-model.md -->
 
 # ADR 0006：History 以用户事务为单位，不按 Command 合并
 
@@ -21850,7 +21850,7 @@ Editor 的能力可以在没有默认 React Workspace 的情况下被调用和�
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/adr/0007-scoped-edit-history/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0007-scoped-edit-history/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0007-scoped-edit-history.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0007-scoped-edit-history/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0007-scoped-edit-history.md -->
 
 # ADR 0007：抠图和贴图编辑使用独立 History 子会话
 
@@ -21874,7 +21874,7 @@ Document 主栈记录已确认工程操作。Mask 和贴图各有独立 EditingS
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/adr/0008-rust-file-codecs/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0008-rust-file-codecs/ · 版本 v0.4.0-alpha · 源文件 docs/adr/0008-rust-file-codecs.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0008-rust-file-codecs/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0008-rust-file-codecs.md -->
 
 # ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现
 
@@ -21910,7 +21910,7 @@ Web 通过 WASM Facade 调用，客户端通过 Native Adapter 调用同一 Rust
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/reference/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/ · 版本 v0.4.0-alpha · 源文件 docs/README.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/ · 版本 v0.4.1-alpha · 源文件 docs/README.md -->
 
 # 文档索引
 
@@ -21973,7 +21973,7 @@ Web 通过 WASM Facade 调用，客户端通过 Native Adapter 调用同一 Rust
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/reference/mcp/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/mcp/ · 版本 v0.4.0-alpha · 源文件 docs/mcp.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/mcp/ · 版本 v0.4.1-alpha · 源文件 docs/mcp.md -->
 
 # MCP 服务端
 
@@ -22128,7 +22128,7 @@ Rust 侧没有字体文件与光栅化器，硬做只能得到「形状对、字
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/reference/changelog/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/changelog/ · 版本 v0.4.0-alpha · 源文件 CHANGELOG.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/changelog/ · 版本 v0.4.1-alpha · 源文件 CHANGELOG.md -->
 
 # Changelog
 
@@ -22138,8 +22138,23 @@ Rust 侧没有字体文件与光栅化器，硬做只能得到「形状对、字
 
 ## [Unreleased]
 
+## [0.4.1-alpha] - 2026-12-03
+
+主题：**文档站上线**——对外接口文档、使用文档与 Playground 展示页由 CI 生成并发布到 `gh-pages`；同一份文档同时对 agent 开放 Markdown 出口。
+
+### Added
+
+- `scripts/docs/`：零新依赖的文档站生成器。`markdown.mjs` 渲染 GFM 子集（标题锚点、表格、列表、引用、围栏代码）、`build-site.mjs` 出导航/面包屑/翻页/搜索索引/版本快照、`extract-api.mjs` 用 TypeScript Compiler API 从各入口的 `index.ts` 抽取导出符号、`serve.mjs` 本地预览、`publish-gh-pages.sh` 发布。
+- 使用指南 `docs/guide/`：快速开始、核心概念、React 工作区、核心模型、渲染引擎、图像处理器、导出、扩展、测试；API 参考按 10 个包入口自动生成。
+- Playground 展示页编入站点 `/playground/`，`playground:build` 用 `vite base` 注入部署子路径。
+- 每页在 `index.html` 旁落同名 `.md`（正文一字不动，头部一行出处注释），页面顶部给「复制 Markdown / 原文 `.md`」，head 里给 `<link rel="alternate" type="text/markdown">`；站点根输出 `llms.txt`（分节索引 + 一句摘要）与 `llms-full.txt`（整站拼版）。
+- `.github/workflows/docs.yml`：PR 上只构建、非 PR 事件发布到 `gh-pages`；发布版本时另存 `/v<version>/` 快照并更新 `versions.json`。
+- 站点 Logo（`docs/assets/logo.png`、`apple-touch-icon.png`、`favicon.png`）与 README 徽章（npm 版本、周下载、在线文档、许可证、Node 版本）。
+
 ### Changed
 
+- `playground/rust-wasm-processor.ts`、`playground/project-io.ts`：WASM 与素材地址由根绝对路径改为 `document.baseURI` 相对解析，站点部署在 `/<repo>/` 子路径下不再 404。
+- README / README.zh-CN 的文档区指向 `llms.txt` 与每页 `.md`。
 - 发布通道改回 npm 的 `latest`：此前 `.github/workflows/release.yml` 把带 `-alpha` 的版本一律发到
   `alpha` dist-tag，`latest` 就停在第一次发布会（0.1.0-alpha）上——npmjs.com 的包页面、裸
   `npm install @jkin8010/canvasforge-editor` 和页面上的 README 全部跟随 `latest`，于是长期显示 /
@@ -22484,6 +22499,7 @@ Rust 侧没有字体文件与光栅化器，硬做只能得到「形状对、字
 
 - alpha 阶段 API 仍可能按 semver 预发布规则调整；破坏性变更只会在 minor 提级时发生。
 
+[0.4.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.1-alpha
 [0.4.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.0-alpha
 [0.3.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.1-alpha
 [0.3.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.0-alpha
@@ -22496,12 +22512,12 @@ Rust 侧没有字体文件与光栅化器，硬做只能得到「形状对、字
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/reference/roadmap/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/roadmap/ · 版本 v0.4.0-alpha · 源文件 ROADMAP.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/roadmap/ · 版本 v0.4.1-alpha · 源文件 ROADMAP.md -->
 
 # CanvasForge Editor 路线图
 
 状态：生效中
-最后验证：2026-12-02（0.4.0-alpha 发布）
+最后验证：2026-12-03（0.4.1-alpha 发布）
 事实来源：`CHANGELOG.md`、`docs/04-editor-architecture/*` 的「尚未实现」清单、`tests/` 中的可执行用例
 
 本文件只记录**版本级意图**。单篇文档的状态表（如 `docs/04-editor-architecture/README.md`）才是能力级别的
@@ -22608,7 +22624,7 @@ Command Palette 未做。（键位表派生已在 0.4.0-alpha 交付，见下方
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/reference/contributing/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/contributing/ · 版本 v0.4.0-alpha · 源文件 CONTRIBUTING.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/contributing/ · 版本 v0.4.1-alpha · 源文件 CONTRIBUTING.md -->
 
 # 贡献指南
 
@@ -22686,7 +22702,7 @@ pnpm build
 
 <!-- 页面：https://jkin8010.github.io/canvasforge-editor/reference/security/ -->
 
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/security/ · 版本 v0.4.0-alpha · 源文件 SECURITY.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/security/ · 版本 v0.4.1-alpha · 源文件 SECURITY.md -->
 
 # 安全策略
 

@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/edge-refine-decontaminate/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/edge-refine-decontaminate.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/edge-refine-decontaminate/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/edge-refine-decontaminate.md -->
 
 # Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）
 

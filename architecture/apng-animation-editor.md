@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/apng-animation-editor/ · 版本 v0.4.0-alpha · 源文件 docs/04-editor-architecture/apng-animation-editor.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/apng-animation-editor/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/apng-animation-editor.md -->
 
 # APNG 游戏动画编辑工作流
 
