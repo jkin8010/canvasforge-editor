@@ -102,7 +102,13 @@
     "wasm:build": "node experiments/rust-wasm-image-processor/scripts/build-wasm.mjs",
     "playground:dev": "vite --config playground/vite.config.ts",
     "playground:build": "vite build --config playground/vite.config.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "docs:api": "node scripts/docs/extract-api.mjs .docs-cache/api",
+    "docs:build": "node scripts/docs/build.mjs",
+    "docs:playground": "node scripts/docs/build.mjs --with-playground",
+    "docs:dev": "DOCS_BASE=/ node scripts/docs/build.mjs --with-playground && DOCS_BASE=/ node scripts/docs/serve.mjs",
+    "docs:serve": "node scripts/docs/serve.mjs",
+    "docs:publish": "bash scripts/docs/publish-gh-pages.sh"
   },
   "devDependencies": {
     "@playwright/test": "1.61.1",

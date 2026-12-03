@@ -1,4 +1,19 @@
-# @jkin8010/canvasforge-editor
+<p align="center">
+  <img src="docs/assets/logo.png" alt="CanvasForge Editor" width="140" height="140">
+</p>
+
+<h1 align="center">CanvasForge Editor</h1>
+
+<p align="center"><code>@jkin8010/canvasforge-editor</code></p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/@jkin8010/canvasforge-editor"><img alt="npm version" src="https://img.shields.io/npm/v/@jkin8010/canvasforge-editor?style=flat-square&color=22d3ee&logo=npm&logoColor=0b0c0f"></a>
+  <a href="https://www.npmjs.com/package/@jkin8010/canvasforge-editor"><img alt="npm downloads per month" src="https://img.shields.io/npm/dm/@jkin8010/canvasforge-editor?style=flat-square&color=22d3ee&logo=npm&logoColor=0b0c0f"></a>
+  <a href="https://www.npmjs.com/package/@jkin8010/canvasforge-editor"><img alt="npm downloads total" src="https://img.shields.io/npm/dt/@jkin8010/canvasforge-editor?style=flat-square&color=f59e0b&logo=npm&logoColor=0b0c0f"></a>
+  <a href="https://jkin8010.github.io/canvasforge-editor/"><img alt="documentation" src="https://img.shields.io/badge/docs-online-0b0c0f?style=flat-square"></a>
+  <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-0b0c0f?style=flat-square">
+  <img alt="node" src="https://img.shields.io/badge/node-%3E%3D20-0b0c0f?style=flat-square">
+</p>
 
 An engine-agnostic, headless-first image editor core: React workspace + Rust/WASM pixel pipeline.
 
@@ -7,6 +22,13 @@ engine behind an adapter boundary. Hosts — including AI agents — operate on 
 touching engine objects or raw pixel bytes.
 
 > 中文: [README.zh-CN.md](README.zh-CN.md)
+
+Documentation site: **<https://jkin8010.github.io/canvasforge-editor/>** ·
+[Playground](https://jkin8010.github.io/canvasforge-editor/playground/?runtime=wasm) ·
+[API reference](https://jkin8010.github.io/canvasforge-editor/api/).
+The site is built from this repository in CI (see `.github/workflows/docs.yml`) and published to the `gh-pages` branch,
+so every release leaves an archived `/v<version>/` snapshot behind: Pages is configured as *Deploy from a branch:*
+`gh-pages` / `(root)`, and the branch keeps the latest site at its root plus one directory per released version.
 
 ![Editor workspace example](docs/assets/editor-workspace-example.png)
 
@@ -36,6 +58,13 @@ pnpm add @jkin8010/canvasforge-editor
 
 React and React DOM are peer dependencies (`>=18.3 <20`) supplied by the host.
 Building and tooling require Node.js 20+.
+
+Releases follow npm's `latest` dist-tag, so the command above installs the newest build even while the
+version still carries a `-alpha` suffix. Pin an exact version when you need reproducibility:
+
+```bash
+pnpm add @jkin8010/canvasforge-editor@0.4.0-alpha
+```
 
 ## Quick start
 
@@ -138,6 +167,8 @@ The public boundary is enforced by `pnpm publiccheck`, which CI runs as well.
 - [Interaction model](docs/03-interaction/README.md)
 - [Information architecture](docs/02-information-architecture/README.md)
 - [ADR index](docs/adr/README.md)
+
+Docs are also published for agents: every page has a `.md` twin, [`llms.txt`](https://jkin8010.github.io/canvasforge-editor/llms.txt) is the index and `llms-full.txt` the whole site in one file.
 
 ## Contributing
 

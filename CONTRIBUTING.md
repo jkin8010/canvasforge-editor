@@ -60,6 +60,11 @@ pnpm build
 - 面向使用者的行为变更 -> 更新 `README.md` 或对应 `docs/` 文档。
 - 关键技术决策 -> 新增 ADR（`docs/adr/`），不要只写在 PR 描述里。
 - 文档默认使用简体中文；代码标识符、公开 API、协议字段保持英文。
+- 使用指南放 `docs/guide/`，API 参考不手写：`pnpm docs:api` 从 `package.json` 的 exports 入口用 TypeScript 编译器抽取类型声明生成。
+- 本地预览文档站：`pnpm docs:dev`（构建 + 起静态服务，默认 <http://127.0.0.1:4174/>）；只重建用 `pnpm docs:build`，含 Playground 用 `pnpm docs:playground`。
+- 站点由 `.github/workflows/docs.yml` 在 CI 生成并推送到 `gh-pages` 分支（`scripts/docs/publish-gh-pages.sh`）：分支根部替换为最新站点，历史 `/v<version>/` 快照原样保留，`versions.json` 由脚本重写供顶栏版本选择器使用。
+- 仓库 Pages 设置需为 *Deploy from a branch* / `gh-pages` / `(root)`；改用 Pages artifact 会在每次发布时整份替换，旧版本快照随即消失。
+- 发布版本（`release published` 或 tag `v*`）时 workflow 会带上 `DOCS_SNAPSHOT_VERSION`，构建阶段额外产出一份版本快照。
 
 ## 许可证
 

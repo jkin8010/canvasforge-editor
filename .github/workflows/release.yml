@@ -4,6 +4,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: "dist-tag（缺省 latest；发到 alpha 等独立通道时 npmjs.com 页面不会跟随）"
+        required: false
+        default: latest
 
 permissions:
   contents: read
@@ -22,12 +27,30 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Install wasm-bindgen-cli (locked version)
+      # wasm-bindgen-cli 的版本由 Cargo.lock 决定；cargo install 现场编译一遍要 3~4 分钟，
+      # 编译期失败和真正的代码失败在日志里长得一样。按版本缓存二进制，只有换版本才重编。
+      - name: Resolve wasm-bindgen version
+        id: wasm_bindgen
         run: |
           LOCK=$(find . -name Cargo.lock -not -path "*/node_modules/*" -not -path "*/target/*" | head -1)
           VER=$(grep -A1 '^name = "wasm-bindgen"$' "$LOCK" | grep '^version' | head -1 | sed 's/.*"\(.*\)".*/\1/')
           echo "wasm-bindgen $VER"
-          cargo install wasm-bindgen-cli --version "$VER" --locked
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Cache wasm-bindgen-cli
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/wasm-bindgen
+          key: wasm-bindgen-cli-${{ runner.os }}-${{ steps.wasm_bindgen.outputs.version }}
+
+      - name: Install wasm-bindgen-cli (locked version)
+        run: |
+          VER="${{ steps.wasm_bindgen.outputs.version }}"
+          if command -v wasm-bindgen >/dev/null && wasm-bindgen --version | grep -q "^wasm-bindgen $VER$"; then
+            echo "wasm-bindgen $VER already cached"
+          else
+            cargo install wasm-bindgen-cli --version "$VER" --locked
+          fi
 
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -61,7 +84,14 @@ jobs:
         # 走 OIDC trusted publishing 时不需要任何 token。
         # 若改用长期 token：在仓库 Secrets 配置 NPM_TOKEN，并取消下一行注释。
         # env: { NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} }
+        env:
+          DIST_TAG_INPUT: ${{ inputs.dist_tag }}
         run: |
-          # 预发布版不发到 latest：0.1.0-alpha 这类版本必须显式 dist-tag。
-          TAG=$(node -p "require('./package.json').version.includes('-') ? 'alpha' : 'latest'")
+          # npmjs.com 的包页面、裸 npm install <pkg> 与页面上的 README 都跟随 latest。
+          # 预发布固定发到 alpha 时 latest 会停在第一次发布上，页面长期显示旧版本
+          # （0.1.0-alpha 就是这种情况），所以默认连预发布也发到 latest：
+          # 预发布身份已经由版本号里的 -alpha 表达，不再用 dist-tag 表达。
+          TAG="${DIST_TAG_INPUT:-latest}"
+          VERSION=$(node -p "require('./package.json').version")
+          echo "publishing $VERSION with dist-tag $TAG"
           npm publish --access public --provenance --tag "$TAG"

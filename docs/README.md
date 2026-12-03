@@ -3,6 +3,13 @@
 本目录是编辑器实现与架构决策的公开文档集合。事实来源始终是代码、测试与 ADR；
 目标规范在正文中单独标记，不与已实现行为混写。
 
+在线阅读：<https://jkin8010.github.io/canvasforge-editor/>（使用指南、API 参考、架构与 ADR 在同一站点）。
+站点由 `pnpm docs:build` 从本目录与源码类型声明生成，CI 推送到 `gh-pages` 分支（Pages 源为 *Deploy from a branch* / `gh-pages` / `(root)`）。
+发布版本时同时产出一份 `/v<version>/` 快照，顶栏版本选择器列出所有可用版本。
+
+- 使用指南与 API 参考：`docs/guide/`，以及 `pnpm docs:api` 从 package.json exports 抽取的 API 页
+- Playground：`playground/`，构建后发布在站点 `/playground/` 子路径下
+
 ## 目录
 
 | 目录 | 内容 | 性质 |

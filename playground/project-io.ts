@@ -24,10 +24,11 @@ interface GeneratedProjectIoModule extends CanvasforgeWasmProjectIoModule {
 let bridgePromise: Promise<CanvasforgeProjectIoBridge> | null = null
 
 async function loadModule(): Promise<GeneratedProjectIoModule> {
-  const moduleUrl = new URL('/rust_wasm_processor.js', window.location.origin).href
+  // 相对 document.baseURI：站点把 playground 部署在子路径下时根绝对路径会 404。
+  const moduleUrl = new URL('rust_wasm_processor.js', document.baseURI).href
   const module = await import(/* @vite-ignore */ moduleUrl) as unknown as GeneratedProjectIoModule
   if (module.default) {
-    await module.default(new URL('/rust_wasm_processor_bg.wasm', window.location.origin))
+    await module.default(new URL('rust_wasm_processor_bg.wasm', document.baseURI))
   }
   return module
 }
