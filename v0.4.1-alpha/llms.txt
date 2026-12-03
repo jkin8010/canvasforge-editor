@@ -1,0 +1,98 @@
+# CanvasForge Editor
+
+> 把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。
+
+- 版本：v0.4.1-alpha
+- 站点：https://jkin8010.github.io/canvasforge-editor/
+- 全文（所有页面拼成一份）：https://jkin8010.github.io/canvasforge-editor/llms-full.txt
+- 单页 Markdown：把页面地址末尾的斜杠换成 ".md"，例如 https://jkin8010.github.io/canvasforge-editor/guide/getting-started.md
+- 生成方式：CI 从仓库内容生成，随版本发布同步更新。
+
+## 使用指南
+
+- [概览](https://jkin8010.github.io/canvasforge-editor/guide.md)：CanvasForge Editor 是一个 把图像编辑器当作库来交付 的包：文档模型、命令与撤销栈、插件运行时、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器，以及一个 MCP 服务端。
+- [快速开始](https://jkin8010.github.io/canvasforge-editor/guide/getting-started.md)：环境要求 项 版本 说明 Node.js = 20 仓库 engines 字段约束 pnpm 11.x 仓库使用 pnpm@11.5.2 ；npm/yarn 能装包，但跑不了本仓库脚本 React 19.x react / react-do…
+- [核心概念](https://jkin8010.github.io/canvasforge-editor/guide/concepts.md)：六个概念决定了这个包的形状：文档、补丁、命令、历史、选择集、能力集。
+- [React 工作区](https://jkin8010.github.io/canvasforge-editor/guide/react-workspace.md)：@jkin8010/canvasforge-editor/react 提供一个装好的编辑器外壳。
+- [核心模型：文档、补丁、命令](https://jkin8010.github.io/canvasforge-editor/guide/core-model.md)：core 是不依赖 DOM 的那一半。
+- [渲染引擎](https://jkin8010.github.io/canvasforge-editor/guide/engine.md)：渲染是可替换的。核心只认 EditorEngine 这份契约， 用 Leafer 还是自己写 WebGL 是宿主的选择。
+- [图像处理器](https://jkin8010.github.io/canvasforge-editor/guide/processor.md)：像素运算在 @jkin8010/canvasforge-editor/processor 。
+- [导出](https://jkin8010.github.io/canvasforge-editor/guide/export.md)：导出不是 把画布截图 ，它要处理透明背景、缩放、格式编码、文件名与失败分支。
+- [扩展：插件、动作、国际化](https://jkin8010.github.io/canvasforge-editor/guide/extensions.md)：三种扩展点，粒度从小到大。
+- [测试](https://jkin8010.github.io/canvasforge-editor/guide/testing.md)：这一页讲怎么验证自己的集成，而不是这个仓库内部怎么测。
+
+## API 参考
+
+- [API 参考](https://jkin8010.github.io/canvasforge-editor/api.md)：按包入口划分，共 10 个入口、1343 个导出符号，版本 0.4.1-alpha 。
+- [核心模型](https://jkin8010.github.io/canvasforge-editor/api/core.md)：文档模型、命令与历史、插件注册表、选择集、贴图与资源。
+- [Leafer 引擎](https://jkin8010.github.io/canvasforge-editor/api/engine-leafer.md)：基于 leafer-ui 的渲染引擎适配层。
+- [渲染引擎契约](https://jkin8010.github.io/canvasforge-editor/api/engine.md)：EditorEngine 接口、引擎工厂与 PhotoCraft 引擎实现。
+- [国际化](https://jkin8010.github.io/canvasforge-editor/api/i18n.md)：无头国际化运行时与 locale 装载。
+- [主入口](https://jkin8010.github.io/canvasforge-editor/api/main.md)：默认入口：契约版本号加 core / engine / processor 三个面的再导出。
+- [MCP 服务端](https://jkin8010.github.io/canvasforge-editor/api/mcp.md)：Model Context Protocol 服务端装配与无头会话。
+- [图像处理器](https://jkin8010.github.io/canvasforge-editor/api/processor.md)：Rust WASM 图像处理器客户端、栅格化输入与错误分类。
+- [React 插件](https://jkin8010.github.io/canvasforge-editor/api/react-plugins.md)：主机侧扩展点：面板、工具、插件上下文与内置插件工厂。
+- [React 工作区](https://jkin8010.github.io/canvasforge-editor/api/react.md)：EditorWorkspace 组件、会话 Provider、布局持久化与导出能力。
+- [测试工具](https://jkin8010.github.io/canvasforge-editor/api/testing.md)：给宿主与测试用的内存实现与断言辅助。
+
+## 架构设计
+
+- [Editor 架构](https://jkin8010.github.io/canvasforge-editor/architecture.md)：更新：2026-12-02 事实来源： src/core 、 src/engine 、 src/react 、 src/processor 、 tests/** 关联： ADR 索引 、 信息架构 、 交互模型 本目录描述编辑器的技术边界与实现状态。
+- [Editor 总体架构](https://jkin8010.github.io/canvasforge-editor/architecture/overview.md)：状态：部分实现 最后代码核对：2026-12-02（非重新执行全部测试） 事实来源： src/ 、 tests/ 与 ADR 关联： 文档模型 、 Engine Contract 、 插件 、 React 工作区 目标 CanvasForg…
+- [Canonical Document Model](https://jkin8010.github.io/canvasforge-editor/architecture/document-model.md)：状态：已实现 最后验证：2026-07-15 事实来源： src/core/document 、 tests/core/document.test.ts 关联： 用户文档模型 、 旧文档导入 、 ADR 0001 原则 Fabric JSON 不是长期项目格式。
+- [Command 与 History](https://jkin8010.github.io/canvasforge-editor/architecture/command.md)：状态：部分实现（History 合并、跳转与统一 Action Registry 已落地；Typing/Brush 手势合并、Conflict Policy 与分层子栈未做） 最后代码核对：2026-12-01 事实来源： src/core…
+- [Plugin 机制](https://jkin8010.github.io/canvasforge-editor/architecture/plugin.md)：状态：部分实现 最后代码核对：2026-10-12 事实来源： src/core/plugins 、 src/react/plugins 与相关测试 关联： ADR 0004 范围 当前只支持由 Editor 或宿主在构建时提供的可信 Pl…
+- [Engine Contract](https://jkin8010.github.io/canvasforge-editor/architecture/engine.md)：状态：已实现 最后验证：2026-10-30 事实来源： src/engine 、 src/testing 、 tests/engine 关联： ADR 0002 （历史决策，Fabric 适配器已下线） 2026-10-30 引擎收敛：只保留 LeaferJS。
+- [React Workspace](https://jkin8010.github.io/canvasforge-editor/architecture/react-workspace.md)：状态：部分实现 最后代码核对：2026-10-12（接口与入口，非重新执行全部 E2E） 事实来源： src/react 、 tests/react 、 tests/e2e/workspace-shell.spec.ts 关联： 工作区信息…
+- [分层 History 与编辑子会话](https://jkin8010.github.io/canvasforge-editor/architecture/scoped-history.md)：状态：部分实现（Mask 精修参数草稿已用 HistoryScopeManager + ScopedDraftHistory ；变形/贴图子会话与 EditorProvider 子 History 路由未接入） 更新：2026-12-02 …
+- [自动化边界：MCP / 多模态 / 人](https://jkin8010.github.io/canvasforge-editor/architecture/automation-boundary.md)：状态：已落为代码（ src/core/capabilities/operation-matrix.ts ）+ 守门测试 事实来源： src/mcp/tools/* 、 src/react/plugins/builtin/* 1. 为什么要有…
+- [AI 插件与任务运行时](https://jkin8010.github.io/canvasforge-editor/architecture/ai-plugin-architecture.md)：状态：目标规范，尚未完整实现 更新：2026-10-12 依赖： 当前插件机制 、 ADR 0004 交付：E1 定义契约，E3 完成最小闭环。
+- [APNG 游戏动画编辑工作流](https://jkin8010.github.io/canvasforge-editor/architecture/apng-animation-editor.md)：状态：已实现（帧平铺/画廊/播放器、帧 Trim、锚点对齐、APNG 导出与 .mopng 往返）；本文的批处理子 scope 走草稿-确认机制 最后代码核对：2026-12-02（ src/react/apng-*.ts 、 src/re…
+- [Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）](https://jkin8010.github.io/canvasforge-editor/architecture/edge-refine-decontaminate.md)：状态： 设计结论 / 暂停实现 。
+- [缺口处置策略与职责边界](https://jkin8010.github.io/canvasforge-editor/architecture/gap-handling-policy.md)：状态：架构原则（2026-11-23，接 human-ai-collaboration.md / design-action-layer.md） 一句话： editor 是 gap 的最后一道防线——可以做不到，但不许装作做到了 1. 四种…
+- [HDR 与位深管线契约](https://jkin8010.github.io/canvasforge-editor/architecture/hdr-pipeline-contract.md)：状态：契约冻结（E6.2 第一步）；实现分批推进 事实来源： src/core/color/transfer.ts 、 src/processor/png-ihdr.ts 、 src/react/png-metadata.ts 1. 当前是…
+- [Editor 国际化（i18n）架构与验收](https://jkin8010.github.io/canvasforge-editor/architecture/i18n-architecture.md)：更新：2026-10-16 范围：Editor 产品自身所有交互界面文案及可扩展语言包；不规定宿主产品/账号服务的本地化实现。
+- [Mask、像素与导出契约](https://jkin8010.github.io/canvasforge-editor/architecture/image-composition-contract.md)：状态：目标规范；现有 Adapter/Processor 待按此统一 更新：2026-10-12 交付：E1 契约、E2 Mask/导出，E6 高精度能力 1. Mask 编辑和计算 编辑视图与操作分配 Mask/贴图编辑都提供两类画布视图…
+- [旧文档导入](https://jkin8010.github.io/canvasforge-editor/architecture/legacy-import.md)：状态：已实现 最后验证：2026-07-15 事实来源： src/core/legacy 、 tests/core/legacy-*.test.ts 关联： Canonical Document Model Core Package 可以在…
+- [局部网格变形与 Agent 图像编辑](https://jkin8010.github.io/canvasforge-editor/architecture/local-warp-and-agent-edit.md)：更新：2026-10-19 范围：对当前选择区域或单个图层进行 Photoshop 类局部网格点变形；Canvas 负责低延迟预览，Rust/WASM 负责可复现的高质量重采样，image-edit / Design Agent 负责可选的模型候选结果。
+- [PNG 兼容矩阵](https://jkin8010.github.io/canvasforge-editor/architecture/png-compatibility-matrix.md)：状态：维护中 事实来源： src/processor/png-metadata-types.ts 、 png-ihdr.ts 与 E2E 用例 适用范围：单图 PNG 的元数据读取/写回与像素改动 1. 为什么要这个矩阵 PNG 的元数据散…
+- [渲染一致性](https://jkin8010.github.io/canvasforge-editor/architecture/render-parity.md)：状态：基础设施已就位；跨引擎逐像素一致性 尚未达成 ，路径已明确 事实来源： src/core/render/render-request.ts 、 tests/mcp/render-parity.test.ts 、 render.rs 1…
+- [Rust/WASM Image Processor 正式架构](https://jkin8010.github.io/canvasforge-editor/architecture/rust-wasm-image-processor-architecture.md)：适用分支： codex/feature-rust-wasm-image-processor 前端引擎：LeaferJS，负责实时交互、选择框、变换和预览 后台引擎：canvasforge Rust/WASM Image Processor，…
+- [Rust/WASM 跨平台复用架构](https://jkin8010.github.io/canvasforge-editor/architecture/rust-wasm-reuse-architecture.md)：状态：拟议开发基线 目标：Web 与未来客户端共享图像算法和底层模块 更新：2026-10-12；对齐 E1/E2/E6/E8 1. 分层 2. 适合迁移到 Rust 的模块 PNG/APNG 和 .mopng 文件读写是必须使用 Rust 的架构约束，非可选性能优化；见 ADR 0008 。
+
+## 交互设计
+
+- [交互模型](https://jkin8010.github.io/canvasforge-editor/interaction.md)：状态：研究中 最后验证：2026-07-15 事实来源：当前实现与待开展的竞品研究 本目录定义用户可感知的 Interaction、State、Preview、Commit、Cancel 与 History 行为。
+- [Brush 交互](https://jkin8010.github.io/canvasforge-editor/interaction/brush.md)：状态：Mask Brush 部分实现，其他画笔研究保留 最后代码核对：2026-10-12 事实来源：src/react/plugins/builtin/mask-brush-tool.tsx、src/react/workspace/can…
+- [History 交互](https://jkin8010.github.io/canvasforge-editor/interaction/history.md)：状态：部分实现（History Panel、合并与跳转已落地；分层子栈仍是目标） 最后验证：2026-12-01 事实来源： CommandManager 、 HistoryManager 、React Undo/Redo 与快捷键、His…
+- [Selection 交互](https://jkin8010.github.io/canvasforge-editor/interaction/selection.md)：状态：部分实现，待研究验证 最后验证：2026-07-15 事实来源：React Editor Context、Fabric Selection Event、Layers Panel 本页的图层 Selection 与像素 Selectio…
+- [Transform 交互](https://jkin8010.github.io/canvasforge-editor/interaction/transform.md)：状态：部分实现，高级变形研究保留 最后代码核对：2026-10-12 事实来源：Leafer/Fabric Bridge、Properties、transform-constraints 与 alignment-guides 研究范围 Mo…
+
+## 信息架构
+
+- [信息架构](https://jkin8010.github.io/canvasforge-editor/information-architecture.md)：状态：研究中（ menu.md 已随 0.3.0-alpha 转为已实现状态） 最后验证：2026-12-02 事实来源：CanvasForge 当前实现与待开展的产品研究 本目录定义用户如何理解和导航 CanvasForge，不描述 React Component 或持久化 Type。
+- [Document 信息架构](https://jkin8010.github.io/canvasforge-editor/information-architecture/document.md)：状态：待研究 最后验证：2026-07-15 事实来源：当前 Canonical Model 与待开展的用户任务研究 当前用户可见结构 当前实现近似： Selection 是 Session State，不是 Document Child；Asset 与 Patch 当前主要属于技术模型。
+- [Menu 信息架构](https://jkin8010.github.io/canvasforge-editor/information-architecture/menu.md)：状态：已实现（0.3.0-alpha；Command Palette 仍未实现） 最后代码核对：2026-12-02（ src/react/actions/* 、 src/react/workspace/menu-bar.tsx 、 tes…
+- [Panel 信息架构](https://jkin8010.github.io/canvasforge-editor/information-architecture/panel.md)：状态：部分实现，待研究验证 最后验证：2026-07-15 事实来源：当前 Properties、Layers 与 Dock 实现 当前基线 右侧 Dock 分为上下两个区域。
+- [Workspace 信息架构](https://jkin8010.github.io/canvasforge-editor/information-architecture/workspace.md)：状态：部分实现，待研究验证 最后代码核对：2026-12-02（非完整产品验收） 事实来源： React Workspace 当前基线 当前已有多文档管理和切换基础，包含 Application Menu、Tool Rail、Context…
+
+## 架构决策记录
+
+- [Architecture Decision Records](https://jkin8010.github.io/canvasforge-editor/adr.md)：状态：维护中 最后整理：2026-10-12 ADR 状态 决策 当前规范 0001 Accepted 使用 Engine-independent Canonical Document Document Model 0002 Accepte…
+- [ADR 0001：采用引擎无关的 Canonical Document Model](https://jkin8010.github.io/canvasforge-editor/adr/0001-canonical-document-model.md)：状态：Accepted 日期：2026-07-14 背景 旧 Editor 保存的数据与 Fabric.js 高度耦合。
+- [ADR 0002：将 Fabric.js 隔离在 Engine Contract 后](https://jkin8010.github.io/canvasforge-editor/adr/0002-fabric-render-adapter.md)：状态：Accepted 日期：2026-07-14 背景 旧 Editor 的 Tool、Command、React Component、Test 与 Saved Document 经常直接访问 Fabric Native Object，导…
+- [ADR 0003：通过 Git 消费 Package](https://jkin8010.github.io/canvasforge-editor/adr/0003-git-based-consumption.md)：状态：Accepted 日期：2026-07-14 背景 项目由小型团队维护，初期只需要可复现的安装方式，不需要 Private NPM Registry 的运维成本。
+- [ADR 0004：所有外部服务通过 Plugin 接入](https://jkin8010.github.io/canvasforge-editor/adr/0004-external-services-as-plugins.md)：状态：Accepted 日期：2026-07-14 背景 Persistence、Asset、AI、Telemetry 与 Authentication 因产品而异。
+- [ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界](https://jkin8010.github.io/canvasforge-editor/adr/0005-agentic-editor-platform.md)：状态：Proposed 日期：2026-09-29 2026-10-12 整理：本 ADR 保留 Proposed 状态；通用 Agentic 方案已归档，不作为当前全自动 Agent 或 95% Compositor 对等的开发承诺。
+- [ADR 0006：History 以用户事务为单位，不按 Command 合并](https://jkin8010.github.io/canvasforge-editor/adr/0006-history-transaction-model.md)：状态：Proposed 日期：2026-09-29 2026-10-12 补充：Mask/贴图独立撤销栈由 ADR 0007 明确；本条的 children 表示可展开事务，不作为独立 HistoryScope 实现。
+- [ADR 0007：抠图和贴图编辑使用独立 History 子会话](https://jkin8010.github.io/canvasforge-editor/adr/0007-scoped-edit-history.md)：状态：Accepted（目标决策，实施待 E1/E2/E7） 日期：2026-10-12 依据：用户明确要求 Mask 精修和贴图编辑具有独立于前序图片编辑/AI 抠图的 History。
+- [ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现](https://jkin8010.github.io/canvasforge-editor/adr/0008-rust-file-codecs.md)：状态：Accepted（架构约束，分阶段实施） 日期：2026-10-12 依据：用户明确要求 .png/.mopng 解码和编码使用 Rust，以复用到客户端。
+
+## 项目文档
+
+- [文档索引](https://jkin8010.github.io/canvasforge-editor/reference.md)：本目录是编辑器实现与架构决策的公开文档集合。
+- [MCP 服务端](https://jkin8010.github.io/canvasforge-editor/reference/mcp.md)：canvasforge/editor 可以作为一个标准 MCP 服务运行，让任意 MCP 客户端在 无浏览器 环境里 打开、修改、保存工程文件。
+- [Changelog](https://jkin8010.github.io/canvasforge-editor/reference/changelog.md)：本项目所有值得注意的变更都记录在这里。
+- [CanvasForge Editor 路线图](https://jkin8010.github.io/canvasforge-editor/reference/roadmap.md)：状态：生效中 最后验证：2026-12-03（0.4.1-alpha 发布） 事实来源： CHANGELOG.md 、 docs/04-editor-architecture/* 的「尚未实现」清单、 tests/ 中的可执行用例 本文件只记录 版本级意图 。
+- [贡献指南](https://jkin8010.github.io/canvasforge-editor/reference/contributing.md)：感谢你愿意改进 @jkin8010/canvasforge-editor 。
+- [安全策略](https://jkin8010.github.io/canvasforge-editor/reference/security.md)：报告漏洞 请 不要 通过公开 Issue 报告安全漏洞。

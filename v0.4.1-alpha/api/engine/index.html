@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>渲染引擎契约 · CanvasForge Editor</title>
+<meta name="description" content="渲染引擎契约 EditorEngine 接口、引擎工厂与 PhotoCraft 引擎实现。 导入路径： @jkin8010/canvasforge-editor/engine 源码入口： src/engine/index.ts 导出符号：31 个，来自 13 个模块 本页由 pnpm docs:api 从类型声明实时抽" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.1-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.1-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.1-alpha/assets/site.css?v=0.4.1-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.1-alpha/api/engine.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.1-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.1-alpha/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.1-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.1-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.1-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.1-alpha/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.1-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.1-alpha/api/engine/">API 参考</a><i>/</i><span>渲染引擎契约</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.1-alpha/api/engine.md" data-cf-copy-md-title="渲染引擎契约"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.1-alpha/api/engine.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="渲染引擎契约">渲染引擎契约<a class="cf-anchor" href="#渲染引擎契约" aria-hidden="true" tabindex="-1">#</a></h1>
+<blockquote><p>EditorEngine 接口、引擎工厂与 PhotoCraft 引擎实现。</p></blockquote>
+<ul>
+<li>导入路径：<code>@jkin8010/canvasforge-editor/engine</code></li>
+<li>源码入口：<code>src/engine/index.ts</code></li>
+<li>导出符号：31 个，来自 13 个模块</li>
+</ul>
+<p>本页由 <code>pnpm docs:api</code> 从类型声明实时抽取，不作手工编辑。</p>
+<h2 id="函数4">函数（4）<a class="cf-anchor" href="#函数4" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="createenginefactory"><code>createEngineFactory</code><a class="cf-anchor" href="#createenginefactory" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createEngineFactory(create: () =&gt; EditorEngine): EngineFactory</code></pre></div>
+<p>来源：<code>src/engine/engine-factory.ts:7</code></p>
+<h3 id="createleaferengine"><code>createLeaferEngine</code><a class="cf-anchor" href="#createleaferengine" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createLeaferEngine(): EngineFactory</code></pre></div>
+<p>来源：<code>src/engine/leafer/create-leafer-engine.ts:6</code></p>
+<h3 id="createphotocraftengine"><code>createPhotoCraftEngine</code><a class="cf-anchor" href="#createphotocraftengine" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createPhotoCraftEngine(options: PhotoCraftEngineOptions): EngineFactory</code></pre></div>
+<p>来源：<code>src/engine/photocraft/create-photocraft-engine.ts:6</code></p>
+<h3 id="projectphotocraftdocument"><code>projectPhotoCraftDocument</code><a class="cf-anchor" href="#projectphotocraftdocument" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function projectPhotoCraftDocument(document: EditorDocument): PhotoCraftDocumentProjection</code></pre></div>
+<p>Creates a detached JSON projection for the runtime boundary.</p>
+<p>The projection intentionally keeps canvasforge&#39;s stable layer ids, ordering, transforms and mask references. It does not carry class instances, Fabric objects, Rust handles, or a reference to the canonical document.</p>
+<p>来源：<code>src/engine/photocraft/photocraft-document.ts:11</code></p>
+<h2 id="类4">类（4）<a class="cf-anchor" href="#类4" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="leaferengine"><code>LeaferEngine</code><a class="cf-anchor" href="#leaferengine" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class LeaferEngine implements EditorEngine {
+  readonly id = &#39;leafer&#39;
+  readonly contractVersion = EDITOR_CONTRACT_VERSION
+  readonly capabilities: ReadonlySet&lt;EngineCapabilityId&gt; = new Set([
+    &#39;renderer.native-selection&#39;,
+    &#39;leafer.scene-tree&#39;,
+    &#39;leafer.hit-test&#39;,
+    &#39;leafer.raster-export&#39;,
+  ])
+  private readonly bridge: LeaferCanvasBridge
+  private document: EditorDocument | undefined
+  private mounted = false
+  private cleanupComplete = false
+
+  constructor(dependencies: LeaferEngineDependencies) {
+    this.bridge = dependencies.createBridge()
+  }
+
+  async mount(container: HTMLElement): Promise&lt;void&gt; {
+    if (this.mounted) return
+    await this.bridge.mount(container)
+    this.mounted = true
+    this.cleanupComplete = false
+    if (this.document) await this.bridge.replaceDocument(this.document)
+  }
+
+  async unmount(): Promise&lt;void&gt; {
+    if (this.cleanupComplete) return
+    this.mounted = false
+    this.cleanupComplete = true
+    await this.bridge.unmount()
+  }
+
+  async setDocument(document: EditorDocument): Promise&lt;void&gt; {
+</code></pre></div>
+<p>来源：<code>src/engine/leafer/leafer-engine.ts:23</code></p>
+<h3 id="photocraftcommandadapter"><code>PhotoCraftCommandAdapter</code><a class="cf-anchor" href="#photocraftcommandadapter" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class PhotoCraftCommandAdapter {
+  constructor(private readonly executor: PhotoCraftCommandExecutor) {}
+
+  async execute(command: EditorCommand): Promise&lt;void&gt; {
+    await this.executor.execute(mapEditorCommandToPhotoCraft(command))
+  }
+}</code></pre></div>
+<p>Keeps PhotoCraft command ids and parameter names private to the adapter. The executor is deliberately the only dependency that sees the descriptor.</p>
+<p>来源：<code>src/engine/photocraft/photocraft-command-adapter.ts:15</code></p>
+<h3 id="photocraftengine"><code>PhotoCraftEngine</code><a class="cf-anchor" href="#photocraftengine" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class PhotoCraftEngine implements EditorEngine {
+  readonly id = &#39;photocraft&#39;
+  readonly contractVersion = EDITOR_CONTRACT_VERSION
+  readonly capabilities: ReadonlySet&lt;EngineCapabilityId&gt; = new Set([
+    PHOTOCRAFT_CAPABILITIES.documentProjection,
+    PHOTOCRAFT_CAPABILITIES.export,
+  ])
+
+  private document: EditorDocument | undefined
+  private viewport: ViewportState = { zoom: 1, pan: { x: 0, y: 0 } }
+  private selection: string[] = []
+  private runtime: PhotoCraftRuntime | undefined
+  private initialized = false
+  private mounted = false
+  private disposed = false
+  private readonly listeners = new Map&lt;
+    keyof EngineEventMap,
+    Set&lt;(payload: unknown) =&gt; void&gt;
+  &gt;()
+
+  constructor(private readonly options: PhotoCraftEngineOptions) {}
+
+  async mount(_container: HTMLElement): Promise&lt;void&gt; {
+    if (this.mounted) return
+    this.disposed = false
+    try {
+      const runtime = await this.ensureRuntime()
+      await runtime.initialize()
+      await runtime.mount?.(_container)
+      this.initialized = true
+      this.mounted = true
+      if (this.document) await runtime.setDocument(projectPhotoCraftDocument(this.document))
+      await this.applyRuntimeViewport()
+    } catch (error) {
+</code></pre></div>
+<p>来源：<code>src/engine/photocraft/photocraft-engine.ts:36</code></p>
+<h3 id="photocraftengineerror"><code>PhotoCraftEngineError</code><a class="cf-anchor" href="#photocraftengineerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class PhotoCraftEngineError extends Error {
+  readonly code: &#39;RUNTIME_UNAVAILABLE&#39; | &#39;RUNTIME_ERROR&#39; | &#39;UNSUPPORTED&#39;
+
+  constructor(
+    code: PhotoCraftEngineError[&#39;code&#39;],
+    message: string,
+    options?: ErrorOptions,
+  ) {
+    super(message, options)
+    this.name = &#39;PhotoCraftEngineError&#39;
+    this.code = code
+  }
+}</code></pre></div>
+<p>来源：<code>src/engine/photocraft/photocraft-engine.ts:22</code></p>
+<h2 id="常量与实例2">常量与实例（2）<a class="cf-anchor" href="#常量与实例2" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="defaultresizemode"><code>DEFAULT_RESIZE_MODE</code><a class="cf-anchor" href="#defaultresizemode" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const DEFAULT_RESIZE_MODE: ResizeMode</code></pre></div>
+<p>来源：<code>src/engine/types.ts:54</code></p>
+<h3 id="photocraftcapabilities"><code>PHOTOCRAFT_CAPABILITIES</code><a class="cf-anchor" href="#photocraftcapabilities" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const PHOTOCRAFT_CAPABILITIES: Readonly&lt;{ readonly documentProjection: &quot;photocraft.document-projection&quot;; readonly export: &quot;photocraft.export&quot;; }&gt;</code></pre></div>
+<p>来源：<code>src/engine/photocraft/photocraft-types.ts:47</code></p>
+<h2 id="类型别名21">类型别名（21）<a class="cf-anchor" href="#类型别名21" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="canvassize"><code>CanvasSize</code><a class="cf-anchor" href="#canvassize" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface CanvasSize {
+  width: number
+  height: number
+}</code></pre></div>
+<p>来源：<code>src/engine/types.ts:29</code></p>
+<h3 id="documentpatch"><code>DocumentPatch</code><a class="cf-anchor" href="#documentpatch" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type DocumentPatch =
+  | {
+      op: &#39;add&#39; | &#39;replace&#39;
+      path: readonly DocumentPathSegment[]
+      value: unknown
+    }
+  | {
+      op: &#39;remove&#39;
+      path: readonly DocumentPathSegment[]
+    }</code></pre></div>
+<p>来源：<code>src/core/document/patch.ts:11</code></p>
+<h3 id="documentpathsegment"><code>DocumentPathSegment</code><a class="cf-anchor" href="#documentpathsegment" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type DocumentPathSegment = string | number</code></pre></div>
+<p>文档补丁的<strong>唯一形状定义</strong>。</p>
+<p>原先住在 <code>engine/types.ts</code>，于是 <code>core</code> 的 command / history / transaction 都得反向 import <code>engine</code>（最低层依赖上层）。补丁是文档模型的一部分，定义必须留在 core； <code>engine/types.ts</code> 只是再导出一次，保持既有 import 路径不变。</p>
+<p>来源：<code>src/core/document/patch.ts:9</code></p>
+<h3 id="editorengine"><code>EditorEngine</code><a class="cf-anchor" href="#editorengine" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorEngine {
+  readonly id: string
+  readonly contractVersion: string
+  readonly capabilities: ReadonlySet&lt;EngineCapabilityId&gt;
+
+  mount(container: HTMLElement): Promise&lt;void&gt;
+  unmount(): Promise&lt;void&gt;
+  setDocument(document: EditorDocument): Promise&lt;void&gt;
+  applyPatches(patches: readonly DocumentPatch[]): Promise&lt;void&gt;
+  setViewport(viewport: ViewportState): void
+  getViewport?(): ViewportState
+  
+  fitViewport?(padding?: readonly number[]): boolean | void
+  
+  setZoom?(zoom: number): void
+  
+  renderDocumentRgba?(options?: { transparent?: boolean; rect?: { x: number; y: number; width: number; height: number } }): Promise&lt;{ width: number; height: number; data: Uint8ClampedArray } | undefined&gt;
+  
+  bindLayerFrameCanvas?(layerId: string, canvas: HTMLCanvasElement | null): void
+  refreshLayerFrame?(layerId: string): void
+  getLayerFrameCanvas?(layerId: string): HTMLCanvasElement | undefined
+  restoreLayerFrame?(layerId: string): void
+  getLayerDocumentBounds?(layerId: string): { x: number; y: number; width: number; height: number } | undefined
+  setInteractionMode?(mode: &#39;select&#39; | &#39;mask-brush&#39; | &#39;pan&#39;): void
+  setResizeMode?(mode: ResizeMode): void
+  
+  setBackgroundPreview?(mode: BackgroundPreviewMode, options?: import(&#39;./types.js&#39;).BackgroundPreviewOptions): void
+  setDrawingTool?(tool: LeaferDrawingTool): void
+  
+  setToolOwnsPointer?(owns: boolean): void
+  setDrawingStyle?(style: DrawingStyle): void
+  setMaskBrushStyle?(style: MaskBrushStyle): void
+  clearMaskBrushPreview?(): void
+  /**
+</code></pre></div>
+<p>来源：<code>src/engine/contract.ts:17</code></p>
+<h3 id="editorrendereradapter"><code>EditorRendererAdapter</code><a class="cf-anchor" href="#editorrendereradapter" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorRendererAdapter {
+  mount(container: HTMLElement): Promise&lt;void&gt;
+  unmount(): Promise&lt;void&gt;
+  replaceDocument(document: EditorDocument): Promise&lt;void&gt;
+  applyPatches?(document: EditorDocument, patches: readonly DocumentPatch[]): Promise&lt;boolean&gt;
+  setViewport(viewport: ViewportState): void
+  getViewport?(): ViewportState
+  
+  fitViewport?(padding?: readonly number[]): boolean | void
+  
+  setZoom?(zoom: number): void
+  
+  renderDocumentRgba?(options?: { transparent?: boolean; rect?: { x: number; y: number; width: number; height: number } }): Promise&lt;{ width: number; height: number; data: Uint8ClampedArray } | undefined&gt;
+  
+  bindLayerFrameCanvas?(layerId: string, canvas: HTMLCanvasElement | null): void
+  refreshLayerFrame?(layerId: string): void
+  getLayerFrameCanvas?(layerId: string): HTMLCanvasElement | undefined
+  restoreLayerFrame?(layerId: string): void
+  getLayerDocumentBounds?(layerId: string): { x: number; y: number; width: number; height: number } | undefined
+  setInteractionMode?(mode: &#39;select&#39; | &#39;mask-brush&#39; | &#39;pan&#39;): void
+  setResizeMode?(mode: ResizeMode): void
+  setDrawingTool?(tool: LeaferDrawingTool): void
+  
+  setToolOwnsPointer?(owns: boolean): void
+  setDrawingStyle?(style: DrawingStyle): void
+  setMaskBrushStyle?(style: MaskBrushStyle): void
+  
+  setBackgroundPreview?(mode: BackgroundPreviewMode): void
+  clearMaskBrushPreview?(): void
+</code></pre></div>
+<p>Engine-neutral boundary for browser renderer adapters.</p>
+<p>来源：<code>src/engine/renderer-adapter.ts:32</code></p>
+<h3 id="enginecapabilityid"><code>EngineCapabilityId</code><a class="cf-anchor" href="#enginecapabilityid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type EngineCapabilityId = string</code></pre></div>
+<p>来源：<code>src/engine/types.ts:3</code></p>
+<h3 id="engineeventmap"><code>EngineEventMap</code><a class="cf-anchor" href="#engineeventmap" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EngineEventMap {
+  resizeModeChanged: { mode: ResizeMode }
+  selectionChanged: { layerIds: readonly string[] }
+  viewportChanged: ViewportState
+  interactionStarted: {
+    mode: &#39;move&#39; | &#39;resize&#39; | &#39;rotate&#39; | &#39;skew&#39;
+    layerIds: readonly string[]
+  }
+  interactionCommitted: { patches: readonly DocumentPatch[]; label?: string }
+  error: { error: unknown }
+}</code></pre></div>
+<p>来源：<code>src/engine/types.ts:56</code></p>
+<h3 id="enginefactory"><code>EngineFactory</code><a class="cf-anchor" href="#enginefactory" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EngineFactory {
+  create(): EditorEngine
+}</code></pre></div>
+<p>来源：<code>src/engine/engine-factory.ts:3</code></p>
+<h3 id="exportoptions"><code>ExportOptions</code><a class="cf-anchor" href="#exportoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ExportOptions {
+  format: &#39;image/png&#39; | &#39;image/jpeg&#39; | &#39;image/webp&#39;
+  quality?: number
+  multiplier?: number
+}</code></pre></div>
+<p>来源：<code>src/engine/types.ts:42</code></p>
+<h3 id="hittestresult"><code>HitTestResult</code><a class="cf-anchor" href="#hittestresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface HitTestResult {
+  layerId: string
+  point: Point
+}</code></pre></div>
+<p>来源：<code>src/engine/types.ts:34</code></p>
+<h3 id="leafercanvasbridge"><code>LeaferCanvasBridge</code><a class="cf-anchor" href="#leafercanvasbridge" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LeaferCanvasBridge extends EditorRendererAdapter {}</code></pre></div>
+<p>来源：<code>src/engine/leafer/leafer-canvas-bridge.ts:33</code></p>
+<h3 id="leaferenginedependencies"><code>LeaferEngineDependencies</code><a class="cf-anchor" href="#leaferenginedependencies" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LeaferEngineDependencies {
+  createBridge(): LeaferCanvasBridge
+}</code></pre></div>
+<p>来源：<code>src/engine/leafer/leafer-engine.ts:19</code></p>
+<h3 id="photocraftcommandexecutor"><code>PhotoCraftCommandExecutor</code><a class="cf-anchor" href="#photocraftcommandexecutor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PhotoCraftCommandExecutor {
+  execute(command: PhotoCraftCommandDescriptor): Promise&lt;void&gt;
+}</code></pre></div>
+<p>来源：<code>src/engine/photocraft/photocraft-command-adapter.ts:7</code></p>
+<h3 id="photocraftdocumentprojection"><code>PhotoCraftDocumentProjection</code><a class="cf-anchor" href="#photocraftdocumentprojection" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PhotoCraftDocumentProjection {
+  readonly schemaVersion: 1
+  readonly id: string
+  readonly metadata: { [key: string]: PhotoCraftJsonValue }
+  readonly canvas: { [key: string]: PhotoCraftJsonValue }
+  readonly rootLayerIds: readonly string[]
+  readonly layers: { [key: string]: { [key: string]: PhotoCraftJsonValue } }
+  readonly assets: { [key: string]: { [key: string]: PhotoCraftJsonValue } }
+  readonly guides: readonly { [key: string]: PhotoCraftJsonValue }[]
+  readonly extensionData?: { [key: string]: PhotoCraftJsonValue }
+}</code></pre></div>
+<p>来源：<code>src/engine/photocraft/photocraft-types.ts:11</code></p>
+<h3 id="photocraftengineoptions"><code>PhotoCraftEngineOptions</code><a class="cf-anchor" href="#photocraftengineoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PhotoCraftEngineOptions {
+  createRuntime: () =&gt; PhotoCraftRuntime | Promise&lt;PhotoCraftRuntime&gt;
+}</code></pre></div>
+<p>来源：<code>src/engine/photocraft/photocraft-types.ts:43</code></p>
+<h3 id="photocraftexportpayload"><code>PhotoCraftExportPayload</code><a class="cf-anchor" href="#photocraftexportpayload" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type PhotoCraftExportPayload = Blob | ArrayBuffer | Uint8Array</code></pre></div>
+<p>来源：<code>src/engine/photocraft/photocraft-types.ts:41</code></p>
+<h3 id="photocraftjsonvalue"><code>PhotoCraftJsonValue</code><a class="cf-anchor" href="#photocraftjsonvalue" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type PhotoCraftJsonValue =
+  | null
+  | string
+  | number
+  | boolean
+  | PhotoCraftJsonValue[]
+  | { [key: string]: PhotoCraftJsonValue }</code></pre></div>
+<p>来源：<code>src/engine/photocraft/photocraft-types.ts:3</code></p>
+<h3 id="photocraftruntime"><code>PhotoCraftRuntime</code><a class="cf-anchor" href="#photocraftruntime" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PhotoCraftRuntime {
+  readonly version: string
+  mount?(container: HTMLElement): Promise&lt;void&gt;
+  unmount?(): Promise&lt;void&gt;
+  initialize(): Promise&lt;void&gt;
+  setDocument(document: PhotoCraftDocumentProjection): Promise&lt;void&gt;
+  applyPatches?(patches: readonly DocumentPatch[], document?: PhotoCraftDocumentProjection): Promise&lt;void&gt;
+  setViewport?(viewport: ViewportState): void | Promise&lt;void&gt;
+  export(options: ExportOptions): Promise&lt;PhotoCraftExportPayload&gt;
+  dispose(): Promise&lt;void&gt;
+}</code></pre></div>
+<p>The only boundary between canvasforge/editor and a PhotoCraft implementation.</p>
+<p>An implementation may internally hold Rust/WASM, egui, GPU, or browser objects, but none of those objects are allowed to cross this interface.</p>
+<p>来源：<code>src/engine/photocraft/photocraft-types.ts:29</code></p>
+<h3 id="point"><code>Point</code><a class="cf-anchor" href="#point" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface Point {
+  x: number
+  y: number
+}</code></pre></div>
+<p>来源：<code>src/engine/types.ts:19</code></p>
+<h3 id="resizemode"><code>ResizeMode</code><a class="cf-anchor" href="#resizemode" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ResizeMode = &#39;size&#39; | &#39;scale&#39;</code></pre></div>
+<p>编辑器的 resize 模式：<code>size</code> 以宽高驱动（Text 在既有字号下重排），<code>scale</code> 施加非破坏性的 transform scale。用户用 Shift+Z 显式切换，默认 <code>size</code>。</p>
+<p>来源：<code>src/engine/types.ts:52</code></p>
+<h3 id="viewportstate"><code>ViewportState</code><a class="cf-anchor" href="#viewportstate" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ViewportState {
+  zoom: number
+  pan: Point
+}</code></pre></div>
+<p>来源：<code>src/engine/types.ts:24</code></p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.1-alpha/api/engine-leafer/"><small>上一页</small><span>Leafer 引擎</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.1-alpha/api/i18n/"><small>下一页</small><span>国际化</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.1-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.1-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.1-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#渲染引擎契约">渲染引擎契约</a></li><li class="cf-toc-l2"><a href="#函数4">函数（4）</a></li><li class="cf-toc-l3"><a href="#createenginefactory">createEngineFactory</a></li><li class="cf-toc-l3"><a href="#createleaferengine">createLeaferEngine</a></li><li class="cf-toc-l3"><a href="#createphotocraftengine">createPhotoCraftEngine</a></li><li class="cf-toc-l3"><a href="#projectphotocraftdocument">projectPhotoCraftDocument</a></li><li class="cf-toc-l2"><a href="#类4">类（4）</a></li><li class="cf-toc-l3"><a href="#leaferengine">LeaferEngine</a></li><li class="cf-toc-l3"><a href="#photocraftcommandadapter">PhotoCraftCommandAdapter</a></li><li class="cf-toc-l3"><a href="#photocraftengine">PhotoCraftEngine</a></li><li class="cf-toc-l3"><a href="#photocraftengineerror">PhotoCraftEngineError</a></li><li class="cf-toc-l2"><a href="#常量与实例2">常量与实例（2）</a></li><li class="cf-toc-l3"><a href="#defaultresizemode">DEFAULTRESIZEMODE</a></li><li class="cf-toc-l3"><a href="#photocraftcapabilities">PHOTOCRAFTCAPABILITIES</a></li><li class="cf-toc-l2"><a href="#类型别名21">类型别名（21）</a></li><li class="cf-toc-l3"><a href="#canvassize">CanvasSize</a></li><li class="cf-toc-l3"><a href="#documentpatch">DocumentPatch</a></li><li class="cf-toc-l3"><a href="#documentpathsegment">DocumentPathSegment</a></li><li class="cf-toc-l3"><a href="#editorengine">EditorEngine</a></li><li class="cf-toc-l3"><a href="#editorrendereradapter">EditorRendererAdapter</a></li><li class="cf-toc-l3"><a href="#enginecapabilityid">EngineCapabilityId</a></li><li class="cf-toc-l3"><a href="#engineeventmap">EngineEventMap</a></li><li class="cf-toc-l3"><a href="#enginefactory">EngineFactory</a></li><li class="cf-toc-l3"><a href="#exportoptions">ExportOptions</a></li><li class="cf-toc-l3"><a href="#hittestresult">HitTestResult</a></li><li class="cf-toc-l3"><a href="#leafercanvasbridge">LeaferCanvasBridge</a></li><li class="cf-toc-l3"><a href="#leaferenginedependencies">LeaferEngineDependencies</a></li><li class="cf-toc-l3"><a href="#photocraftcommandexecutor">PhotoCraftCommandExecutor</a></li><li class="cf-toc-l3"><a href="#photocraftdocumentprojection">PhotoCraftDocumentProjection</a></li><li class="cf-toc-l3"><a href="#photocraftengineoptions">PhotoCraftEngineOptions</a></li><li class="cf-toc-l3"><a href="#photocraftexportpayload">PhotoCraftExportPayload</a></li><li class="cf-toc-l3"><a href="#photocraftjsonvalue">PhotoCraftJsonValue</a></li><li class="cf-toc-l3"><a href="#photocraftruntime">PhotoCraftRuntime</a></li><li class="cf-toc-l3"><a href="#point">Point</a></li><li class="cf-toc-l3"><a href="#resizemode">ResizeMode</a></li><li class="cf-toc-l3"><a href="#viewportstate">ViewportState</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.1-alpha/assets/site.js?v=0.4.1-alpha" defer></script>
+</body></html>

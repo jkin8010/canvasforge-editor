@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Canonical Document Model · CanvasForge Editor</title>
+<meta name="description" content="Canonical Document Model 状态：已实现 最后验证：2026-07-15 事实来源： src/core/document 、 tests/core/document.test.ts 关联： 用户文档模型 、 旧文档导入 、 ADR 0001 原则 Fabric JSON 不是长期项目格式。 Edi" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.1-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.1-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.1-alpha/assets/site.css?v=0.4.1-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.1-alpha/architecture/document-model.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.1-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.1-alpha/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.1-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.1-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.1-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.1-alpha/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.1-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.1-alpha/architecture/document-model/">架构设计</a><i>/</i><span>Canonical Document Model</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.1-alpha/architecture/document-model.md" data-cf-copy-md-title="Canonical Document Model"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.1-alpha/architecture/document-model.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="canonical-document-model">Canonical Document Model<a class="cf-anchor" href="#canonical-document-model" aria-hidden="true" tabindex="-1">#</a></h1>
+<ul>
+<li>状态：已实现</li>
+<li>最后验证：2026-07-15</li>
+<li>事实来源：<code>src/core/document</code>、<code>tests/core/document.test.ts</code></li>
+<li>关联：<a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/document/">用户文档模型</a>、<a href="/canvasforge-editor/v0.4.1-alpha/architecture/legacy-import/">旧文档导入</a>、<a href="/canvasforge-editor/v0.4.1-alpha/adr/0001-canonical-document-model/">ADR 0001</a></li>
+</ul>
+<h2 id="原则">原则<a class="cf-anchor" href="#原则" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Fabric JSON 不是长期项目格式。<code>EditorDocument</code> 是版本化、引擎无关的持久化模型。</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">interface EditorDocument {
+  schemaVersion: number
+  id: string
+  metadata: DocumentMetadata
+  canvas: CanvasDefinition
+  rootLayerIds: string[]
+  layers: Record&lt;string, EditorLayer&gt;
+  assets: Record&lt;string, DocumentAsset&gt;
+  guides: GuideDefinition[]
+  extensionData?: Record&lt;string, unknown&gt;
+}</code></pre></div>
+<p>当前 Layer 变体包括 <code>image</code>、<code>text</code>、<code>shape</code>、<code>group</code> 和 <code>background</code>。Layer 具有稳定 ID、父子顺序、可见性、锁定、透明度、混合模式、尺寸、Transform 和类型载荷。</p>
+<h2 id="坐标与-paint">坐标与 Paint<a class="cf-anchor" href="#坐标与-paint" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>size</code> 表示未缩放的固有尺寸。<code>transform.x</code> 与 <code>transform.y</code> 定位标准化 <code>pivot</code>；缩放、旋转、斜切和翻转保持为独立字段。<code>pivot</code> 的 <code>{x: 0, y: 0}</code>、<code>{x: 0.5, y: 0.5}</code> 和 <code>{x: 1, y: 1}</code> 分别表示左上、中心和右下。</p>
+<p>Canvas Background 与 Layer Fill 使用 <code>Paint</code> 联合类型：Solid、Linear Gradient、Radial Gradient 或引用 Asset 的 Pattern。文档不得保存 Engine 原生图像对象。</p>
+<h2 id="asset">Asset<a class="cf-anchor" href="#asset" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Document 通过稳定 Asset ID 引用资源。Source 类型包括：</p>
+<ul>
+<li><code>host</code>：由宿主插件解析的长期标识；</li>
+<li><code>data</code>：Data URL 等可移植数据；</li>
+<li><code>external</code>：兼容导入时保留的现有 URL。</li>
+</ul>
+<p>运行时 URL 解析、上传与鉴权不属于文档模型。</p>
+<h2 id="版本与迁移">版本与迁移<a class="cf-anchor" href="#版本与迁移" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><code>schemaVersion</code> 必填。</li>
+<li>Migration 必须确定、按顺序执行并由 Fixture 测试。</li>
+<li>加载时先迁移，再创建 Engine Projection。</li>
+<li>保存只写当前 Schema。</li>
+<li>安全时保留未知 <code>extensionData</code>。</li>
+<li>迁移失败不得覆盖原始项目。</li>
+</ul>
+<p>当前已实现旧 legacy canvas/Fabric 格式的只读 Compatibility Importer，详见<a href="/canvasforge-editor/v0.4.1-alpha/architecture/legacy-import/">旧文档导入</a>。</p>
+<h2 id="history-边界">History 边界<a class="cf-anchor" href="#history-边界" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>History 属于 Session，除非宿主明确单独存储。自动保存只序列化 <code>EditorDocument</code>，不包含 Selection、Viewport、Panel 状态或运行中的 Task。</p>
+<p>交互 Preview 不应产生 History Entry；手势完成后提交一次 Command。Command Merge 仍未实现。</p>
+<p>2026-10-12 补充：已有 Transaction/Interaction 基础，合并覆盖范围需按实际场景验证，不能把“Command Merge 未实现”当作没有事务。新 Mask/贴图子会话使用显式 Draft 和独立 HistoryScope，主文档只保存已确认状态；详见 <a href="/canvasforge-editor/v0.4.1-alpha/architecture/scoped-history/">分层 History</a>。</p>
+<h2 id="待研究问题">待研究问题<a class="cf-anchor" href="#待研究问题" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>CanvasForge 是否需要 Page 或 Artboard 层级？</li>
+<li>Selection、Patch 与 Intent 哪些需要进入持久化模型？</li>
+<li>AI 生成过程应保存结果、过程还是可重放意图？</li>
+</ul>
+<p>这些问题由产品研究决定，不能仅根据当前 TypeScript 类型作结论。</p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.1-alpha/architecture/overview/"><small>上一页</small><span>Editor 总体架构</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.1-alpha/architecture/command/"><small>下一页</small><span>Command 与 History</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.1-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.1-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.1-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#canonical-document-model">Canonical Document Model</a></li><li class="cf-toc-l2"><a href="#原则">原则</a></li><li class="cf-toc-l2"><a href="#坐标与-paint">坐标与 Paint</a></li><li class="cf-toc-l2"><a href="#asset">Asset</a></li><li class="cf-toc-l2"><a href="#版本与迁移">版本与迁移</a></li><li class="cf-toc-l2"><a href="#history-边界">History 边界</a></li><li class="cf-toc-l2"><a href="#待研究问题">待研究问题</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.1-alpha/assets/site.js?v=0.4.1-alpha" defer></script>
+</body></html>

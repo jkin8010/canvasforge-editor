@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>核心模型：文档、补丁、命令 · CanvasForge Editor</title>
+<meta name="description" content="核心模型：文档、补丁、命令 core 是不依赖 DOM 的那一半。这一页把它的数据结构与不变式讲透，剩下 343 个导出符号请查 core API 。 EditorDocument 不变式（ validateLayerTree 可校验）： rootLayerIds 里每个 id 都在 layers 中，且对应图层的 p" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.1-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.1-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.1-alpha/assets/site.css?v=0.4.1-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.1-alpha/guide/core-model.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.1-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.1-alpha/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.1-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.1-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.1-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="undefined" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.1-alpha/">首页</a>
+<details class="cf-nav-group" open>
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.1-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.1-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.1-alpha/guide/core-model/">使用指南</a><i>/</i><span>核心模型：文档、补丁、命令</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.1-alpha/guide/core-model.md" data-cf-copy-md-title="核心模型：文档、补丁、命令"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.1-alpha/guide/core-model.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="核心模型文档补丁命令">核心模型：文档、补丁、命令<a class="cf-anchor" href="#核心模型文档补丁命令" aria-hidden="true" tabindex="-1">#</a></h1>
+<p><code>core</code> 是不依赖 DOM 的那一半。这一页把它的数据结构与不变式讲透，剩下 343 个导出符号请查 <a href="/canvasforge-editor/v0.4.1-alpha/api/core/"><code>core API</code></a>。</p>
+<h2 id="editordocument">EditorDocument<a class="cf-anchor" href="#editordocument" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorDocument {
+  schemaVersion: 1
+  id: string
+  metadata: DocumentMetadata        // { name, createdAt, updatedAt, revision? }
+  canvas: CanvasDefinition          // { width, height, background: Paint }
+  rootLayerIds: string[]
+  layers: Record&lt;string, EditorLayer&gt;
+  assets: Record&lt;string, DocumentAsset&gt;
+  guides: GuideDefinition[]
+  extensionData?: Record&lt;string, unknown&gt;
+}</code></pre></div>
+<p>不变式（<code>validateLayerTree</code> 可校验）：</p>
+<ol>
+<li><code>rootLayerIds</code> 里每个 id 都在 <code>layers</code> 中，且对应图层的 <code>parentId === null</code>。</li>
+<li>每个图层的 <code>parentId</code> 要么为 <code>null</code>，要么指向一个 <code>type === &#39;group&#39;</code> 的图层，并且该组的 <code>childIds</code> 里包含它。</li>
+<li>图层树无环；每个图层最多出现在一个父容器的子列表里一次。</li>
+<li><code>canvas.background</code> 永远是一个 <code>Paint</code> 对象，不是字符串。透明背景是 <code>{ kind: &#39;solid&#39;, color: &#39;transparent&#39; }</code>。</li>
+</ol>
+<h2 id="图层">图层<a class="cf-anchor" href="#图层" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>所有图层共有 <code>BaseLayer</code>：</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface BaseLayer {
+  id: string
+  type: EditorLayerType
+  name: string
+  parentId: string | null
+  visible: boolean
+  locked: boolean
+  opacity: number
+  blendMode: BlendMode
+  size: LayerSize                  // { width, height }
+  transform: Transform
+  mask?: LayerMask
+  clipping?: ClippingMask
+  adjustments?: AdjustmentDefinition[]
+}
+
+export interface Transform {
+  x: number; y: number
+  scaleX: number; scaleY: number
+  rotation: number
+  skewX: number; skewY: number
+  flipX: boolean; flipY: boolean
+  pivot: NormalizedPoint           // 0–1 归一化，{0.5,0.5} 即中心
+}</code></pre></div>
+<div class="cf-table"><table><thead><tr><th>type</th><th>额外字段</th><th>说明</th></tr></thead><tbody><tr><td><code>image</code></td><td><code>assetId</code></td><td>位图，实际字节在 <code>assets</code> 里</td></tr><tr><td><code>text</code></td><td><code>text</code>、<code>fontFamily</code>、<code>fontSize</code>、字重等</td><td>省略字重等同 400</td></tr><tr><td><code>shape</code></td><td>形状点与填充</td><td>矢量图形</td></tr><tr><td><code>group</code></td><td><code>childIds</code></td><td>容器，自身不产生像素</td></tr><tr><td><code>background</code></td><td>—</td><td>画布底色层</td></tr></tbody></table></div>
+<p>关键取舍：<code>pivot</code> 是<strong>归一化</strong>的，<code>size</code> 仍是像素。这样缩放画布不会改变锚点语义，而图层的物理尺寸又不必来回换算。</p>
+<h2 id="补丁">补丁<a class="cf-anchor" href="#补丁" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type DocumentPatch =
+  | { op: &#39;add&#39; | &#39;replace&#39;; path: readonly DocumentPathSegment[]; value: unknown }
+  | { op: &#39;remove&#39;; path: readonly DocumentPathSegment[] }</code></pre></div>
+<p>路径是&quot;从文档根出发的键序列&quot;，所以改画布宽度就是：</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">{ op: &#39;replace&#39;, path: [&#39;canvas&#39;, &#39;width&#39;], value: 1920 }</code></pre></div>
+<p>不要自己拼路径——官方提供了图层操作的补丁工厂，它们已经处理了父子顺序、<code>childIds</code> 与 <code>rootLayerIds</code> 的差别：</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import {
+  createRenameLayerPatches,
+  createReorderLayerPatches,
+  createMoveLayerPatches,
+  createDeleteLayerPatches,
+  createDuplicateLayerPatches,
+} from &#39;@jkin8010/canvasforge-editor/core&#39;
+
+createRenameLayerPatches(doc, &#39;layer-1&#39;, &#39;背景层&#39;)   // DocumentPatch[]
+createReorderLayerPatches(doc, &#39;layer-1&#39;, &#39;layer-2&#39;)
+createMoveLayerPatches(doc, &#39;layer-1&#39;, &#39;up&#39;)        // &#39;up&#39; | &#39;down&#39;</code></pre></div>
+<div class="cf-alert cf-alert-important"><p class="cf-alert-title">重要</p><p>补丁应用器只走<strong>自有属性</strong>，并且拒绝 <code>__proto__</code> / <code>constructor</code> / <code>prototype</code> 作为路径段。项目文件可能来自外部，路径就是攻击面——这条规则在宿主自己实现应用器时必须照抄。</p></div>
+<p>两种实现方式，按场景选：</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">// 不可变编辑器（React 状态、撤销栈）——克隆后原地应用
+function applyPatchesImmutable(doc: EditorDocument, patches: readonly DocumentPatch[]): EditorDocument {
+  const next = structuredClone(doc)
+  for (const patch of patches) applyInPlace(next, patch)
+  return next
+}
+
+// 事务式（CommandContext）——订阅方在事务提交后统一收到通知</code></pre></div>
+<h2 id="命令与历史">命令与历史<a class="cf-anchor" href="#命令与历史" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface Command {
+  readonly id: string
+  readonly label: string
+  readonly mergeKey?: string
+  execute(context: CommandContext): Promise&lt;void&gt;
+  undo?(context: CommandContext): Promise&lt;void&gt;
+}
+
+export interface CommandContext {
+  getDocument(): EditorDocument
+  applyPatches(patches: readonly DocumentPatch[]): Promise&lt;void&gt;
+}</code></pre></div>
+<p><code>CommandManager</code> 负责把命令变成事务：</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import { CommandManager, type Command, type CommandContext } from &#39;@jkin8010/canvasforge-editor/core&#39;
+
+const manager = new CommandManager({ getDocument: () =&gt; store.get(), applyPatches: store.apply })</code></pre></div>
+<ul>
+<li><code>execute(command, patches, { baseRevision?, mergeKey? })</code>：普通用户操作。</li>
+<li><code>executeWorkflow(command, patches, { kind, source, baseRevision })</code>：<code>kind</code> 取 <code>&#39;workflow&#39;</code> 或 <code>&#39;ai-result&#39;</code>，<code>source</code> 取 <code>&#39;user&#39;</code> / <code>&#39;editor-agent&#39;</code> / <code>&#39;system&#39;</code>。归因进历史记录，撤销面板能显示&quot;AI 提案已应用&quot;，而不是假造成用户操作。</li>
+<li><code>baseRevision</code> 做乐观并发：文档 <code>metadata.revision</code> 对不上就拒绝，不静默覆盖。</li>
+</ul>
+<p>连续的同类操作靠 <code>mergeKey</code> 折叠：滑块拖动期间每条命令用同一个 key，历史里只留一条，<code>mergeCount</code> 记折叠次数。</p>
+<p>历史对外只暴露摘要：</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface HistoryEntrySummary {
+  readonly label: string
+  readonly id: string
+  readonly kind: HistoryTransactionKind
+  readonly source: HistoryTransactionSource
+  readonly affectedLayerIds: readonly string[]
+  readonly mergeCount: number
+}</code></pre></div>
+<p>其余状态（<code>canUndo</code> 等）见 <code>HistoryState</code>。</p>
+<h2 id="项目文件">项目文件<a class="cf-anchor" href="#项目文件" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>项目文件是一个带版本信封的 JSON，不是&quot;随便 dump 一下文档&quot;：</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ProjectManifest {
+  format: &#39;canvasforge-project&#39;
+  version: 1
+  document: EditorDocument
+  preview?: { assetId?: string; width?: number; height?: number }
+  agentProvenance?: readonly Record&lt;string, unknown&gt;[]
+}</code></pre></div>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import { createProjectWriter, createProjectReader, readProjectDocument } from &#39;@jkin8010/canvasforge-editor/core&#39;
+
+const blob = await createProjectWriter().write({ document: doc })   // application/canvasforge-project+json
+const manifest = await createProjectReader().read(blob)
+const restored = await readProjectDocument(blob)                     // 只要文档</code></pre></div>
+<p>解析会 fail closed，错误文本是契约的一部分：</p>
+<div class="cf-table"><table><thead><tr><th>情况</th><th>错误</th></tr></thead><tbody><tr><td>JSON 坏了</td><td><code>Invalid project manifest: malformed JSON</code></td></tr><tr><td><code>format</code> 不对</td><td><code>Invalid project manifest: unsupported format</code></td></tr><tr><td><code>version</code> 不认识</td><td><code>Unsupported project version: &lt;n&gt;</code></td></tr><tr><td>缺合法文档</td><td><code>Invalid project manifest: missing document</code></td></tr></tbody></table></div>
+<p><code>agentProvenance</code> 是刻意留的空数组：模型改过什么、用哪个提示词、命中哪个资产，全部原样存进项目，出问题时能复盘。</p>
+<h2 id="资产">资产<a class="cf-anchor" href="#资产" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface DocumentAsset {
+  id: string
+  kind: &#39;image&#39; | &#39;font&#39;
+  mimeType: string
+  source: HostAssetSource | DataAssetSource | ExternalAssetSource | LocalAssetSource
+  width?: number
+  height?: number
+  checksum?: string
+  revision?: number
+}</code></pre></div>
+<p>文档里<strong>不存字节</strong>，只存引用。字节由宿主提供：<code>registerLocalAssetLoader</code> 注册加载器，<code>resolveDocumentAssetUrl</code> / <code>hasLocalAssetUrl</code> / <code>registerLocalAssetUrl</code> / <code>releaseLocalAssetUrl</code> 管理对象 URL 生命周期，<code>clearLocalAssetUrls</code> 做整体回收。<code>checksum</code> + <code>revision</code> + <code>assertAssetRevision</code> 用来拦住&quot;A 任务覆盖了 B 任务刚写的同一张图&quot;。</p>
+<h2 id="选择集">选择集<a class="cf-anchor" href="#选择集" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import { createSelectionFromMask, combineSelection, validateSelectionDefinition } from &#39;@jkin8010/canvasforge-editor/core&#39;
+
+const selection = createSelectionFromMask({ assetId: &#39;mask-1&#39;, width: 1024, height: 1024 })
+const union = combineSelection(selection, other, &#39;add&#39;)
+if (!validateSelectionDefinition(union)) throw new Error(&#39;选择集不合法&#39;)</code></pre></div>
+<p>选择集可以是栅格（来自像素掩码）、矢量（来自路径）或组合。粒度差异由 <code>SelectionDefinition</code> 的三个变体表达，调用方不必把所有选择都光栅化。</p>
+<h2 id="设计动作">设计动作<a class="cf-anchor" href="#设计动作" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>DesignActionDefinition</code> + <code>registerDesignAction</code> 是&quot;插件的命令注册表&quot;：一个 action 声明自己适用的对象、生成候选、执行时产出补丁。<code>listApplicableActions</code> 按当前选择集过滤，<code>registerBuiltinDesignActions()</code> 装配内置的那批。</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import { registerBuiltinDesignActions, listApplicableActions } from &#39;@jkin8010/canvasforge-editor/core&#39;
+
+registerBuiltinDesignActions()
+const applicable = listApplicableActions(selection, doc)</code></pre></div>
+<h2 id="校验清单">校验清单<a class="cf-anchor" href="#校验清单" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>写数据前跑一遍，比在渲染层 debug 便宜：</p>
+<ul>
+<li><code>validateLayerTree(document)</code>：树结构与引用完整性。</li>
+<li><code>validateSelectionDefinition(selection)</code>：选择集合法。</li>
+<li><code>validateBlendMode(mode)</code> / <code>isBlendMode(mode)</code>：混合模式白名单，<code>toCanvasBlendMode</code> 转成 canvas 认识的名字。</li>
+<li><code>assertAssetRevision(asset, revision)</code>：资产版本冲突。</li>
+</ul></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.1-alpha/guide/react-workspace/"><small>上一页</small><span>React 工作区</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.1-alpha/guide/engine/"><small>下一页</small><span>渲染引擎</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.1-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.1-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.1-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#核心模型文档补丁命令">核心模型：文档、补丁、命令</a></li><li class="cf-toc-l2"><a href="#editordocument">EditorDocument</a></li><li class="cf-toc-l2"><a href="#图层">图层</a></li><li class="cf-toc-l2"><a href="#补丁">补丁</a></li><li class="cf-toc-l2"><a href="#命令与历史">命令与历史</a></li><li class="cf-toc-l2"><a href="#项目文件">项目文件</a></li><li class="cf-toc-l2"><a href="#资产">资产</a></li><li class="cf-toc-l2"><a href="#选择集">选择集</a></li><li class="cf-toc-l2"><a href="#设计动作">设计动作</a></li><li class="cf-toc-l2"><a href="#校验清单">校验清单</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.1-alpha/assets/site.js?v=0.4.1-alpha" defer></script>
+</body></html>
