@@ -168,6 +168,8 @@ The public boundary is enforced by `pnpm publiccheck`, which CI runs as well.
 - [Information architecture](docs/02-information-architecture/README.md)
 - [ADR index](docs/adr/README.md)
 
+Docs are also published for agents: every page has a `.md` twin, [`llms.txt`](https://jkin8010.github.io/canvasforge-editor/llms.txt) is the index and `llms-full.txt` the whole site in one file.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

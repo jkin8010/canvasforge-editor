@@ -161,6 +161,8 @@ pnpm test:e2e
 - [信息架构](docs/02-information-architecture/README.md)
 - [ADR 索引](docs/adr/README.md)
 
+文档站同时给 Agent 备了一份取料入口：每页正文都有同名 `.md`，[`llms.txt`](https://jkin8010.github.io/canvasforge-editor/llms.txt) 是全站索引，`llms-full.txt` 是整站拼成的一份。
+
 ## 贡献
 
 见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)。
