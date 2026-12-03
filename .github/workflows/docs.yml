@@ -42,10 +42,11 @@ on:
 permissions:
   contents: read
 
-# 同一时刻只允许一个发布在跑：gh-pages 是累加的，并发提交会互相冲掉。
+# 发布必须串行：gh-pages 是累加的，两次发布并发会互相冲掉。
+# PR 只构建不发布，按 ref 单独分组，否则会被发布队列挡住、白等几分钟。
 concurrency:
-  group: docs-publish
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('docs-pr-{0}', github.ref) || 'docs-publish' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   publish:
