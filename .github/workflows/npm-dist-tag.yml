@@ -39,9 +39,18 @@ jobs:
 
       - name: Point dist-tag
         env:
+          # dist-tag 写入不走 OIDC trusted publishing（只有 publish 走），
+          # 所以仓库里配了 NPM_TOKEN 就用它；没有则退回 OIDC 试一次并如实报错。
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ inputs.version }}
           TAG: ${{ inputs.tag }}
         run: |
+          if [ -n "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > ~/.npmrc
+            echo "使用 NPM_TOKEN 认证"
+          else
+            echo "未配置 NPM_TOKEN，尝试 OIDC"
+          fi
           PKG=$(node -p "require('./package.json').name")
           echo "$PKG@$VERSION -> $TAG"
           npm dist-tag add "$PKG@$VERSION" "$TAG"
