@@ -11,7 +11,7 @@ body:
     attributes:
       label: 版本
       description: 包版本或 commit SHA
-      placeholder: "0.4.0-alpha / a1b2c3d"
+      placeholder: "0.4.1-alpha / a1b2c3d"
     validations:
       required: true
   - type: dropdown
