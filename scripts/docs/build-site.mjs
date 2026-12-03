@@ -236,6 +236,8 @@ function tocHtml(toc) {
 }
 
 function layout({ config, base, playgroundHref, body, nav, toc, pageTitle, version, description, breadcrumb, pager, pageClass = '', actions = '', markdownHref = '' }) {
+  // 少传这个参数不会报错，只会把顶栏的 Playground 渲染成 href="undefined"——页面级失败没人发现。
+  if (!playgroundHref) throw new Error('layout 缺少 playgroundHref')
   const title = pageTitle ? pageTitle + ' · ' + config.title : config.title
   const head = [
     '<!doctype html>',
@@ -370,6 +372,7 @@ function renderPageToFile({ page, pages, fileMap, config, repoRoot, base, playgr
   const html = layout({
     config,
     base,
+    playgroundHref,
     body: rendered.html,
     nav,
     toc: tocHtml(rendered.toc),
@@ -433,6 +436,7 @@ function homeHtml({ config, base, playgroundHref, version, introHtml, sections, 
   return layout({
     config,
     base,
+    playgroundHref,
     body,
     nav,
     toc: '',

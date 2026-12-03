@@ -61,6 +61,8 @@ describe('docs site', () => {
     expect(WORKFLOW).toContain('DOCS_SNAPSHOT_VERSION: ${{ steps.version.outputs.snapshot }}')
     // 补快照不能靠挪已经发布的 tag：手动触发要能直接指定快照目录。
     expect(WORKFLOW).toContain('inputs.snapshot')
+    // 顶栏 Playground 链接漏传参数只会静默变成 href="undefined"，构建期必须直接报错。
+    expect(BUILD).toContain('layout 缺少 playgroundHref')
     expect(WORKFLOW).toContain('bash scripts/docs/publish-gh-pages.sh')
     expect(PUBLISH).toContain('\"${dir%/}\"')
     expect(PUBLISH).toContain('versions.json')
