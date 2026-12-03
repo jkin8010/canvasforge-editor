@@ -68,4 +68,10 @@ describe('docs site', () => {
     expect(WORKFLOW).not.toContain('upload-pages-artifact')
     expect(WORKFLOW).toContain('contents: write')
   })
+
+  it('strips the scheme off GITHUB_SERVER_URL before building the push url', () => {
+    // GITHUB_SERVER_URL 已经是 https://github.com；不剥 scheme 会拼出 host=https 的地址。
+    expect(PUBLISH).toContain('SERVER="${SERVER#https://}"')
+    expect(PUBLISH).not.toContain('x-access-token:${TOKEN}@${GITHUB_SERVER_URL')
+  })
 })

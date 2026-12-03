@@ -26,10 +26,15 @@ if [ -n "${DOCS_REMOTE_URL:-}" ]; then
   REMOTE_URL="$DOCS_REMOTE_URL"
 elif [ -n "${GITHUB_REPOSITORY:-}" ]; then
   TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+  # GITHUB_SERVER_URL 自带 scheme，拼令牌地址前必须先剥掉；否则会拼成
+  # https://x-access-token:…@https://github.com/… 这种解析不了的地址（CI 上一路 128）。
+  SERVER="${GITHUB_SERVER_URL:-https://github.com}"
+  SERVER="${SERVER#http://}"
+  SERVER="${SERVER#https://}"
   if [ -n "$TOKEN" ]; then
-    REMOTE_URL="https://x-access-token:${TOKEN}@${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}.git"
+    REMOTE_URL="https://x-access-token:${TOKEN}@${SERVER}/${GITHUB_REPOSITORY}.git"
   else
-    REMOTE_URL="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY}.git"
+    REMOTE_URL="https://${SERVER}/${GITHUB_REPOSITORY}.git"
   fi
 else
   echo "[publish] 需要 DOCS_REMOTE_URL 或 GITHUB_REPOSITORY" >&2
