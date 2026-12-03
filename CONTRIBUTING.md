@@ -65,6 +65,7 @@ pnpm build
 - 站点由 `.github/workflows/docs.yml` 在 CI 生成并推送到 `gh-pages` 分支（`scripts/docs/publish-gh-pages.sh`）：分支根部替换为最新站点，历史 `/v<version>/` 快照原样保留，`versions.json` 由脚本重写供顶栏版本选择器使用。
 - 仓库 Pages 设置需为 *Deploy from a branch* / `gh-pages` / `(root)`；改用 Pages artifact 会在每次发布时整份替换，旧版本快照随即消失。
 - 发布版本（`release published` 或 tag `v*`）时 workflow 会带上 `DOCS_SNAPSHOT_VERSION`，构建阶段额外产出一份版本快照。
+- 快照出问题时用 `gh workflow run docs.yml --ref main -f snapshot=0.4.1-alpha` 重出一份，不要移动已经发布的 tag：tag 指向的是那次发布真正构建的提交。
 
 ## 许可证
 
