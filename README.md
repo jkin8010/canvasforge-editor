@@ -11,6 +11,7 @@
   <a href="https://www.npmjs.com/package/@jkin8010/canvasforge-editor"><img alt="npm downloads per month" src="https://img.shields.io/npm/dm/@jkin8010/canvasforge-editor?style=flat-square&color=22d3ee&logo=npm&logoColor=0b0c0f"></a>
   <a href="https://www.npmjs.com/package/@jkin8010/canvasforge-editor"><img alt="npm downloads total" src="https://img.shields.io/npm/dt/@jkin8010/canvasforge-editor?style=flat-square&color=f59e0b&logo=npm&logoColor=0b0c0f"></a>
   <a href="https://jkin8010.github.io/canvasforge-editor/"><img alt="documentation" src="https://img.shields.io/badge/docs-online-0b0c0f?style=flat-square"></a>
+  <a href="https://m8ven.ai/mcp/jkin8010-canvasforge-editor-pv4j6e?s=readme"><img alt="M8ven Score" src="https://m8ven.ai/badge/mcp/jkin8010-canvasforge-editor-pv4j6e?v=9ea9e771f72d9b17d0b297e9b8ed1053"></a>
   <img alt="license" src="https://img.shields.io/badge/license-Apache--2.0-0b0c0f?style=flat-square">
   <img alt="node" src="https://img.shields.io/badge/node-%3E%3D20-0b0c0f?style=flat-square">
 </p>
