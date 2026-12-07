@@ -6,6 +6,14 @@
 
 ## [Unreleased]
 
+## [0.4.2-alpha] - 2026-12-07
+
+主题：**README 加 M8ven 徽章**——记录本项目在 M8ven 的 MCP 评分入口，其余内容不变。
+
+### Added
+
+- README 徽章区新增 M8ven Score 徽章（链接到 `https://m8ven.ai/mcp/jkin8010-canvasforge-editor-pv4j6e`）。
+
 ## [0.4.1-alpha] - 2026-12-03
 
 主题：**文档站上线**——对外接口文档、使用文档与 Playground 展示页由 CI 生成并发布到 `gh-pages`；同一份文档同时对 agent 开放 Markdown 出口。
@@ -367,6 +375,7 @@
 
 - alpha 阶段 API 仍可能按 semver 预发布规则调整；破坏性变更只会在 minor 提级时发生。
 
+[0.4.2-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.2-alpha
 [0.4.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.1-alpha
 [0.4.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.0-alpha
 [0.3.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.1-alpha
