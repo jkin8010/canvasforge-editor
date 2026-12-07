@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>分层 History 与编辑子会话 · CanvasForge Editor</title>
+<meta name="description" content="分层 History 与编辑子会话 状态：部分实现（Mask 精修参数草稿已用 HistoryScopeManager + ScopedDraftHistory ；变形/贴图子会话与 EditorProvider 子 History 路由未接入） 更新：2026-12-02 产品决策： ADR 0007 交付：E1 契" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.2-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.2-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.2-alpha/assets/site.css?v=0.4.2-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.2-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.2-alpha/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.2-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.2-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.2-alpha/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history/">架构设计</a><i>/</i><span>分层 History 与编辑子会话</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history.md" data-cf-copy-md-title="分层 History 与编辑子会话"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="分层-history-与编辑子会话">分层 History 与编辑子会话<a class="cf-anchor" href="#分层-history-与编辑子会话" aria-hidden="true" tabindex="-1">#</a></h1>
+<ul>
+<li>状态：部分实现（Mask 精修参数草稿已用 <code>HistoryScopeManager</code> + <code>ScopedDraftHistory</code>；变形/贴图子会话与 <code>EditorProvider</code> 子 History 路由未接入）</li>
+<li>更新：2026-12-02</li>
+<li>产品决策：<a href="/canvasforge-editor/v0.4.2-alpha/adr/0007-scoped-edit-history/">ADR 0007</a></li>
+<li>交付：E1 契约（已实现）、E2 Mask 子会话（部分：精修参数草稿）、E7 贴图子会话（未接入）</li>
+</ul>
+<h2 id="1-历史所有权">1. 历史所有权<a class="cf-anchor" href="#1-历史所有权" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>每个文档有主 History。导入图片、主编辑和接受首次 AI 抠图结果记录在主栈。用户进入 Mask 精修或对象贴图编辑时，创建属于该目标的子会话，拥有独立 Undo/Redo 栈和草稿。多个文档及不同编辑会话之间不共享栈。</p>
+<div class="cf-code"><span class="cf-code-lang">text</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-text">Document 主 History：导入 → 主图编辑 → 接受 AI Mask → 确认 Mask 精修 → 确认贴图
+                                                  ↑              ↑
+Mask 子会话：进入基线 → 画笔 → 修边 → Undo/Redo → 确认            │
+Texture 子会话：进入基线 → 导入贴图 → 透视/网格 → Undo/Redo → 确认 ┘</code></pre></div>
+<p>HistoryTransaction.children 可用于显示主事务的内部步骤，但不能代替独立子栈。核心已提供 HistoryScopeManager 原型：各 scope 有独立 HistoryManager，record/undo/redo/invalidate 会推进 sessionRevision，isCurrent 用于拒绝过期任务；已关闭的 scope 不再有效，scopeId 在 manager 生命周期中不可复用，避免旧任务误命中新会话。ScopedDraftHistory 把不可变草稿值快照与子栈 Undo/Redo 绑定。AI Job 契约提供 isAiJobCurrentInScope，使用活跃 scope registry 校验任务，因此 Undo/Redo、显式失效或关闭都会让旧任务过期。Mask 精修面板首个接入此模式：参数草稿有独立 Undo/Redo，确认后一次写入主文档，取消丢弃草稿；Processor target 与完整 EditorProvider 子 History 路由仍待统一接入。</p>
+<p>代码坐标：契约在 <code>src/core/contracts/history-scope.ts</code> 与 <code>src/core/contracts/scoped-draft-history.ts</code>， 接入点在 <code>src/react/plugins/builtin/masks-panel.tsx</code>（精修参数草稿）与 <code>src/react/plugins/builtin/layers-panel.tsx</code>（蒙版编辑器 scope manager）； <code>src/react/warp</code>、<code>src/react/texture</code> 目前没有任何 scope 引用——这两处仍是主栈。不能以一直保持父事务打开并嵌套 beginTransaction 来伪造子栈。</p>
+<h2 id="2-scope-和数据">2. Scope 和数据<a class="cf-anchor" href="#2-scope-和数据" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>目标契约包含 scopeId、kind（document/mask/texture）、documentId、parentScopeId、targetLayerId/targetMaskId、baseAssetRevision、baseMaskRevision、sessionRevision、entry checkpoint 和 draft 资源。scopeId 唯一标识一次进入的会话，不仅是工具或 Layer ID。编辑视图（如 overlay、mask-only、texture-tile、texture-on-subject）是同一 scope 的预览状态，不创建新 Scope，也不清空 Undo/Redo。</p>
+<p>主文档是已确认事实来源，子会话有显式 DraftDocument/局部覆盖。Renderer 可以预览草稿，但读取、导出和 AI 输入必须明确选择主文档还是 active draft。子编辑不以临时覆写主文档后“猜测恢复”实现。</p>
+<p>各 scope 内一笔画、一段滑杆交互或一次确认 AI 结果是一条事务；新编辑只清除该 scope 的 redo。纯 Overlay/Viewport、未接受 AI 预览、失败和取消不记为编辑事务。</p>
+<p>Mask 与贴图可在合成视图和沉浸式视图间切换。切换不改变 Draft、目标资源、scopeId 或 sessionRevision。画布直接操作和属性栏数值编辑都写入同一 Draft，并按用户操作语义进入同一个 Scope History；视图模式、平铺开关、Overlay opacity 和画布导航不进入像素编辑历史。Mask 的灰度/Alpha 显示只是同一 Mask 数据的不同检查方式。</p>
+<h2 id="3-进入确认和取消">3. 进入、确认和取消<a class="cf-anchor" href="#3-进入确认和取消" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-table"><table><thead><tr><th>操作</th><th>子会话</th><th>主 History</th></tr></thead><tbody><tr><td>进入 Mask/贴图</td><td>捕获最新已确认基线，创建独立草稿和空栈</td><td>不新增</td></tr><tr><td>本地编辑、接受局部 AI</td><td>更新草稿及子栈</td><td>不新增</td></tr><tr><td>子 Undo/Redo</td><td>仅回退/重做子草稿</td><td>不动</td></tr><tr><td>确认</td><td>验证基线，排空处理任务，冻结草稿</td><td>净变化一次原子事务；无净变化不新增</td></tr><tr><td>取消</td><td>失效任务，释放草稿/预览，返回进入时基线</td><td>不新增，也不清除主 redo</td></tr><tr><td>主 Undo 确认项</td><td>回到确认前的完整资源与参数</td><td>一次撤销整个子编辑结果</td></tr><tr><td>主 Redo 确认项</td><td>恢复已保存结果</td><td>不重新执行 AI 模型</td></tr></tbody></table></div>
+<p>确认时提交资源引用、Mask/贴图参数及来源关系，reverse patches 必须覆盖全部改动。确认失败保留可继续编辑的子草稿，不错误关闭会话；临时资源只有确认后转为主文档资源。历史/redo 仍引用的资源不能提前回收。</p>
+<p>首版一个文档同时只有一个活动编辑子会话。切换目标/切文档/关闭须明确确认或取消未提交草稿；不静默提交。重新进入同一 Mask 创建基于最新结果的新子栈，首版不恢复上一次已关闭会话的每笔 Undo；如需连续恢复子栈，后续增加显式 Session Checkpoint。</p>
+<h2 id="4-快捷键和界面">4. 快捷键和界面<a class="cf-anchor" href="#4-快捷键和界面" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>编辑工作台以画布为主要操作面：Mask 缩略图双击打开独立 Mask Editor 模态工作区。弹窗有自己的画布、工具栏和工具属性栏；只复用主编辑器的工具能力与交互规范，不共享工具实例或活动 UI 状态。Mask Editor 的工具选择、参数、选择状态、视口和子 History 与主工作区隔离，以灰度 Mask 图像作为编辑目标。贴图定位/透视/网格控制也优先在画布直接完成。属性栏提供画布难以精确操作的数值、通道、羽化、强度、平铺与几何选项。两处控件双向同步并共用活动 Draft，属性栏编辑不会绕过子 History。编辑器需明确标识当前目标是 Mask 像素、贴图纹理像素还是贴图几何映射。</p>
+<p>Mask Editor 有明确的保存/确认、不保存/取消和还原基线动作。确认把净变化一次性写入主文档并生成一条主 History 事务；取消丢弃子草稿且不清除主 Redo；还原回到进入时的 Mask 资源快照，并可由 Mask 子 History 撤销/重做。Mask 工具/对象颜色在写入 Mask 资源时统一灰度化，转换规则在 Rust Native/WASM 共用，所有几何及像素工具结果都必须纳入同一 Mask Draft。</p>
+<p>Mask 沉浸式画布隐藏原图，仅显示并编辑黑白灰 Mask；贴图纹理视图隐藏主体，支持纹理平铺并直接编辑纹理；返回主体视图检查透视投影、Mask 遮挡和最终合成。显示上下文切换保持当前 scope 和撤销栈。</p>
+<p>Undo/Redo 路由到活动 scope。子栈为空时按钮禁用、快捷键无效，不回退主栈里的导入或 AI 抠图。活动区标题应显示“Mask 精修历史”或“贴图编辑历史”。返回主历史通过确认/取消完成，不能因焦点切到图层面板而隐式切栈。文本输入控件自身 Undo 的焦点行为单独保持。</p>
+<p>首版子会话期间禁用主栈 Undo 和修改该目标的主操作，避免双栈争用；AI 等待期间可继续子编辑，但旧结果必须经过 revision 检查或显式重算。并行多子会话暂缓。</p>
+<h2 id="5-aiprocessor-与过期任务">5. AI、Processor 与过期任务<a class="cf-anchor" href="#5-aiprocessor-与过期任务" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>任务携带 documentId、scopeId、sessionRevision、源 Asset/Mask revision。主 AI 抠图写主 scope；精修/贴图中的 AI 写对应子 scope。结果接受只能更新归属草稿，经用户确认退出才写主文档。</p>
+<p>Undo/Redo 也递增会话 revision，不能因像素内容回到相同而让旧 Job 恢复有效。确认前等待或取消相关 Job；关闭/取消子会话使全部迟到返回失效。若主基线被外部替换，确认报告冲突，保留草稿，不自动覆盖。</p>
+<h2 id="6-持久化">6. 持久化<a class="cf-anchor" href="#6-持久化" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>.mopng v1 保存确认后的文档、原始/派生资源和来源关系，不默认持久化全部 Undo/Redo。保存遇到活动草稿时提供明确的“确认并保存”或“仅保存已确认工程”，禁止把草稿悄悄塞入已确认 document.json；预览必须匹配实际保存版本。</p>
+<p>崩溃恢复可后续保存独立 Draft Checkpoint，包含 scope/base revision；不能把 checkpoint 当成已确认工程或长期版本历史。恢复子栈与工程能重新打开是不同验收项。</p>
+<h2 id="7-验收">7. 验收<a class="cf-anchor" href="#7-验收" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>导入→AI Mask→进入精修→多笔编辑，子 Undo 不撤销 AI Mask 或原图导入。</li>
+<li>子栈为空不串到主栈；新子操作不清除主 redo，取消也不清除。</li>
+<li>确认净变化一次主事务；主 Undo/Redo 完整恢复且不调用模型。</li>
+<li>两个 Mask/两个贴图会话相互隔离，重新进入规则明确。</li>
+<li>异步任务处理中 Undo、取消、切文档及关闭后迟到返回不写回。</li>
+<li>Apply Mask 在子草稿内不重复相乘；确认才更新主资产。</li>
+<li>保存已确认工程时，文档与 preview 不包含未确认草稿。</li>
+</ul>
+<h2 id="8-e6-动画批处理扩展">8. E6 动画批处理扩展<a class="cf-anchor" href="#8-e6-动画批处理扩展" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>HistoryScope.kind 扩展 animation。批量帧 Trim/锚点对齐在独立动画草稿内一次子事务提交，确认后一次主事务；播放/暂停/倍速等为预览状态。保持单活动 scope，转入单帧 Mask/贴图前明确处理未提交动画草稿；无约束嵌套子会话暂缓。Job 增加 animation/frame revisions，遵循 <a href="/canvasforge-editor/v0.4.2-alpha/architecture/apng-animation-editor/">APNG 动画规范</a>。</p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/"><small>上一页</small><span>React Workspace</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.2-alpha/architecture/automation-boundary/"><small>下一页</small><span>自动化边界：MCP / 多模态 / 人</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.2-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#分层-history-与编辑子会话">分层 History 与编辑子会话</a></li><li class="cf-toc-l2"><a href="#1-历史所有权">1. 历史所有权</a></li><li class="cf-toc-l2"><a href="#2-scope-和数据">2. Scope 和数据</a></li><li class="cf-toc-l2"><a href="#3-进入确认和取消">3. 进入、确认和取消</a></li><li class="cf-toc-l2"><a href="#4-快捷键和界面">4. 快捷键和界面</a></li><li class="cf-toc-l2"><a href="#5-aiprocessor-与过期任务">5. AI、Processor 与过期任务</a></li><li class="cf-toc-l2"><a href="#6-持久化">6. 持久化</a></li><li class="cf-toc-l2"><a href="#7-验收">7. 验收</a></li><li class="cf-toc-l2"><a href="#8-e6-动画批处理扩展">8. E6 动画批处理扩展</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.2-alpha/assets/site.js?v=0.4.2-alpha" defer></script>
+</body></html>

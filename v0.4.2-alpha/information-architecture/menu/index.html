@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Menu 信息架构 · CanvasForge Editor</title>
+<meta name="description" content="Menu 信息架构 状态：已实现（0.3.0-alpha；Command Palette 仍未实现） 最后代码核对：2026-12-02（ src/react/actions/* 、 src/react/workspace/menu-bar.tsx 、 tests/react/{menu,action,builtin," />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.2-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.2-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.2-alpha/assets/site.css?v=0.4.2-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.2-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.2-alpha/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.2-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.2-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.2-alpha/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu/">信息架构</a><i>/</i><span>Menu 信息架构</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu.md" data-cf-copy-md-title="Menu 信息架构"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="menu-信息架构">Menu 信息架构<a class="cf-anchor" href="#menu-信息架构" aria-hidden="true" tabindex="-1">#</a></h1>
+<ul>
+<li>状态：已实现（0.3.0-alpha；Command Palette 仍未实现）</li>
+<li>最后代码核对：2026-12-02（<code>src/react/actions/*</code>、<code>src/react/workspace/menu-bar.tsx</code>、<code>tests/react/{menu,action,builtin,shortcut}*.test.*</code>）</li>
+<li>事实来源：<code>src/react/actions/{types,registry,shortcut,builtin}.ts</code>、<code>src/react/workspace/{menu-model,menu-bar}.ts(x)</code></li>
+</ul>
+<h2 id="目标">目标<a class="cf-anchor" href="#目标" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>定义全局 Command、Context Command、Tool Option、Shortcut、Command Palette 与 Agent Entry 之间的职责，避免同一操作在多处形成不一致语义。</p>
+<h2 id="已落地">已落地<a class="cf-anchor" href="#已落地" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="统一-action-registry">统一 Action Registry<a class="cf-anchor" href="#统一-action-registry" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>ActionDescriptor</code> 是动作的唯一描述（<code>id</code> / <code>labelKey</code> / <code>group</code> / <code>shortcut</code> / <code>disabledReasonKey</code> / <code>disabledReason</code> / <code>isEnabled</code> / <code>isChecked</code> / <code>run</code>）， 由 <code>ActionRegistry</code> 持有：</p>
+<ul>
+<li>重复 ID 直接抛 <code>Action &quot;&lt;id&gt;&quot; is already registered</code>，不静默覆盖；</li>
+<li><code>registerAll</code> 先整批校验再写入，失败时注册表停在原状态；</li>
+<li><code>get</code> 未知 ID 抛错，调用方要么先 <code>has()</code>，要么就看到明确失败；</li>
+<li><code>subscribe</code> 用于 Host 动态替换动作后重渲染：遍历订阅者快照并逐个隔离异常， 某个订阅方抛错不会让 <code>register()</code> 失败，也不会让其余订阅方收不到通知；</li>
+<li><code>list()</code> 与 <code>listByGroup()</code> 都返回稳定引用、变更时递增 <code>revision</code>：<code>useSyncExternalStore</code> 的 快照必须是稳定值，否则 <code>() =&gt; registry.listByGroup(g)</code> 每次渲染都给新数组，React 会无限重渲染。</li>
+<li><code>disabledReason</code> 用于&quot;同一动作在不同状态下理由不同&quot;（例如应用裁切：Trim 编辑中是&quot;用错入口&quot;、无草稿时是&quot;没草稿&quot;），优先于静态 <code>disabledReasonKey</code>。</li>
+</ul>
+<p><code>runAction</code> 把同步/异步结果统一成 <code>Promise</code>，同步 <code>throw</code> 也转成 rejected promise——否则它会绕过调用方的 <code>catch</code>。 它同时<strong>先校验门禁</strong>：动作被 <code>isEnabled</code> 判为不可用时直接 reject（理由取 <code>disabledReason</code> 再退到 <code>disabledReasonKey</code>）， 不会执行 <code>run</code>。<code>runAction</code> 是包入口的公开 API，而菜单、参数栏、快捷键分发都靠 <code>isEnabled</code> 拦人； 少了这一道，任何调用方都能绕过门禁直接触发 <code>image.crop.apply</code> 这类破坏性动作。</p>
+<p><code>builtinActionRegistry</code> 是<strong>全进程共享的可变单例</strong>：任何 <code>register</code> 都会改变所有工作台（含 Mask 弹窗里内嵌的那个）， 而 <code>registerAll</code> 对重复 ID 抛错——Host 在 effect 里注册动作时，StrictMode/HMR 的第二次调用会直接失败。 因此 <code>MenuBar</code> 缺省<strong>不用</strong>这个单例，而是挂载时 <code>useMemo(() =&gt; createActionRegistry(createBuiltinActions()))</code> 自建一份；单例只是给&quot;明确要共享一份注册表&quot;的宿主用的便利出口。</p>
+<h3 id="application-menu">Application Menu<a class="cf-anchor" href="#application-menu" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>APPLICATION_MENUS</code> 定义五个菜单：Edit、Select、Image、Layer、View。约束有两条，且都有测试守着：</p>
+<ol>
+<li>每个动作只出现在一个菜单里，且菜单 id 必须等于动作的 <code>group</code>（信息架构约束，不是渲染细节）；</li>
+<li>已注册的内置动作不允许没有菜单入口（没有孤儿动作）。</li>
+</ol>
+<p><code>MenuBar</code> 直接读 <code>EditorContextValue</code>：菜单里的「撤销」与快捷键走到的是同一个方法，不存在&quot;菜单能撤、快捷键撤不动&quot;。 Host 可用 <code>actionRegistry</code> / <code>showMenuBar</code> 覆盖或隐藏菜单，用 <code>onActionError</code> 接管动作失败上报（缺省写 <code>console.error</code>）； <code>MenuBar</code> / <code>APPLICATION_MENUS</code> / <code>collectMenuActionIds</code> 都从包入口 <code>@jkin8010/canvasforge-editor/react</code> 导出， Host 自建顶栏时能复用同一份菜单模型，而不是抄一遍。</p>
+<p>启用门禁必须与画布/参数栏一致，三条容易写错的：</p>
+<div class="cf-table"><table><thead><tr><th>动作</th><th>门禁</th><th>原因</th></tr></thead></table></div>
+<p>入口失败的理由逐个具名（<code>editor.menu.reason.noSourceAsset</code> / <code>svgSource</code> / <code>noDimension</code> / <code>layerLocked</code>），只有后端未实现能力才用笼统的「构建不支持」：把「SVG 源」也说成「构建不支持」会让用户去查后端。 <code>run</code> 失败时<strong>不读 <code>context.cropNoticeKey</code> / <code>noticeKey</code></strong>（那是 run 之前那次 render 的快照，永远是旧值），一律抛 <code>editor.menu.reason.actionFailed</code>，真实原因由参数栏显示。</p>
+<p>| <code>layer.warp.begin</code> / <code>layer.texture.begin</code> | 有图片图层目标 + processor <strong>既声明</strong> <code>local-warp</code> / <code>texture-composite</code> <strong>又实现了</strong> <code>localWarp()</code> / <code>textureComposite()</code> + 没有 <code>editing</code>/<code>applying</code> 草稿 | 判定搬进了 <code>src/react/actions/layer-entry.ts</code>（<code>warpEntryGate</code> / <code>textureEntryGate</code> / <code>checkLayerEntry</code>），菜单、动作注册表与图层右键菜单共用同一份；capability 与可选方法是分开声明的，只查前者会让草稿开得出来、应用时才失败。<code>applied</code> 必须允许重新进入，否则一次成功就永久禁用 | | <code>layer.warp.apply</code> / <code>layer.texture.apply</code> | <code>canApplyWarp(state)</code> / <code>hasTextureChange(state)</code> | 与参数栏的 <code>canApply</code> 同一个判定：没有净变化时菜单亮着、点了只返回 <code>false</code> | | <code>layer.warp.cancel</code> / <code>layer.texture.cancel</code> | <code>status === &#39;editing&#39;</code> | <code>applying</code> 期间取消会留下半提交文档（面板一直禁用） | | <code>image.crop.apply</code> | <code>cropRejectionReason(context) === undefined</code>（<code>normalizeCropRect</code> + 原地重合判定，<code>!trimEditing</code>） | Trim 模式下 <code>cropFrame</code> 是元数据草稿；原地裁切/非法矩形同样不可用。判定<strong>只规范化矩形</strong>、不再跑 <code>createCropPatches</code>（补丁集会遍历全部图层，文档畸形时会在 render 期间抛错、白屏整条菜单栏）。禁用理由按矩形派生（<code>crop.inPlace</code> / <code>crop.invalid</code>），不用 <code>cropNoticeKey</code>——后者只在 <code>applyCrop()</code> 失败后才写 | | <code>select.all</code> / <code>select.invert</code> | <code>resolveSelectionScope(document, editTarget) !== undefined</code> | 与 <code>selectionCommands</code> 内部同一个解析函数（<code>src/react/editor/selection-scope.ts</code>）：mask 作用域还要求图层是 image 且蒙版资产带宽高；入口目标用 <code>.find</code> 而非 <code>.some</code>，与 <code>beginWarp()</code> 取第一个候选的顺序一致 | | <code>select.deselect</code> | <strong>不设门禁</strong> | 取消选择是幂等的，provider 的 Cmd/Ctrl+D 与 Masks 面板都不置灰 |</p>
+<p><code>image.crop.apply</code> <strong>不声明 <code>shortcut</code></strong>：Enter 是裁切/Trim 参数栏的上下文快捷键（<code>crop-options</code> 在捕获阶段 接管它，Trim 时含义是&quot;应用 Trim&quot;）。把它写进共享描述符，未来的快捷键分发器就会在输入框里抢走 Enter。</p>
+<p>Mask Editor 弹窗内嵌的 <code>EditorWorkspace</code> 传 <code>showMenuBar={false}</code>：子文档没有文档级菜单动作。</p>
+<p><strong>没有 File 菜单。</strong> 新建/打开/保存属于 Host 的文档生命周期，编辑器不重复定义； 测试 <code>tests/react/editor-workspace.test.tsx</code> 断言默认渲染里不存在 <code>File</code>。</p>
+<h3 id="键盘与可访问性">键盘与可访问性<a class="cf-anchor" href="#键盘与可访问性" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>按 WAI-ARIA menubar 惯例：</p>
+<ul>
+<li>顶层：←/→ 轮转、Home/End 到首尾、↑/↓ 或回车/空格展开；菜单按钮上的回车/空格由 bar 的 <code>keydown</code> 显式 处理并 <code>stopPropagation</code>：画布的空格是抓手平移，不拦就被抢，且原生 <code>click</code> 会二次触发；</li>
+<li>整条 menubar 只有一个 Tab 停靠点（roving <code>tabIndex</code>）：活动项为 0，其余为 -1；</li>
+<li>弹层内：↑/↓ 循环（跳过禁用项）、Home/End、←/→ 切换菜单、Esc 收起并把焦点还给菜单按钮、Tab 收起；</li>
+<li>从关闭状态打开时焦点落到第一个可用项；↑ 打开则落到最后一个。在两个已展开菜单间左右切换时， 焦点留在顶部按钮上（列表不抢焦点）；此时按 ↑/↓ 会直接进入已展开列表——<code>setOpenMenuId</code> 同值时 React 会 bail out，展开 effect 不会重跑，不能靠它送焦点；</li>
+<li>菜单项上的回车/空格由 popover 显式激活：<code>crop-options</code> 的 Enter 处理装在 window 捕获阶段， 会先 <code>preventDefault</code> 掉原生 click，菜单项的 <code>onClick</code> 就永远不会跑；<code>crop-options</code> 因此让开 <strong>菜单栏内的回车与空格</strong>；Esc 只在 <code>[data-canvasforge-menu-popover]</code> 里让开（先收菜单，裁切框与 Trim 草稿都保留），在菜单按钮上仍落到「取消裁切/退出 Trim」——菜单收起后焦点会回到按钮，全让掉的话 键盘用户关掉菜单再按 Esc 就没反应了；整个 <code>onKeyDown</code> 还先用 <code>closest(&#39;[data-canvasforge-workspace-scope]&#39;)</code> 比对 <code>isActiveEditorKeyboardScope</code>，嵌套工作台的裁切栏不会吞掉内层菜单的回车；</li>
+<li>Tab 收起前先把焦点还给菜单按钮，否则焦点落在已卸载节点上会掉回 <code>document.body</code>， 浏览器的 Tab 要从文档开头重来；</li>
+<li>点外部关闭用捕获阶段的 <code>pointerdown</code>，并用 <code>barRef.contains(target)</code> 判断&quot;是否本 bar&quot;—— <code>closest(&#39;.canvasforge-menu-bar&#39;)</code> 会把别的工作台也算成内部；</li>
+<li><code>role=&quot;none&quot;</code> 包裹层不打断 <code>menubar &gt; menuitem</code> 归属，弹层用 <code>aria-controls</code> / <code>aria-labelledby</code> 与按钮关联；</li>
+<li>单选类动作（背景预览）整组都是 <code>menuitemradio</code> + <code>aria-checked</code>（未选中项为 <code>false</code>）； 禁用项除 <code>title</code> 外把理由并进 <code>aria-label</code>（原生 <code>disabled</code> 的部分 AT 不朗读 <code>title</code>）；</li>
+<li>快捷键提示文字用 <code>--canvasforge-hint</code>（暗色 <code>#99958d</code>、浅色 <code>#666666</code>）：提示不能比 <code>--canvasforge-muted</code> 更深——悬停到 <code>--canvasforge-surface-2</code>（<code>#292c2f</code>）时 <code>#8a867e</code> 只有约 3.9:1，不到 AA；</li>
+<li>菜单项按钮带 <code>aria-keyshortcuts</code>（ARIA 键名，<code>formatAriaShortcut</code>），不是只画视觉符号：读屏用户拿不到 右侧的快捷键列，这个属性是唯一通路。</li>
+</ul>
+<p>快捷键文本按平台格式化：macOS 为 <code>⇧⌘Z</code>、<code>↩</code> / <code>⎋</code> / <code>↑↓←→</code> 等命名键用系统符号，其他平台为 <code>Ctrl+Shift+Z</code>（<code>formatShortcut</code>）。 平台探测只读 <code>navigator.userAgent</code>；SSR 调用方应显式传 <code>platform</code>，否则服务端与浏览器文本不一致会触发水合告警。 命名键表用 <code>Map</code> 而不是对象字面量：后者会把 <code>constructor</code> / <code>toString</code> 这类键名查穿到 <code>Object.prototype</code>， 把函数源码渲染进菜单。</p>
+<h3 id="快捷键分发">快捷键分发<a class="cf-anchor" href="#快捷键分发" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>键位只有一份来源：<code>ActionDescriptor.shortcut</code>（以及只参与分发的 <code>aliases</code>）。<code>EditorProvider</code> 在<strong>捕获</strong>阶段 抢先处理内建组合（画布/浏览器会吞掉 Delete、⌘A 这类按键，冒泡阶段只剩&quot;已经被别人吃掉&quot;的事件）， <code>MenuBar</code> 在冒泡阶段兜住宿主注入的动作。两边都用 <code>findShortcutAction</code> 找&quot;这个组合属于谁&quot;，再走同一个 <code>runAction</code>，因此不存在两处并行维护的键位表。</p>
+<p>注册表也必须是同一份：缺省是 <code>getDefaultActionRegistry()</code>（就是 <code>builtinActionRegistry</code>，不再另建副本）， 宿主注入时由 <code>EditorWorkspace</code> 的 <code>actionRegistry</code> 一并传给菜单栏与 <code>EditorProvider</code>。只换一边， 就会出现&quot;菜单里没有、快捷键却能按&quot;或反过来的分叉。共享实例是<strong>可变</strong>的（<code>register</code> 会生效）， 所以宿主应当注入自己的工作台级注册表，而不是往共享实例里加——那样会泄漏到嵌套的 Mask 弹窗， 并在 StrictMode/HMR 重跑 effect 时撞上重复 ID。</p>
+<p>门禁是<strong>查找条件</strong>而不只是执行前的判断：<code>findShortcutAction(..., isEnabled)</code> 会跳过当前不可用的候选， 第一个命中的动作保证能跑。命中之后再判禁用，会让一条先注册、暂时不可用的动作永久遮住后面同键位、 却确实可用的动作——那条键就变成&quot;按下去什么都不做&quot;。</p>
+<p><code>aliases</code> 只参与分发、不参与渲染：重做的主键位是 <code>⇧⌘Z</code>，<code>Ctrl+Y</code> 是 Windows 侧的肌肉记忆， 写成第二个动作会让菜单出现两行同样的项。菜单右侧永远只画主键位。</p>
+<p><code>MenuBar</code> 一侧的规则：</p>
+<ul>
+<li><code>event.defaultPrevented || event.repeat</code> 直接返回。<code>editor-provider.tsx</code> 的全局监听在<strong>捕获</strong>阶段， 且对内建组合 <code>preventDefault</code> 过；捕获先于冒泡，于是内建组合到不了这里，不会执行两遍， 而宿主注入的动作用的是同一条通路（<code>matchesActionShortcut</code> 判定 <code>mod</code>：mac 看 <code>metaKey</code>，其余看 <code>ctrlKey</code>）；</li>
+<li>不强制带修饰键：描述符命中就执行——<code>F2</code>、<code>Shift+Delete</code> 既然画在菜单上，就必须真的能按； 裸键（<code>j</code>）与长按（<code>repeat</code>）命不中，自然落到原处；</li>
+<li>文本录入控件里让开（<code>src/react/editor/text-entry.ts</code> 的 <code>isTextEntryTarget</code>）， <code>⌘J</code> 之类的系统手势不能被抢。这个判定必须与 provider 共用同一个函数：内置 <code>input[type=text]</code> 名单会漏掉 <code>number</code> / <code>password</code>，两处一分叉就会出现「菜单里打字被抢键」；</li>
+<li>Alt 会把 <code>event.key</code> 改写成别的字符（mac 上 ⌥Z 是 <code>Ω</code>）：<code>matchesShortcut</code> 在 <code>alt</code> 为真且事件带 <code>code</code> 时 退回物理键位比较（<code>physicalCode</code>），否则 ⌥⌘Z 永远按不到；<code>mod</code> 为真时还会拒绝另一平台的修饰键 （mac 上同时按 ⌃、其他平台同时按 ⌘ 一律不命中）；</li>
+<li>作用域：<code>barRef.current.closest(&#39;[data-canvasforge-workspace-scope]&#39;)</code> 与 <code>document.activeElement</code> 所属作用域不一致时让开—— Mask 弹窗里内嵌的第二个工作台有自己的菜单条，外层不能去改外层文档。只有 DOM 焦点比较还不够： 先按本 bar 的 <code>data-canvasforge-workspace-scope</code> 查 <code>isActiveEditorKeyboardScope(id)</code>，为假整条让开—— 蒙版弹窗的 Save/Discard 挂在外层 DOM 上，焦点在 body 时会误派发；两个工作台都无焦点时也会各执行一次；</li>
+<li>禁用动作不抢按键（不禁用则 <code>preventDefault</code>），失败走 <code>onActionError</code>，缺省 <code>console.error</code>。</li>
+</ul>
+<p><code>EditorProvider</code> 一侧的规则：</p>
+<ul>
+<li>作用域为假、<code>event.defaultPrevented</code>、<code>event.repeat</code> 一律先返回：一次按键只出一个动作，长按不连撤；</li>
+<li>文本录入里对全部动作让开，只拦 ⌘/Ctrl+D 的&quot;添加收藏&quot;——按按键判定，不按动作 id；</li>
+<li>注册表由 <code>actionRegistry</code> prop 注入（缺省共享实例），context 快照用 <code>useLayoutEffect</code> 同步， 否则 commit 与 effect 之间落进来的按键会按上一帧的 <code>history.canUndo</code> / <code>selection</code> 判定；</li>
+<li>没有可执行动作时再看这个键被谁占着：<strong>选区类</strong>（<code>group: &#39;select&#39;</code>）即使禁用也要 <code>preventDefault</code> ——⌘A 交还给浏览器就是整页文字高亮；其余按键（空历史下的 ⌘Z）让原生行为照旧；</li>
+<li>Delete/Backspace 兜底排在注册表之后：禁用的同键位动作不会挡住删除， 而启用中的裸键动作（<code>F2</code>、<code>Shift+Delete</code>）先执行并 <code>preventDefault</code>。</li>
+</ul>
+<h3 id="参数栏的入口提示">参数栏的入口提示<a class="cf-anchor" href="#参数栏的入口提示" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>变形/贴图进入失败时会话仍是 <code>idle</code>，只留一个 <code>noticeKey</code>；参数栏必须把它渲染出来，否则用户点完菜单 只看到「没反应」。两条提示是<strong>两个独立兄弟节点</strong>，各自只要求本侧空闲（<code>idle</code> 或 <code>applied</code>）：要求 「另一侧也空闲」会吞掉「变形草稿开着时贴图入口失败」这条提示，用户只看到自己正在编辑的那套参数。 <code>beginWarp</code> / <code>beginTexture</code> 的失败分支会先清掉<strong>另一侧的</strong> <code>noticeKey</code>，但只在对方 <code>idle</code>/<code>applied</code> 时清—— 无条件清会擦掉对方 <code>applyFailed</code> 的原因。提示由 provider 在 8 秒后自动 dispatch 清空 （<code>ENTRY_NOTICE_DISMISS_MS</code>）：reducer 不会自己清 <code>noticeKey</code>，否则更老的提示会永久压住参数栏。</p>
+<h3 id="禁用与缺口">禁用与缺口<a class="cf-anchor" href="#禁用与缺口" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>灰掉的项必须能解释为什么点不动（<code>docs/04-editor-architecture/gap-handling-policy.md</code>）：每个内置动作都带 <code>disabledReasonKey</code> （需要按状态区分时用 <code>disabledReason</code>），渲染为 <code>title</code> 并同时进入 <code>aria-label</code>。 注册表里缺某个动作时，菜单保留该行、禁用、并显示 <code>editor.menu.reason.unregistered</code>（带动作 id）， 而不是静默消失——菜单里有洞比缺一行更难查。找不到目标时动作抛错（走 <code>onActionError</code>）， 不留下&quot;点了没反应&quot;的静默 no-op。</p>
+<h2 id="尚未实现">尚未实现<a class="cf-anchor" href="#尚未实现" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>Command Palette</strong>：动作已经可用同一份 registry 驱动，但还没有唤起入口、模糊搜索与最近使用排序。</li>
+<li><strong>两个按键仍写在 provider 里</strong>：<code>Delete</code> / <code>Backspace</code>（删除选中图层）与 <code>isResizeModeShortcut</code> 不是 <code>ActionDescriptor</code> 的一部分——前者要求&quot;没有文本焦点且没有进行中的套索草稿&quot;，后者要切的是 本工作台的引擎模式。它们留在 provider 的捕获阶段，但已不再与任何菜单文案重复，因此没有第二张表可漂移。</li>
+<li><strong>完整产品菜单</strong>：Filter 等成群动作要等对应能力落地后再进菜单；为空菜单预留条目会让用户点到&quot;不可用的产品&quot;。</li>
+<li><strong>Context Menu 归并</strong>：图层右键菜单仍是独立实现，尚未接入 registry。</li>
+</ul>
+<h2 id="待研究">待研究<a class="cf-anchor" href="#待研究" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>File、Image、Layer、Select、Filter、View 的传统分组是否长期匹配 CanvasForge 的任务模型？</li>
+<li>低频专业能力如何保持可发现，而不增加 Workspace 常驻复杂度？</li>
+<li>AI Intent 是独立入口、所有 Menu 的替代入口，还是互补入口？</li>
+</ul>
+<h2 id="验证">验证<a class="cf-anchor" href="#验证" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-table"><table><thead><tr><th>用例</th><th>覆盖</th></tr></thead><tbody><tr><td><code>tests/react/action-registry.test.ts</code></td><td>唯一 ID、原子批量、订阅、订阅方异常隔离、<code>list()</code>/<code>listByGroup()</code> 稳定引用、<code>runAction</code> 同步异常归一、<code>runAction</code> 拒绝执行被禁用的动作（含 <code>disabledReason</code> 优先与兜底 message）</td></tr><tr><td><code>tests/react/menu-model.test.ts</code></td><td>菜单顺序、动作唯一归属、无孤儿动作、分隔符不入列</td></tr><tr><td><code>tests/react/menu-bar.test.tsx</code></td><td>展开/收起、禁用理由（含 Trim）、执行、快捷键文本、Esc 回焦、Tab 回焦、←/→ 切换后 ↓ 进入已展开菜单、↑↓ 进入与首末项、回车/空格激活、roving tabIndex、弹层内循环/Home/End、点外部关闭、radio 勾选、未注册项、失败上报、注入动作的快捷键分发（命中/禁用/已被认领/裸键与长按/文本录入/嵌套作用域）、无修饰键组合、空格展开菜单、<code>aria-keyshortcuts</code></td></tr><tr><td><code>tests/react/builtin-actions.test.ts</code></td><td>cancel 在 applying 期间禁用、Trim 期间不执行裁切、选区门禁按作用域与资产尺寸、变形/贴图入口的能力与草稿门禁、apply 需要净变化、入口失败理由逐个具名（锁定/缺源图/SVG/缺尺寸）、原地与非法矩形的裁切理由、run 失败抛通用失败而非旧提示、crop 不声明 Enter</td></tr><tr><td><code>tests/react/shortcut.test.ts</code></td><td>mac 符号顺序与命名键、非 mac 加号形式、平台探测回落、<code>matchesShortcut</code> 的 mod 平台映射、修饰键严格匹配、裸键不被 ⌘/Ctrl 触发、字符大小写与命名键比较、⌥ 改写字符时退回物理键位、拒绝另一平台修饰键、<code>formatAriaShortcut</code> 的 ARIA 键名</td></tr><tr><td><code>tests/react/layer-entry.test.ts</code></td><td>入口目标用 <code>.find</code> 的顺序、锁定/缺资产/SVG/缺尺寸的失败原因、变形与贴图入口同时要求 capability 与可选方法、渲染期不因文档缺字段抛错</td></tr><tr><td><code>tests/react/crop-options-keys.test.ts</code></td><td>菜单栏内的回车/空格让开（含父节点命中）、Esc 仍落到取消裁切、弹层内 Esc 让开（先收菜单）、菜单栏外的回车/空格与 <code>window</code> 目标不被吞</td></tr><tr><td><code>tests/react/menu-i18n.test.ts</code></td><td>每个菜单与动作的 <code>labelKey</code> / <code>disabledReasonKey</code> 在 zh-CN 与 en-US 都能解析</td></tr><tr><td><code>tests/react/editor-workspace.test.tsx</code></td><td>默认渲染菜单栏、无 File 菜单、<code>showMenuBar: false</code> 时隐藏</td></tr></tbody></table></div></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.2-alpha/information-architecture/document/"><small>上一页</small><span>Document 信息架构</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.2-alpha/information-architecture/panel/"><small>下一页</small><span>Panel 信息架构</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.2-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#menu-信息架构">Menu 信息架构</a></li><li class="cf-toc-l2"><a href="#目标">目标</a></li><li class="cf-toc-l2"><a href="#已落地">已落地</a></li><li class="cf-toc-l3"><a href="#统一-action-registry">统一 Action Registry</a></li><li class="cf-toc-l3"><a href="#application-menu">Application Menu</a></li><li class="cf-toc-l3"><a href="#键盘与可访问性">键盘与可访问性</a></li><li class="cf-toc-l3"><a href="#快捷键分发">快捷键分发</a></li><li class="cf-toc-l3"><a href="#参数栏的入口提示">参数栏的入口提示</a></li><li class="cf-toc-l3"><a href="#禁用与缺口">禁用与缺口</a></li><li class="cf-toc-l2"><a href="#尚未实现">尚未实现</a></li><li class="cf-toc-l2"><a href="#待研究">待研究</a></li><li class="cf-toc-l2"><a href="#验证">验证</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.2-alpha/assets/site.js?v=0.4.2-alpha" defer></script>
+</body></html>

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Engine Contract · CanvasForge Editor</title>
+<meta name="description" content="Engine Contract 状态：已实现 最后验证：2026-10-30 事实来源： src/engine 、 src/testing 、 tests/engine 关联： ADR 0002 （历史决策，Fabric 适配器已下线） 2026-10-30 引擎收敛：只保留 LeaferJS。 Fabric 适配器（" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.2-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.2-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.2-alpha/assets/site.css?v=0.4.2-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.2-alpha/architecture/engine.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.2-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.2-alpha/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.2-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.2-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.2-alpha/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.2-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.2-alpha/architecture/engine/">架构设计</a><i>/</i><span>Engine Contract</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.2-alpha/architecture/engine.md" data-cf-copy-md-title="Engine Contract"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.2-alpha/architecture/engine.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="engine-contract">Engine Contract<a class="cf-anchor" href="#engine-contract" aria-hidden="true" tabindex="-1">#</a></h1>
+<ul>
+<li>状态：已实现</li>
+<li>最后验证：2026-10-30</li>
+<li>事实来源：<code>src/engine</code>、<code>src/testing</code>、<code>tests/engine</code></li>
+<li>关联：<a href="/canvasforge-editor/v0.4.2-alpha/adr/0002-fabric-render-adapter/">ADR 0002</a>（历史决策，Fabric 适配器已下线）</li>
+</ul>
+<blockquote><p><strong>2026-10-30 引擎收敛：只保留 LeaferJS。</strong> Fabric 适配器（<code>src/engine/fabric/</code>）、 <code>@jkin8010/canvasforge-editor/engine-fabric</code> 导出和 <code>fabric</code> 依赖已全部移除；<code>?engine=fabric</code> 不再被识别（项目未上线，无需兼容旧链接）。Contract 仍然是引擎无关的开放接口， 未来接入新引擎不受此次收敛影响。</p>
+<p>移除前先做了等价覆盖核对：Fabric 专属的 6 条 E2E（<code>clipping-fabric</code>、 <code>clip-fabric-live</code>、<code>clipping-render</code> 中的 Fabric 分支）在 Leafer 侧均有对应 覆盖（<code>clipping-raster</code>、<code>clipping-semantics</code>、<code>clipping-edge</code>、 <code>clipping-dnd</code>、<code>clipping-types</code>），确认后才删除。</p></blockquote>
+<h2 id="目标">目标<a class="cf-anchor" href="#目标" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Editor 在启动时选择渲染引擎，而不要求 Core、Plugin、Canonical Document 或 React Workspace 随引擎变化。运行时热切换不在范围内。</p>
+<h2 id="必需接口">必需接口<a class="cf-anchor" href="#必需接口" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">interface EditorEngine {
+  readonly id: string
+  readonly contractVersion: string
+  readonly capabilities: ReadonlySet&lt;EngineCapabilityId&gt;
+
+  mount(container: HTMLElement): Promise&lt;void&gt;
+  unmount(): Promise&lt;void&gt;
+  setDocument(document: EditorDocument): Promise&lt;void&gt;
+  applyPatches(patches: DocumentPatch[]): Promise&lt;void&gt;
+  setViewport(viewport: ViewportState): void
+  /** 可选：原生“适应窗口”（padding = [top, right, bottom, left]）。 */
+  fitViewport?(padding?: readonly number[]): void
+  /** 可选：原生缩放到指定比例（围绕画布中心）。 */
+  setZoom?(zoom: number): void
+  hitTest(point: Point): HitTestResult[]
+  setSelection(ids: string[]): void
+  export(options: ExportOptions): Promise&lt;Blob&gt;
+  subscribe&lt;E extends EngineEvent&gt;(
+    event: E,
+    listener: EngineEventListener&lt;E&gt;,
+  ): Unsubscribe
+  getCapability&lt;T&gt;(id: EngineCapabilityId): T | undefined
+}</code></pre></div>
+<p>Base Contract 只包含每个编辑会话都需要的行为，不包含原生对象访问或 Engine Serialization。</p>
+<p>视口手势（滚轮缩放/平移、空格/中键拖拽、双指捏合）由引擎原生实现；<code>fitViewport</code> / <code>setZoom</code> 是可选的原生入口。<code>setViewport</code> 只用于宿主显式设置（恢复会话、居中），引擎通过 <code>viewportChanged</code> 事件把原生手势结果回写给 UI，React 覆盖层不再自己计算 pan/zoom。</p>
+<h2 id="可选-capability">可选 Capability<a class="cf-anchor" href="#可选-capability" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Text Editing、Crop、Brush、Mask 和 Filter 应以语义化、强类型 Capability 暴露。Tool 声明所需 Capability；Adapter 不支持时，UI 应禁用对应 Tool，而不是访问 Fabric API 绕过边界。</p>
+<h2 id="公共-api-禁止项">公共 API 禁止项<a class="cf-anchor" href="#公共-api-禁止项" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><code>getNativeEngine</code> 或同类 Escape Hatch</li>
+<li>Engine 原生对象引用</li>
+<li>Fabric、Konva、Leafer 等实现类型</li>
+<li>通用 Engine-specific Option Bag</li>
+<li>Engine-owned Project JSON</li>
+<li>封闭的 <code>EngineType</code> Enum</li>
+</ul>
+<p>Adapter ID 使用开放字符串，增加新引擎不需要修改 Core。</p>
+<h2 id="engine-factory">Engine Factory<a class="cf-anchor" href="#engine-factory" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import { createLeaferEngine } from &#39;@jkin8010/canvasforge-editor/engine-leafer&#39;
+
+const engineFactory = createLeaferEngine()</code></pre></div>
+<p>当前只提供 Leafer 适配器（见文首的引擎收敛说明）。</p>
+<p>切换 Engine 需要从 Canonical Document 重建 Editor Session；Selection 和未完成交互不会热迁移。</p>
+<h2 id="contract-test-suite">Contract Test Suite<a class="cf-anchor" href="#contract-test-suite" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>defineEngineContractTests</code> 验证 Mount/Unmount、Document Projection、Patch 顺序、Hit Test、Selection、Viewport、Event、Export、Capability 和清理行为。任何新 Adapter 与测试 Adapter 都必须通过同一套测试。</p>
+<p>浏览器 Adapter 可以通过 Harness 的 <code>createContainer</code> 提供真实 DOM Container，便携测试 Adapter 可以只传 <code>EngineFactory</code>。</p>
+<h2 id="native-mask">Native Mask<a class="cf-anchor" href="#native-mask" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>图像、shape、text 的自遮罩统一投影为「内容元素 + Leafer native mask 元素」的 Box：</p>
+<ul>
+<li>栅格 mask：<code>mask: &#39;grayscale&#39;</code>（alpha 模式 <code>&#39;pixel&#39;</code>）；</li>
+<li>矢量 mask：shape 用 <code>&#39;path&#39;</code>、text 用 <code>&#39;pixel&#39;</code>，源图层矩阵由 <code>inv(owner) * source</code> 得到；</li>
+<li>反相栅格预烘焙；反相矢量仅对 image 走 SVG 单图兜底，shape/text 反相仍保留旧投影；</li>
+<li>linked vector mask 用 <code>maskRelativeCache</code> 保持目标移动时的相对矩阵；</li>
+<li>源图层（<code>sourceLayerId</code>）不参与主画布投影，但保留在文档中；Mask Editor 的 vector 模式直接编辑该图层。</li>
+</ul>
+<h2 id="export">Export<a class="cf-anchor" href="#export" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>导出以原生场景为唯一渲染源：<code>renderDocumentRgba({ transparent })</code> 用 <code>tree.export</code> 渲染文档矩形， 不包含 Editor、选框、工具栏等 sky 层覆盖物；<code>transparent</code> 时临时清空页面 Frame 的 fill。</p>
+<ul>
+<li>PNG：RGBA → 浏览器 Canvas 中间 PNG → Rust/WASM 编码器；</li>
+<li>JPEG/WebP：RGBA → Squoosh（<code>@jsquash/jpeg</code> / <code>@jsquash/webp</code>）浏览器端编码；Squoosh 失败时回退 Rust；</li>
+<li><p>APNG：不要求初始文档本身是 APNG；导出会扫描所有可见图像层，只要其中存在多帧 APNG，就逐帧把解码帧 绑定到对应图层（<code>bindLayerFrameCanvas</code>）、原生渲染，再交给 Rust <code>apngEncode</code> 组装。因此“静态图片/空白画布 中新增一张 APNG”导出后也是动画 APNG；静态层在每帧中保持不变。 导出会暂存并恢复播放器已绑定的 frame canvas；没有播放器时用 <code>restoreLayerFrame</code> 让 paint 回到原始 静态图，避免导出后画布停在最后一帧。逐帧 canvas 使用 <strong>APNG 自身画布尺寸</strong>，而不是图层显示尺寸； 否则 Leafer 会再按图层宽度缩放一次，导出里的 APNG 会被缩小两次。</p>
+<p>APNG 体积优化：第 0 帧编码完整画布（静态背景 + 首帧），后续帧只编码动画图层并集矩形， 并用 <code>dispose=background</code> 清空矩形后重绘；矩形覆盖超过画布 92% 时回退全帧。帧矩形来自 <code>getLayerDocumentBounds</code>，APNG 容器由 <code>apng-encode.ts</code> 直接组装（IHDR/acTL/fcTL/IDAT/fdAT/IEND）， 不依赖 Rust 的全画布 apngEncode。</p></li>
+<li>动画 WebP：同一逐帧渲染结果用 Squoosh 无损编码，再由内置 WebP muxer 写 <code>VP8X/ANIM/ANMF</code> （不依赖原生 webpmux）；<code>.webp</code> 下载即动画。</li>
+</ul>
+<p>Squoosh 的 wasm 作为 <code>src/react/export/squoosh/*.wasm</code> 随包发布，通过 <code>new URL(..., import.meta.url)</code> 定位， 避免 <code>?url</code> 在 tsc/Node 消费者侧失效。</p>
+<h2 id="当前限制">当前限制<a class="cf-anchor" href="#当前限制" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Adapter 对合法 Patch Batch 的处理必须以原子性与正确性优先；增量更新属于内部优化，不能改变 Patch、Event 或 Canonical State 语义。</p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.2-alpha/architecture/plugin/"><small>上一页</small><span>Plugin 机制</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/"><small>下一页</small><span>React Workspace</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.2-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#engine-contract">Engine Contract</a></li><li class="cf-toc-l2"><a href="#目标">目标</a></li><li class="cf-toc-l2"><a href="#必需接口">必需接口</a></li><li class="cf-toc-l2"><a href="#可选-capability">可选 Capability</a></li><li class="cf-toc-l2"><a href="#公共-api-禁止项">公共 API 禁止项</a></li><li class="cf-toc-l2"><a href="#engine-factory">Engine Factory</a></li><li class="cf-toc-l2"><a href="#contract-test-suite">Contract Test Suite</a></li><li class="cf-toc-l2"><a href="#native-mask">Native Mask</a></li><li class="cf-toc-l2"><a href="#export">Export</a></li><li class="cf-toc-l2"><a href="#当前限制">当前限制</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.2-alpha/assets/site.js?v=0.4.2-alpha" defer></script>
+</body></html>

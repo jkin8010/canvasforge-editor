@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MCP 服务端 · CanvasForge Editor</title>
+<meta name="description" content="MCP 服务端 canvasforge/editor 可以作为一个标准 MCP 服务运行，让任意 MCP 客户端在 无浏览器 环境里 打开、修改、保存工程文件。 快速开始 `bash 先构建 pnpm install pnpm build 以 stdio 启动（proposal 模式，默认） node bin/edit" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.2-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.2-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.2-alpha/assets/site.css?v=0.4.2-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.2-alpha/reference/mcp.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.2-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.2-alpha/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.2-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.2-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.2-alpha/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/">项目文档</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.2-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.2-alpha/reference/mcp/">项目文档</a><i>/</i><span>MCP 服务端</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.2-alpha/reference/mcp.md" data-cf-copy-md-title="MCP 服务端"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.2-alpha/reference/mcp.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="mcp-服务端">MCP 服务端<a class="cf-anchor" href="#mcp-服务端" aria-hidden="true" tabindex="-1">#</a></h1>
+<p><code>canvasforge/editor</code> 可以作为一个标准 MCP 服务运行，让任意 MCP 客户端在<strong>无浏览器</strong>环境里 打开、修改、保存工程文件。</p>
+<h2 id="快速开始">快速开始<a class="cf-anchor" href="#快速开始" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>`bash</p>
+<h1 id="先构建">先构建<a class="cf-anchor" href="#先构建" aria-hidden="true" tabindex="-1">#</a></h1>
+<p>pnpm install &amp;&amp; pnpm build</p>
+<h1 id="以-stdio-启动proposal-模式默认">以 stdio 启动（proposal 模式，默认）<a class="cf-anchor" href="#以-stdio-启动proposal-模式默认" aria-hidden="true" tabindex="-1">#</a></h1>
+<p>node bin/editor-mcp.mjs --workspace ./my-project</p>
+<h1 id="允许写文件">允许写文件<a class="cf-anchor" href="#允许写文件" aria-hidden="true" tabindex="-1">#</a></h1>
+<p>node bin/editor-mcp.mjs --workspace ./my-project --mode direct `</p>
+<h2 id="客户端配置">客户端配置<a class="cf-anchor" href="#客户端配置" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Claude Desktop / 任意 MCP host：</p>
+<p><code>json {   &quot;mcpServers&quot;: {     &quot;editor&quot;: {       &quot;command&quot;: &quot;node&quot;,       &quot;args&quot;: [&quot;/absolute/path/to/editor/bin/editor-mcp.mjs&quot;, &quot;--workspace&quot;, &quot;/absolute/path/to/project&quot;]     }   } }</code></p>
+<h2 id="工具">工具<a class="cf-anchor" href="#工具" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-table"><table><thead><tr><th>工具</th><th>作用</th><th>备注</th></tr></thead><tbody><tr><td><code>editor_open_document</code></td><td>新建空白画布，或从 manifest / 工作区文件打开</td><td>带 <code>path</code> 需要 <code>--workspace</code></td></tr><tr><td><code>editor_get_context</code></td><td>返回 revision、画布尺寸、图层数与可用操作</td><td>只读</td></tr><tr><td><code>editor_list_layers</code></td><td>图层摘要（id/名称/类型/可见性/位置/尺寸）</td><td>不含像素</td></tr><tr><td><code>editor_add_layer</code></td><td>新建矩形、椭圆或文本图层</td><td>有界枚举</td></tr><tr><td><code>editor_update_layer</code></td><td>修改可见性、透明度、位置</td><td>只改传入字段</td></tr><tr><td><code>editor_save</code></td><td>返回 manifest；带 <code>path</code> 时写入工作区</td><td>写文件需 <code>--mode direct</code></td></tr><tr><td><code>editor_propose_cutout</code></td><td>请求抠图提案</td><td>需注入 provider，否则 <code>PROVIDER_UNAVAILABLE</code></td></tr><tr><td><code>editor_propose_mask_refine</code></td><td>请求蒙版边缘细化提案</td><td>同上</td></tr><tr><td><code>editor_get_job</code></td><td>查询提案 / 任务</td><td>未知 id 返回 <code>JOB_NOT_FOUND</code></td></tr><tr><td><code>editor_reject_patch</code></td><td>丢弃提案</td><td>不改文档</td></tr><tr><td><code>editor_import_image</code></td><td>导入 PNG（工作区文件或 data URL）为图片图层</td><td>目前只支持 PNG</td></tr><tr><td><code>editor_export_asset</code></td><td>导出内联资产的原始字节（base64）</td><td>仅 data URL 资产</td></tr><tr><td><code>editor_export_png</code></td><td>把图片图层合成为 PNG</td><td>仅图片图层；形状/文本层会报 <code>UNSUPPORTED_LAYER</code></td></tr><tr><td><code>editor_export_gif</code></td><td>把若干帧 PNG 合成为 GIF</td><td>有损；帧尺寸必须一致</td></tr><tr><td><code>editor_list_actions</code></td><td>列出当前选区可执行的设计动作（语义化操作，如「左对齐」）</td><td>只读；缺省以顶层图层为目标</td></tr><tr><td><code>editor_apply_action</code></td><td>应用一个设计动作</td><td>动作展开成补丁后一次提交，可撤销；找不到返回 <code>ACTION_NOT_FOUND</code></td></tr></tbody></table></div>
+<p>所有写操作都接受 <code>expectedRevision</code>，与当前 revision 不一致时返回 <code>STALE_REVISION</code>。</p>
+<h2 id="两种模式">两种模式<a class="cf-anchor" href="#两种模式" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-table"><table><thead><tr><th>模式</th><th>启动参数</th><th>写文件</th><th>适用</th></tr></thead><tbody><tr><td><code>proposal</code>（默认）</td><td>无需参数</td><td>否，只返回 manifest</td><td>远程客户端、多人协作</td></tr><tr><td><code>direct</code></td><td><code>--mode direct</code></td><td>是，限 workspace 内</td><td>本地单用户、CI 批处理</td></tr></tbody></table></div>
+<h2 id="路径安全">路径安全<a class="cf-anchor" href="#路径安全" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>所有文件路径先经工作区守卫，三种逃逸都会被拒并返回 <code>PATH_ESCAPE</code>：</p>
+<ol>
+<li><code>../</code> 相对穿越；</li>
+<li>绝对路径指向工作区之外；</li>
+<li><strong>符号链接</strong>指向工作区之外（守卫对父目录取 realpath 后判断，不只看字面路径）。</li>
+</ol>
+<p>未声明 <code>--workspace</code> 时，任何带 <code>path</code> 的调用返回 <code>WORKSPACE_REQUIRED</code>。</p>
+<h2 id="提案类工具的前提">提案类工具的前提<a class="cf-anchor" href="#提案类工具的前提" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>editor_propose_*</code> 只产出 <strong>proposal</strong>，不改文档。它们需要一个 <code>EditorImageProvider</code>：</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import { createEditorMcpServer } from &#39;@jkin8010/canvasforge-editor/mcp&#39;
+
+const { server } = createEditorMcpServer({
+  provider: myImageProvider, // cutout / maskRefine 两个方法
+})</code></pre></div>
+<p>未注入时四个工具都会返回稳定错误码（<code>PROVIDER_UNAVAILABLE</code> / <code>JOB_NOT_FOUND</code>），不会抛异常。</p>
+<h2 id="渲染边界">渲染边界<a class="cf-anchor" href="#渲染边界" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>editor_export_png</code> 由 Rust 渲染器完成，支持三类图层：</p>
+<div class="cf-table"><table><thead><tr><th>图层</th><th>支持</th><th>实现</th></tr></thead><tbody><tr><td>image</td><td>位置、尺寸缩放、透明度、可见性</td><td><code>render.rs</code> source-over 合成</td></tr><tr><td>shape</td><td>矩形 / 椭圆、圆角、纯色填充、描边</td><td><code>shape.rs</code> 4x4 超采样抗锯齿</td></tr><tr><td>text</td><td>单行/多行、左中右对齐、纯色、整体透明度</td><td><code>text.rs</code> + <code>ab_glyph</code> 光栅化</td></tr></tbody></table></div>
+<p><strong>文本需要字体文件</strong>：渲染器<strong>不内嵌字体</strong>（一个中文字体全量 10MB 量级， 塞进 wasm 会让包体与初始化时间失控）。调用 <code>editor_export_png</code> 时传 <code>fontPath</code>（工作区内的 TTF/OTF），否则文本图层返回 <code>UNSUPPORTED_LAYER</code> 并标明 <code>text-without-font</code>。</p>
+<p><strong>仍不支持</strong>：蒙版、裁剪、除 source-over 外的混合模式、旋转/倾斜、 渐变填充（非纯色的 shape 会报 <code>non-solid-shape-fill</code>）、字间距/描边字/竖排、色彩管理。</p>
+<p>遇到不支持的情况一律返回 <code>UNSUPPORTED_LAYER</code> 并列出具体图层， <strong>不会静默跳过</strong>——静默跳过会让调用方拿到一张缺东西的图却以为成功。</p>
+<h2 id="apng-与-gif为什么两个都要">APNG 与 GIF：为什么两个都要<a class="cf-anchor" href="#apng-与-gif为什么两个都要" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>APNG 保真度更高（24 位真彩 + 8 位 Alpha、逐帧混合模式），但兼容面窄—— 很多 IM、社交平台与老旧看图工具不认，导致「导出了但对方打不开」。</p>
+<p>GIF 兼容面最广，但是<strong>有损转换</strong>，必须知情：</p>
+<div class="cf-table"><table><thead><tr><th>限制</th><th>后果</th></tr></thead><tbody><tr><td>最多 256 色</td><td>渐变与照片出现色带</td></tr><tr><td>1 位透明度</td><td>半透明边缘变硬边</td></tr><tr><td>延迟 10ms 粒度</td><td>传入毫秒值被就近取整</td></tr></tbody></table></div>
+<p>所以：能上 APNG 的场景优先 APNG，需要广泛分发时才转 GIF。 <code>editor_export_gif</code> 的 <code>quality</code> 只是调色板量化速度档位（1–30），不是画质无损开关。</p>
+<h2 id="文本与字体">文本与字体<a class="cf-anchor" href="#文本与字体" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>当前渲染器<strong>不渲染文本图层</strong>（返回 <code>UNSUPPORTED_LAYER</code>）。原因不是遗漏： Rust 侧没有字体文件与光栅化器，硬做只能得到「形状对、字体错」的结果，比明确报错更糟。</p>
+<p>编辑器客户端自身也没有字体加载方案：<code>TextLayer.fontFamily</code> 是自由字符串， 渲染时直接用系统字体，跨平台不一致。要做真正的字体支持，需要：</p>
+<ol>
+<li>客户端：自托管字体文件 + <code>FontFace</code> 注册 + 有限字体列表（不依赖系统字体）；</li>
+<li>渲染端：内置字体子集 + 纯 Rust 光栅化（<code>ab_glyph</code> 一类），wasm 兼容；</li>
+<li>两端字体版本必须一致，否则「预览与导出不一致」。</li>
+</ol>
+<p>这是独立工程，不在当前渲染器范围内。</p>
+<h2 id="尚未提供">尚未提供<a class="cf-anchor" href="#尚未提供" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>APNG 导出（MCP 侧；客户端已有 APNG 导出能力）</li>
+<li>HTTP 传输（当前只有 stdio）</li>
+<li>蒙版/裁剪、混合模式、旋转、渐变、字距与色彩管理的渲染：<code>buildRenderRequest</code> 只构造 纯色填充/描边的图片、形状与文本图层（文本需 <code>fontBase64</code>），其余情况整单失败并列出原因。</li>
+</ul>
+<p>设计动作（<code>editor_list_actions</code> / <code>editor_apply_action</code>）与 React 侧的 Action Registry （<code>src/react/actions</code>，驱动菜单与快捷键）是两套名字相近但不同层的概念：前者是文档级语义操作， 后者是 UI 入口与门禁；不要在文档里混用。</p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.2-alpha/reference/"><small>上一页</small><span>项目文档</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/"><small>下一页</small><span>更新日志</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.2-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#mcp-服务端">MCP 服务端</a></li><li class="cf-toc-l2"><a href="#快速开始">快速开始</a></li><li class="cf-toc-l1"><a href="#先构建">先构建</a></li><li class="cf-toc-l1"><a href="#以-stdio-启动proposal-模式默认">以 stdio 启动（proposal 模式，默认）</a></li><li class="cf-toc-l1"><a href="#允许写文件">允许写文件</a></li><li class="cf-toc-l2"><a href="#客户端配置">客户端配置</a></li><li class="cf-toc-l2"><a href="#工具">工具</a></li><li class="cf-toc-l2"><a href="#两种模式">两种模式</a></li><li class="cf-toc-l2"><a href="#路径安全">路径安全</a></li><li class="cf-toc-l2"><a href="#提案类工具的前提">提案类工具的前提</a></li><li class="cf-toc-l2"><a href="#渲染边界">渲染边界</a></li><li class="cf-toc-l2"><a href="#apng-与-gif为什么两个都要">APNG 与 GIF：为什么两个都要</a></li><li class="cf-toc-l2"><a href="#文本与字体">文本与字体</a></li><li class="cf-toc-l2"><a href="#尚未提供">尚未提供</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.2-alpha/assets/site.js?v=0.4.2-alpha" defer></script>
+</body></html>

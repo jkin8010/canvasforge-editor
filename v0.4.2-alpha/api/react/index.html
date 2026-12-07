@@ -1,0 +1,1380 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>React 工作区 · CanvasForge Editor</title>
+<meta name="description" content="React 工作区 EditorWorkspace 组件、会话 Provider、布局持久化与导出能力。 导入路径： @jkin8010/canvasforge-editor/react 源码入口： src/react/index.ts 导出符号：187 个，来自 48 个模块 本页由 pnpm docs:api 从类" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.2-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.2-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.2-alpha/assets/site.css?v=0.4.2-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.2-alpha/api/react.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.2-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.2-alpha/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.2-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.2-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.2-alpha/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/">React 插件</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.2-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.2-alpha/api/react/">API 参考</a><i>/</i><span>React 工作区</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.2-alpha/api/react.md" data-cf-copy-md-title="React 工作区"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.2-alpha/api/react.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="react-工作区">React 工作区<a class="cf-anchor" href="#react-工作区" aria-hidden="true" tabindex="-1">#</a></h1>
+<blockquote><p>EditorWorkspace 组件、会话 Provider、布局持久化与导出能力。</p></blockquote>
+<ul>
+<li>导入路径：<code>@jkin8010/canvasforge-editor/react</code></li>
+<li>源码入口：<code>src/react/index.ts</code></li>
+<li>导出符号：187 个，来自 48 个模块</li>
+</ul>
+<p>本页由 <code>pnpm docs:api</code> 从类型声明实时抽取，不作手工编辑。</p>
+<h2 id="函数70">函数（70）<a class="cf-anchor" href="#函数70" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="applyunpackedproject"><code>applyUnpackedProject</code><a class="cf-anchor" href="#applyunpackedproject" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function applyUnpackedProject(result: CanvasforgeUnpackSuccess): ApplyUnpackedProjectResult</code></pre></div>
+<p>来源：<code>src/react/project/project-document.ts:374</code></p>
+<h3 id="arefontsinjected"><code>areFontsInjected</code><a class="cf-anchor" href="#arefontsinjected" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function areFontsInjected(): boolean</code></pre></div>
+<p>字体是否已在当前文档中被加载过（用于面板提示）。</p>
+<p>来源：<code>src/react/fonts/font-loader.ts:130</code></p>
+<h3 id="buildpackrequest"><code>buildPackRequest</code><a class="cf-anchor" href="#buildpackrequest" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function buildPackRequest(document: EditorDocument, extras: ProjectExtras | undefined, previewBytes: Uint8Array | undefined, now: Date = new Date()): BuildPackRequestResult</code></pre></div>
+<p>文档 → PackRequest（纯函数；preview 字节由调用方用 Rust 编码路径生成）。</p>
+<p>来源：<code>src/react/project/project-document.ts:191</code></p>
+<h3 id="checklayerentry"><code>checkLayerEntry</code><a class="cf-anchor" href="#checklayerentry" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function checkLayerEntry(context: EditorContextValue, layerId: string): LayerEntryFailure | undefined</code></pre></div>
+<p>目标图层是否满足逐像素重算的前置条件。</p>
+<p>与 createWarpEntry / createTextureEntry 的前置检查同源：锁定图层、SVG 源、 缺尺寸的资产都必须在入口处拒绝——否则草稿能开、却永远应用不了。</p>
+<p>来源：<code>src/react/actions/layer-entry.ts:50</code></p>
+<h3 id="collectmenuactionids"><code>collectMenuActionIds</code><a class="cf-anchor" href="#collectmenuactionids" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function collectMenuActionIds(menus: readonly ApplicationMenu[] = APPLICATION_MENUS): readonly string[]</code></pre></div>
+<p>菜单引用到的全部 action ID（按出现顺序，含重复）。</p>
+<p>来源：<code>src/react/workspace/menu-model.ts:78</code></p>
+<h3 id="createactionregistry"><code>createActionRegistry</code><a class="cf-anchor" href="#createactionregistry" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createActionRegistry(actions: readonly ActionDescriptor[] = []): ActionRegistry</code></pre></div>
+<p>来源：<code>src/react/actions/registry.ts:120</code></p>
+<h3 id="createadjustmentspanelplugin"><code>createAdjustmentsPanelPlugin</code><a class="cf-anchor" href="#createadjustmentspanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createAdjustmentsPanelPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/adjustments-panel.tsx:80</code></p>
+<h3 id="createapngpanelplugin"><code>createApngPanelPlugin</code><a class="cf-anchor" href="#createapngpanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createApngPanelPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/apng-panel.tsx:630</code></p>
+<h3 id="createbuiltinactions"><code>createBuiltinActions</code><a class="cf-anchor" href="#createbuiltinactions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createBuiltinActions(): readonly ActionDescriptor[]</code></pre></div>
+<p>内置动作集。</p>
+<p>只包已经存在的编辑器能力：这里不允许「为了菜单好看」新增半成品命令。 每个动作都直连 EditorContextValue 上的方法，菜单因此不可能与画布/面板行为分叉。</p>
+<p>失败一律抛错（onActionError 会拿到），不做「点了没反应」的静默 no-op。</p>
+<p>来源：<code>src/react/actions/builtin.ts:116</code></p>
+<h3 id="createdefaultworkspacelayout"><code>createDefaultWorkspaceLayout</code><a class="cf-anchor" href="#createdefaultworkspacelayout" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createDefaultWorkspaceLayout(): WorkspaceLayout</code></pre></div>
+<p>来源：<code>src/react/layout/workspace-layout.ts:13</code></p>
+<h3 id="createfilltoolplugin"><code>createFillToolPlugin</code><a class="cf-anchor" href="#createfilltoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createFillToolPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/fill-tool.tsx:77</code></p>
+<h3 id="createhistorypanelplugin"><code>createHistoryPanelPlugin</code><a class="cf-anchor" href="#createhistorypanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createHistoryPanelPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/history-panel.tsx:169</code></p>
+<h3 id="createimagemetadatapanelplugin"><code>createImageMetadataPanelPlugin</code><a class="cf-anchor" href="#createimagemetadatapanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createImageMetadataPanelPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/image-metadata-panel.tsx:440</code></p>
+<h3 id="createlayerspanelplugin"><code>createLayersPanelPlugin</code><a class="cf-anchor" href="#createlayerspanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createLayersPanelPlugin(options: { readonly menu?: LayerActionsMenuConfig } = {}): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/layers-panel.tsx:1830</code></p>
+<h3 id="createmagicbrushtoolplugin"><code>createMagicBrushToolPlugin</code><a class="cf-anchor" href="#createmagicbrushtoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createMagicBrushToolPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/magic-brush-tool.tsx:245</code></p>
+<h3 id="createmaskbrushtoolplugin"><code>createMaskBrushToolPlugin</code><a class="cf-anchor" href="#createmaskbrushtoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createMaskBrushToolPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/mask-brush-tool.tsx:104</code></p>
+<h3 id="createmaskspanelplugin"><code>createMasksPanelPlugin</code><a class="cf-anchor" href="#createmaskspanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createMasksPanelPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/masks-panel.tsx:1066</code></p>
+<h3 id="createmovetoolplugin"><code>createMoveToolPlugin</code><a class="cf-anchor" href="#createmovetoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createMoveToolPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/move-tool.tsx:55</code></p>
+<h3 id="createpentoolplugin"><code>createPenToolPlugin</code><a class="cf-anchor" href="#createpentoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createPenToolPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pen-tool.tsx:149</code></p>
+<h3 id="createpointertoolplugin"><code>createPointerToolPlugin</code><a class="cf-anchor" href="#createpointertoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createPointerToolPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pointer-tool.tsx:52</code></p>
+<h3 id="createpropertiespanelplugin"><code>createPropertiesPanelPlugin</code><a class="cf-anchor" href="#createpropertiespanelplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createPropertiesPanelPlugin(): import(&#39;../types.js&#39;).ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/properties-panel.tsx:507</code></p>
+<h3 id="createselectiontoolplugin"><code>createSelectionToolPlugin</code><a class="cf-anchor" href="#createselectiontoolplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createSelectionToolPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/selection-tool.tsx:29</code></p>
+<h3 id="createshapetoolsplugin"><code>createShapeToolsPlugin</code><a class="cf-anchor" href="#createshapetoolsplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createShapeToolsPlugin(): ReactEditorPlugin</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/shape-tools.tsx:87</code></p>
+<h3 id="describeexporterror"><code>describeExportError</code><a class="cf-anchor" href="#describeexporterror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function describeExportError(kind: ExportDocumentErrorKind, detail?: string): string</code></pre></div>
+<p>导出失败时给用户看的文案。</p>
+<p>错误码由导出 API 产出，文案跟码放在一起——分开维护时，新增一个错误码很容易 只在编辑器里加、宿主却停留在&quot;导出失败，请重试&quot;。</p>
+<p>来源：<code>src/react/export/export-options.ts:111</code></p>
+<h3 id="detectshortcutplatform"><code>detectShortcutPlatform</code><a class="cf-anchor" href="#detectshortcutplatform" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function detectShortcutPlatform(): ShortcutPlatform</code></pre></div>
+<p>平台探测：只在浏览器里判断，SSR/Node 下按非 mac 处理（文本仍可渲染）。</p>
+<p>只读 navigator.userAgent：navigator.platform 已废弃且被 UA 精简后价值更低。 SSR 场景不要依赖本函数——服务端与浏览器可能给出不同答案，导致水合文本不一致； 那类调用方应显式传 platform。</p>
+<p>来源：<code>src/react/actions/shortcut.ts:28</code></p>
+<h3 id="editorprovider"><code>EditorProvider</code><a class="cf-anchor" href="#editorprovider" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function EditorProvider({
+  engineFactory,
+  document,
+  processor,
+  initialSelection = [],
+  keyboardScopeId,
+  jobScopeId,
+  pluginHost,
+  onDocumentChange,
+  onApplyPatchesReady,
+  warpCandidateProvider,
+  onRequestNewDocument,
+  actionRegistry,
+  onActionError,
+  children,
+}: EditorProviderProps): ReactNode</code></pre></div>
+<p>来源：<code>src/react/editor/editor-provider.tsx:179</code></p>
+<h3 id="editorsessionprovider"><code>EditorSessionProvider</code><a class="cf-anchor" href="#editorsessionprovider" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function EditorSessionProvider({
+  engineFactory,
+  document,
+  onDiagnostic,
+  children,
+}: EditorSessionProviderProps): React.ReactNode</code></pre></div>
+<p>来源：<code>src/react/session/editor-session-provider.tsx:13</code></p>
+<h3 id="editorworkspace"><code>EditorWorkspace</code><a class="cf-anchor" href="#editorworkspace" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function EditorWorkspace({
+  engineFactory,
+  document,
+  plugins,
+  builtinPluginOptions,
+  showExportControls,
+  showMenuBar,
+  actionRegistry,
+  onActionError,
+  layoutStorage,
+  className,
+  theme,
+  onDiagnostic,
+  documents,
+  activeDocumentId,
+  onActiveDocumentChange,
+  processor,
+  initialSelection,
+  locale,
+  i18n,
+  onLocaleChange,
+  onEngineReady,
+  onActiveToolChange,
+  onDocumentChange,
+  onApplyPatchesReady,
+  warpCandidateProvider,
+  onRequestNewDocument,
+  onRequestCloseDocument,
+  hiddenPanelIds,
+}: EditorWorkspaceProps): React.ReactNode</code></pre></div>
+<p>来源：<code>src/react/workspace/editor-workspace.tsx:231</code></p>
+<h3 id="exportanimatedpng"><code>exportAnimatedPng</code><a class="cf-anchor" href="#exportanimatedpng" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function exportAnimatedPng(input: AnimatedPngInput): Promise&lt;AnimatedPngResult | undefined&gt;</code></pre></div>
+<p>文档级 APNG 导出：存在可见 APNG 图层时逐帧原生渲染，再交给 Rust APNG 编码器。 返回 undefined 表示没有 APNG 内容，调用方应回退单帧 PNG。</p>
+<p>来源：<code>src/react/export/apng-document-export.ts:205</code></p>
+<h3 id="exportanimatedwebp"><code>exportAnimatedWebp</code><a class="cf-anchor" href="#exportanimatedwebp" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function exportAnimatedWebp(input: AnimatedPngInput): Promise&lt;AnimatedWebpResult | undefined&gt;</code></pre></div>
+<p>文档含 APNG 图层且目标为 WebP 时，导出动画 WebP。</p>
+<p>来源：<code>src/react/export/animated-webp.ts:130</code></p>
+<h3 id="exportdocument"><code>exportDocument</code><a class="cf-anchor" href="#exportdocument" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function exportDocument(input: ExportDocumentInput): Promise&lt;ExportDocumentResult&gt;</code></pre></div>
+<p>来源：<code>src/react/export/export-document.ts:250</code></p>
+<h3 id="exportdocumentfilename"><code>exportDocumentFileName</code><a class="cf-anchor" href="#exportdocumentfilename" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function exportDocumentFileName(input: ExportDocumentFileNameInput): string</code></pre></div>
+<p>下载文件名：<code>&lt;name 或 id&gt;.png</code>（去掉路径分隔符等不安全字符）。</p>
+<p>来源：<code>src/react/export/export-document.ts:225</code></p>
+<h3 id="exportextensionfor"><code>exportExtensionFor</code><a class="cf-anchor" href="#exportextensionfor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function exportExtensionFor(format: ExportFormat): string</code></pre></div>
+<p>格式 → 文件扩展名（不含点）。</p>
+<p>来源：<code>src/react/export/export-options.ts:59</code></p>
+<h3 id="exportqualityfor"><code>exportQualityFor</code><a class="cf-anchor" href="#exportqualityfor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function exportQualityFor(format: ExportFormat, quality: ExportQuality): number | undefined</code></pre></div>
+<p>档位对应的质量数值；无损格式（PNG）返回 undefined，避免传无意义的参数。</p>
+<p>来源：<code>src/react/export/export-options.ts:54</code></p>
+<h3 id="findfont"><code>findFont</code><a class="cf-anchor" href="#findfont" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function findFont(family: string): FontDefinition | undefined</code></pre></div>
+<p>按 family 查字体定义；未收录返回 undefined。</p>
+<p>来源：<code>src/react/fonts/font-catalog.ts:80</code></p>
+<h3 id="findshortcutaction"><code>findShortcutAction</code><a class="cf-anchor" href="#findshortcutaction" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function findShortcutAction(actions: readonly ActionDescriptor[], event: ShortcutEvent, platform: ShortcutPlatform, isEnabled?: (action: ActionDescriptor) =&gt; boolean): ActionDescriptor | undefined</code></pre></div>
+<p>按注册顺序找出第一条「键位命中且当前可用」的动作。</p>
+<p>注册顺序即优先级：内置动作先注册，Host 追加的动作排在后面， 所以同一个组合键冲突时是「现有行为不被新动作悄悄改掉」而不是相反。</p>
+<p>为什么把门禁交给这里而不是命中之后：禁用的动作如果先命中就 return， 它会永久遮住后面那条同键位、且确实可用的动作——按键变成什么都不做， 正是这次重构要消灭的分叉。传 <code>isEnabled</code> 后由分发器给出「这一条现在能不能跑」， 查找会跳过不能跑的候选，命中即保证可运行。</p>
+<p><code>isEnabled</code> 缺省视为全部可用（只问「这个键属于谁」）；菜单栏的渲染与测试走这条路。</p>
+<p>来源：<code>src/react/actions/dispatch.ts:19</code></p>
+<h3 id="fontfilename"><code>fontFileName</code><a class="cf-anchor" href="#fontfilename" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function fontFileName(family: string, weight: number): string</code></pre></div>
+<p>字体文件名：与 scripts/fetch-fonts.mjs 产出的 manifest 一一对应。</p>
+<p>命名规则必须与拉取脚本一致，否则客户端会加载到不存在的文件而静默回退 CDN—— 那就等于没有统一字体。</p>
+<p>来源：<code>src/react/fonts/font-catalog.ts:20</code></p>
+<h3 id="fontfiles"><code>fontFiles</code><a class="cf-anchor" href="#fontfiles" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function fontFiles(font: FontDefinition): readonly string[]</code></pre></div>
+<p>某个字体族需要加载的全部文件（每个字重一个 ttf）。</p>
+<p>来源：<code>src/react/fonts/font-catalog.ts:90</code></p>
+<h3 id="formatariashortcut"><code>formatAriaShortcut</code><a class="cf-anchor" href="#formatariashortcut" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function formatAriaShortcut(shortcut: ActionShortcut, platform: ShortcutPlatform): string</code></pre></div>
+<p>同一条快捷键的 ARIA 写法，用于 <code>aria-keyshortcuts</code>。</p>
+<p>AT 只认 KeyEvent 的键名（<code>Meta</code> / <code>Control</code> / <code>Shift</code> / <code>Alt</code> + <code>Z</code>），不认菜单上显示的 <code>⇧⌘Z</code>。两种写法必须来自同一份描述符，否则读屏用户听到的键和画面上写的会分叉。</p>
+<p>来源：<code>src/react/actions/shortcut.ts:170</code></p>
+<h3 id="formatshortcut"><code>formatShortcut</code><a class="cf-anchor" href="#formatshortcut" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function formatShortcut(shortcut: ActionShortcut, platform: ShortcutPlatform): string</code></pre></div>
+<p>把快捷键描述格式化成菜单右侧的提示文本。</p>
+<p>macOS 用符号（⇧⌘Z），其他平台用加号（Ctrl+Shift+Z）：两边的肌肉记忆不同， 用同一种写法会让其中一边的用户读错。</p>
+<p>来源：<code>src/react/actions/shortcut.ts:73</code></p>
+<h3 id="getdefaultactionregistry"><code>getDefaultActionRegistry</code><a class="cf-anchor" href="#getdefaultactionregistry" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function getDefaultActionRegistry(): ActionRegistry</code></pre></div>
+<p>内置动作的缺省注册表——就是 <code>builtinActionRegistry</code> 本身，不另建实例。</p>
+<p>早先这里自己 create 了一份：结果是进程里同时存在两份「内置动作」， Host 按旧文档往 <code>builtinActionRegistry</code> 追加的动作，两个分发器（菜单栏、EditorProvider） 都看不见——正是「菜单里有、快捷键按不动」那条分叉换了个位置长回来。</p>
+<p>注意这是<strong>可变</strong>注册表（register / unregister 会生效）。Host 想追加动作应当注入 自己的注册表（<code>&lt;EditorWorkspace actionRegistry&gt;</code> → <code>&lt;EditorProvider actionRegistry&gt;</code>）， 不要改这份共享实例：改动会泄漏到同进程的每个工作台（包括 Mask 弹窗里嵌套的那个）， 并在 StrictMode / HMR 重跑 effect 时撞上重复 ID 抛错。</p>
+<p>来源：<code>src/react/actions/default-registry.ts:16</code></p>
+<h3 id="getfontbasepath"><code>getFontBasePath</code><a class="cf-anchor" href="#getfontbasepath" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function getFontBasePath(): string</code></pre></div>
+<p>来源：<code>src/react/fonts/font-loader.ts:49</code></p>
+<h3 id="isactionchecked"><code>isActionChecked</code><a class="cf-anchor" href="#isactionchecked" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function isActionChecked(action: ActionDescriptor, context: EditorContextValue): boolean</code></pre></div>
+<p>来源：<code>src/react/actions/registry.ts:129</code></p>
+<h3 id="isactionenabled"><code>isActionEnabled</code><a class="cf-anchor" href="#isactionenabled" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function isActionEnabled(action: ActionDescriptor, context: EditorContextValue): boolean</code></pre></div>
+<p>缺省视为可用：只有显式声明 isEnabled 的动作才可能禁用。</p>
+<p>来源：<code>src/react/actions/registry.ts:125</code></p>
+<h3 id="iscanvaspayload"><code>isCanvasPayload</code><a class="cf-anchor" href="#iscanvaspayload" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function isCanvasPayload(value: unknown): value is CanvasPayload</code></pre></div>
+<p>判断取回的数据是否已经是新版画布封装。</p>
+<p>来源：<code>src/react/project/canvas-payload.ts:28</code></p>
+<h3 id="isexportqualityeffective"><code>isExportQualityEffective</code><a class="cf-anchor" href="#isexportqualityeffective" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function isExportQualityEffective(format: ExportFormat): boolean</code></pre></div>
+<p>当前格式下压缩档位是否真的有效。面板据此置灰，而不是给一个不起作用的旋钮。</p>
+<p>来源：<code>src/react/export/export-options.ts:49</code></p>
+<h3 id="listfontsforui"><code>listFontsForUi</code><a class="cf-anchor" href="#listfontsforui" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function listFontsForUi(): readonly FontDefinition[]</code></pre></div>
+<p>面板展示用：先系统字体，再中文，再拉丁。</p>
+<p>来源：<code>src/react/fonts/font-catalog.ts:85</code></p>
+<h3 id="loadfonts"><code>loadFonts</code><a class="cf-anchor" href="#loadfonts" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function loadFonts(options: FontLoaderOptions = {}): readonly string[]</code></pre></div>
+<p>注入字体样式表。返回被注入（或已存在）的 URL 列表。</p>
+<p>幂等：同一 URL 只注入一次；已注入过的调用直接返回。</p>
+<p>来源：<code>src/react/fonts/font-loader.ts:76</code></p>
+<h3 id="loadlocalfonts"><code>loadLocalFonts</code><a class="cf-anchor" href="#loadlocalfonts" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function loadLocalFonts(basePath = fontBasePath): Promise&lt;readonly string[]&gt;</code></pre></div>
+<p>用 FontFace 加载<strong>自托管</strong>字体文件。</p>
+<p>这是客户端与 Rust 导出字形一致的唯一途径：两边吃的必须是同一批 ttf 字节。 文件缺失时静默跳过（返回未加载的 family 列表），由调用方决定是否回退 CDN。</p>
+<p>来源：<code>src/react/fonts/font-loader.ts:98</code></p>
+<h3 id="matchesactionshortcut"><code>matchesActionShortcut</code><a class="cf-anchor" href="#matchesactionshortcut" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function matchesActionShortcut(action: Pick&lt;ActionDescriptor, &#39;shortcut&#39; | &#39;aliases&#39;&gt;, event: ShortcutEvent, platform: ShortcutPlatform): boolean</code></pre></div>
+<p>键盘事件是否命中这条动作的任一键位（主键位 + 备用键位）。</p>
+<p>单列出来是因为分发器（菜单栏、EditorProvider）都要用同一个判定： 谁自己写一份「有没有 shortcut」的判断，备用键位就会在另一条路径上失效。</p>
+<p>来源：<code>src/react/actions/shortcut.ts:134</code></p>
+<h3 id="matchesshortcut"><code>matchesShortcut</code><a class="cf-anchor" href="#matchesshortcut" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function matchesShortcut(shortcut: ActionShortcut, event: ShortcutEvent, platform: ShortcutPlatform): boolean</code></pre></div>
+<p>键盘事件是否命中这条快捷键。</p>
+<p>匹配规则必须与 formatShortcut 的渲染一致，否则「菜单上写着 ⌘Z、按下去没反应」。</p>
+<ul>
+<li>mod 在 mac 上是 ⌘(metaKey)，其他平台是 Ctrl(ctrlKey)；对面平台的那个键不算命中， 这样 Ctrl+Z 与 Cmd+Z 不会在同一个平台重复触发同一条动作。</li>
+<li>单字符按键不分大小写（Shift+z 的 event.key 是 &#39;Z&#39;），命名键（Enter/ArrowDown）逐字比较。</li>
+<li>描述符没有 shift/alt 时，事件也不能带这两个修饰键：否则 ⌘⇧Z（重做）会先命中 ⌘Z（撤销）。</li>
+</ul>
+<p>来源：<code>src/react/actions/shortcut.ts:100</code></p>
+<h3 id="menubar"><code>MenuBar</code><a class="cf-anchor" href="#menubar" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function MenuBar({
+  registry: injectedRegistry,
+  platform,
+  onActionError,
+  className,
+}: MenuBarProps): React.ReactNode</code></pre></div>
+<p>顶部 Application Menu。</p>
+<p>与画布、参数栏共用同一个 EditorContext：菜单里点「撤销」和按快捷键走到的是同一个方法， 因此不存在&quot;菜单里能撤、快捷键撤不动&quot;这类分叉。</p>
+<p>键盘模型按 WAI-ARIA menubar 惯例：左右在顶层菜单间移动，回车/空格/下箭头展开， 展开后上下移动、Esc 收起并把焦点还给菜单按钮。</p>
+<p>来源：<code>src/react/workspace/menu-bar.tsx:53</code></p>
+<h3 id="muxanimatedwebp"><code>muxAnimatedWebp</code><a class="cf-anchor" href="#muxanimatedwebp" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function muxAnimatedWebp(frames: readonly { webp: Uint8Array; durationMs: number }[], width: number, height: number, loopCount = 0): Uint8Array</code></pre></div>
+<p>把逐帧 WebP（Squoosh 无损编码）封装成动画 WebP 容器。</p>
+<p>结构与 libwebp mux 一致：RIFF/WEBP → VP8X(animation+alpha) → ANIM → N × ANMF。 不依赖原生 webpmux，浏览器/Node 都可运行。</p>
+<p>来源：<code>src/react/export/animated-webp.ts:88</code></p>
+<h3 id="normalizeworkspacelayout"><code>normalizeWorkspaceLayout</code><a class="cf-anchor" href="#normalizeworkspacelayout" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function normalizeWorkspaceLayout(input: unknown): WorkspaceLayout</code></pre></div>
+<p>来源：<code>src/react/layout/workspace-layout.ts:75</code></p>
+<h3 id="parsecanvaspayload"><code>parseCanvasPayload</code><a class="cf-anchor" href="#parsecanvaspayload" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function parseCanvasPayload(value: unknown): EditorDocument | undefined</code></pre></div>
+<p>取出文档；不是新版封装时返回 undefined。</p>
+<p>返回 undefined 而不是抛错：旧数据是<strong>正常情况</strong>，调用方据此转入 legacy 迁移。</p>
+<p>来源：<code>src/react/project/canvas-payload.ts:41</code></p>
+<h3 id="projecterrornoticekey"><code>projectErrorNoticeKey</code><a class="cf-anchor" href="#projecterrornoticekey" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function projectErrorNoticeKey(code: string): string</code></pre></div>
+<p>结构化错误 → i18n notice key（本地化文案在 bundles 里）。</p>
+<p>来源：<code>src/react/project/project-document.ts:492</code></p>
+<h3 id="renderexportfilename"><code>renderExportFileName</code><a class="cf-anchor" href="#renderexportfilename" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function renderExportFileName(template: string, documentName: string, now: Date = new Date()): string</code></pre></div>
+<p>把模板渲染成文件名（不含扩展名）。</p>
+<p>来源：<code>src/react/export/export-options.ts:80</code></p>
+<h3 id="resetfontloaderfortests"><code>resetFontLoaderForTests</code><a class="cf-anchor" href="#resetfontloaderfortests" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function resetFontLoaderForTests(): void</code></pre></div>
+<p>仅供测试：重置注入记录。</p>
+<p>来源：<code>src/react/fonts/font-loader.ts:125</code></p>
+<h3 id="resolveentrylayerid"><code>resolveEntryLayerId</code><a class="cf-anchor" href="#resolveentrylayerid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function resolveEntryLayerId(context: EditorContextValue): string | undefined</code></pre></div>
+<p>入口目标图层：编辑目标优先，再看选区里的第一个图片图层。</p>
+<p>必须是 <code>.find</code> 而不是 <code>.some</code>：beginWarp()/beginTexture() 取的是第一个候选。 用 <code>.some</code> 会在「选区里第一个图层不是图片、后面某个是图片」时判定为可用， 而真实入口仍然失败——菜单亮着、点了只弹提示，正是这条分支要消灭的分叉。</p>
+<p>来源：<code>src/react/actions/layer-entry.ts:36</code></p>
+<h3 id="runaction"><code>runAction</code><a class="cf-anchor" href="#runaction" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function runAction(action: ActionDescriptor, context: EditorContextValue): Promise&lt;void&gt;</code></pre></div>
+<p>执行动作并把同步/异步结果统一成 Promise。</p>
+<p>返回 Promise 而不是 void：调用方（菜单、命令面板）必须能挂错误处理， 动作内部失败不许变成未处理的 rejection。同步 throw 也要转成 rejected promise —— 否则它会从 click handler 里直接冒出去，绕过调用方的 catch。</p>
+<p>来源：<code>src/react/actions/registry.ts:140</code></p>
+<h3 id="safeexportfilename"><code>safeExportFileName</code><a class="cf-anchor" href="#safeexportfilename" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function safeExportFileName(name: string, fallback = &#39;untitled&#39;): string</code></pre></div>
+<p>去掉路径分隔符与控制字符，得到一个能落盘的名字。</p>
+<p>非法字符替换成 <code>_</code> 而不是删除：删除会把 <code>a/b</code> 变成 <code>ab</code>，两个不同名字相撞。</p>
+<p>来源：<code>src/react/export/export-options.ts:70</code></p>
+<h3 id="serializecanvaspayload"><code>serializeCanvasPayload</code><a class="cf-anchor" href="#serializecanvaspayload" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function serializeCanvasPayload(document: EditorDocument): CanvasPayload</code></pre></div>
+<p>把文档包成可存的画布数据。</p>
+<p>来源：<code>src/react/project/canvas-payload.ts:23</code></p>
+<h3 id="setfontbasepath"><code>setFontBasePath</code><a class="cf-anchor" href="#setfontbasepath" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function setFontBasePath(basePath: string): void</code></pre></div>
+<p>来源：<code>src/react/fonts/font-loader.ts:45</code></p>
+<h3 id="textureentrygate"><code>textureEntryGate</code><a class="cf-anchor" href="#textureentrygate" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function textureEntryGate(context: EditorContextValue, targetLayerId?: string): LayerEntryGate</code></pre></div>
+<p>贴图入口：目标可重采样 + 后端实现并声明了 texture-composite。</p>
+<p>来源：<code>src/react/actions/layer-entry.ts:91</code></p>
+<h3 id="toexportbackground"><code>toExportBackground</code><a class="cf-anchor" href="#toexportbackground" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function toExportBackground(options: ExportOptions): ExportDocumentBackground</code></pre></div>
+<p>把面板选项翻译成导出 API 需要的背景参数。</p>
+<p>来源：<code>src/react/export/export-options.ts:97</code></p>
+<h3 id="useeditor"><code>useEditor</code><a class="cf-anchor" href="#useeditor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function useEditor(): EditorContextValue</code></pre></div>
+<p>来源：<code>src/react/editor/editor-context.ts:234</code></p>
+<h3 id="useeditorsession"><code>useEditorSession</code><a class="cf-anchor" href="#useeditorsession" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function useEditorSession(): EditorSessionValue</code></pre></div>
+<p>来源：<code>src/react/session/editor-session-context.ts:9</code></p>
+<h3 id="useworkspacelayout"><code>useWorkspaceLayout</code><a class="cf-anchor" href="#useworkspacelayout" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function useWorkspaceLayout(storage: LayoutStorage, onDiagnostic?: (diagnostic: EditorDiagnostic) =&gt; void): WorkspaceLayoutController</code></pre></div>
+<p>来源：<code>src/react/layout/use-workspace-layout.ts:49</code></p>
+<h3 id="validateeditoragentrequest"><code>validateEditorAgentRequest</code><a class="cf-anchor" href="#validateeditoragentrequest" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function validateEditorAgentRequest(value: unknown): value is EditorAgentRequest</code></pre></div>
+<p>Validate the public request shape before dispatching it into an Editor Host.</p>
+<p>来源：<code>src/react/agent/bridge-contract.ts:104</code></p>
+<h3 id="warpentrygate"><code>warpEntryGate</code><a class="cf-anchor" href="#warpentrygate" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function warpEntryGate(context: EditorContextValue, targetLayerId?: string): LayerEntryGate</code></pre></div>
+<p>局部变形入口：目标可重采样 + 后端实现并声明了 local-warp。</p>
+<p>来源：<code>src/react/actions/layer-entry.ts:65</code></p>
+<h2 id="类4">类（4）<a class="cf-anchor" href="#类4" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="actionregistry"><code>ActionRegistry</code><a class="cf-anchor" href="#actionregistry" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class ActionRegistry {
+  readonly #actions = new Map&lt;string, ActionDescriptor&gt;()
+  readonly #listeners = new Set&lt;ActionRegistryListener&gt;()
+  #revision = 0
+  #snapshot: readonly ActionDescriptor[] | null = null
+  readonly #groupSnapshots = new Map&lt;ActionGroup, readonly ActionDescriptor[]&gt;()
+
+  
+  get revision(): number {
+    return this.#revision
+  }
+
+  register(action: ActionDescriptor): this {
+    return this.registerAll([action])
+  }
+
+  registerAll(actions: readonly ActionDescriptor[]): this {
+    const incoming = new Set&lt;string&gt;()
+    for (const action of actions) {
+      if (this.#actions.has(action.id) || incoming.has(action.id)) {
+        throw new Error(&#39;Action &quot;&#39; + action.id + &#39;&quot; is already registered&#39;)
+      }
+      incoming.add(action.id)
+    }
+    for (const action of actions) this.#actions.set(action.id, action)
+    if (actions.length &gt; 0) {
+      this.#invalidate()
+      this.#emit()
+    }
+    return this
+  }
+</code></pre></div>
+<p>Action Registry：动作的唯一注册表。</p>
+<p>设计取舍：</p>
+<ul>
+<li><strong>重复 ID 直接抛错</strong>。静默覆盖会让「菜单点了另一个动作」这种 bug 无法定位； 注册发生在启动期，抛错是能立刻看到代价最小的方案。</li>
+<li><strong>批量注册是原子的</strong>。先整批校验再写入，避免&quot;注册到一半失败、注册表停在半成品&quot;。</li>
+<li><strong>get 未知 ID 抛错</strong>。调用方要么事先 has()，要么就该看到明确失败。</li>
+</ul>
+<p>来源：<code>src/react/actions/registry.ts:15</code></p>
+<h3 id="editoragentbridgeruntime"><code>EditorAgentBridgeRuntime</code><a class="cf-anchor" href="#editoragentbridgeruntime" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class EditorAgentBridgeRuntime {
+  private readonly sessions = new Map&lt;string, ActiveSession&gt;()
+
+  openSession(
+    input: {
+      readonly ownerId: string
+      readonly agentRunId: string
+      readonly documentId: string
+      readonly documentRevision: number
+      readonly scope: EditorAgentScope
+      readonly ttlMs?: number
+    },
+    host: EditorAgentHost,
+  ): EditorAgentSessionTicket {
+    const now = Date.now()
+    this.pruneExpiredSessions(now)
+    const snapshot = host.getSnapshot()
+    const requestedScope = sanitizeScope(input.scope)
+    const snapshotScope = sanitizeScope(snapshot.scope)
+    if (
+      !input.ownerId || input.ownerId.length &gt; 255 || hasControlCharacters(input.ownerId)
+      || !input.agentRunId || input.agentRunId.length &gt; 128 || hasControlCharacters(input.agentRunId)
+      || !input.documentId || input.documentId.length &gt; 256 || hasControlCharacters(input.documentId)
+      || !Number.isSafeInteger(input.documentRevision) || input.documentRevision &lt; 0
+    ) {
+      throw new TypeError(&#39;Editor Agent session identity is invalid&#39;)
+    }
+    const ttlMs = input.ttlMs ?? DEFAULT_SESSION_TTL_MS
+    if (!Number.isSafeInteger(ttlMs) || ttlMs &lt;= 0 || ttlMs &gt; MAX_SESSION_TTL_MS) {
+      throw new TypeError(&#39;Editor Agent session lifetime must be between 1ms and 15 minutes&#39;)
+    }
+    if (
+      !requestedScope || !snapshotScope
+      || snapshot.documentId !== input.documentId
+</code></pre></div>
+<p>In-process Host dispatcher. A network gateway should authenticate before calling this class and provide the trusted principal out-of-band. Sessions keep their live Host handle private and contain no browser image bytes.</p>
+<p>来源：<code>src/react/agent/bridge-runtime.ts:272</code></p>
+<h3 id="memorylayoutstorage"><code>MemoryLayoutStorage</code><a class="cf-anchor" href="#memorylayoutstorage" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class MemoryLayoutStorage implements LayoutStorage {
+  private readonly store = new Map&lt;string, WorkspaceLayout&gt;()
+
+  load(key: string): WorkspaceLayout | null {
+    const layout = this.store.get(key)
+    return layout ? structuredClone(layout) : null
+  }
+
+  save(key: string, layout: WorkspaceLayout): void {
+    this.store.set(key, structuredClone(layout))
+  }
+}</code></pre></div>
+<p>来源：<code>src/react/layout/memory-layout-storage.ts:3</code></p>
+<h3 id="panelerrorboundary"><code>PanelErrorBoundary</code><a class="cf-anchor" href="#panelerrorboundary" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class PanelErrorBoundary extends Component&lt;
+  PanelErrorBoundaryProps,
+  PanelErrorBoundaryState
+&gt; {
+  state: PanelErrorBoundaryState = { hasError: false }
+
+  static getDerivedStateFromError(): PanelErrorBoundaryState {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error: unknown): void {
+    this.props.onDiagnostic?.({
+      category: &#39;panel&#39;,
+      code: &#39;panel-render-failed&#39;,
+      message: `Panel render failed: ${this.props.panelId}`,
+      cause: error,
+    })
+  }
+
+  render(): ReactNode {
+    if (this.state.hasError) {
+      return (
+        &lt;div className=&quot;canvasforge-panel-error&quot; data-panel-error={this.props.panelId}&gt;
+          &lt;PanelErrorLabel /&gt;
+        &lt;/div&gt;
+      )
+    }
+    return this.props.children
+  }
+}</code></pre></div>
+<p>来源：<code>src/react/workspace/panel-error-boundary.tsx:16</code></p>
+<h2 id="常量与实例51">常量与实例（51）<a class="cf-anchor" href="#常量与实例51" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="adjustmentspanelpluginid"><code>ADJUSTMENTS_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#adjustmentspanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const ADJUSTMENTS_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.adjustments-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/adjustments-panel.tsx:78</code></p>
+<h3 id="adjustmentspaneldefinition"><code>adjustmentsPanelDefinition</code><a class="cf-anchor" href="#adjustmentspaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const adjustmentsPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/adjustments-panel.tsx:69</code></p>
+<h3 id="allfonts"><code>ALL_FONTS</code><a class="cf-anchor" href="#allfonts" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const ALL_FONTS: readonly FontDefinition[]</code></pre></div>
+<p>来源：<code>src/react/fonts/font-catalog.ts:75</code></p>
+<h3 id="apngpanelpluginid"><code>APNG_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#apngpanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const APNG_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.apng-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/apng-panel.tsx:628</code></p>
+<h3 id="apngpaneldefinition"><code>apngPanelDefinition</code><a class="cf-anchor" href="#apngpaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const apngPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/apng-panel.tsx:619</code></p>
+<h3 id="applicationmenus"><code>APPLICATION_MENUS</code><a class="cf-anchor" href="#applicationmenus" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const APPLICATION_MENUS: readonly ApplicationMenu[]</code></pre></div>
+<p>与传统图像编辑器对齐的顶层菜单，只保留已有能力的条目。</p>
+<p>刻意没有 File：新建/打开/保存属于 Host 的文档生命周期 （编辑器不持有文件系统、也不猜存盘语义），这里不造假入口。</p>
+<p>来源：<code>src/react/workspace/menu-model.ts:36</code></p>
+<h3 id="canvaspayloadformat"><code>CANVAS_PAYLOAD_FORMAT</code><a class="cf-anchor" href="#canvaspayloadformat" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const CANVAS_PAYLOAD_FORMAT: &quot;canvasforge-editor-document&quot;</code></pre></div>
+<p>画布在服务端的存储封装。</p>
+<p>后端历史上存的是 Fabric 画布 JSON，现在写入编辑器自己的文档，靠 <code>format</code> + <code>version</code> 区分新旧：没有 <code>format</code> 的就是旧数据，由宿主走 <code>importLegacyDocument</code> 迁移。</p>
+<p>这个协议必须和文档结构一起演进，所以定义在编辑器里；宿主只负责存取字节， 不要各自判断&quot;什么算新版画布&quot;。</p>
+<p>来源：<code>src/react/project/canvas-payload.ts:13</code></p>
+<h3 id="canvaspayloadversion"><code>CANVAS_PAYLOAD_VERSION</code><a class="cf-anchor" href="#canvaspayloadversion" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const CANVAS_PAYLOAD_VERSION: 1</code></pre></div>
+<p>来源：<code>src/react/project/canvas-payload.ts:14</code></p>
+<h3 id="cjkfonts"><code>CJK_FONTS</code><a class="cf-anchor" href="#cjkfonts" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const CJK_FONTS: readonly FontDefinition[]</code></pre></div>
+<p>中文字体：来自 fonts.font.im 的 css2 接口。</p>
+<p>来源：<code>src/react/fonts/font-catalog.ts:41</code></p>
+<h3 id="defaultexportoptions"><code>DEFAULT_EXPORT_OPTIONS</code><a class="cf-anchor" href="#defaultexportoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const DEFAULT_EXPORT_OPTIONS: ExportOptions</code></pre></div>
+<p>来源：<code>src/react/export/export-options.ts:29</code></p>
+<h3 id="edgerefinetoolid"><code>EDGE_REFINE_TOOL_ID</code><a class="cf-anchor" href="#edgerefinetoolid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const EDGE_REFINE_TOOL_ID: &quot;canvasforge.builtin.edge-refine&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/magic-brush-tool.tsx:26</code></p>
+<h3 id="edgerefinetoolpresentation"><code>edgeRefineToolPresentation</code><a class="cf-anchor" href="#edgerefinetoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const edgeRefineToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/magic-brush-tool.tsx:236</code></p>
+<h3 id="editoragentbridgeversion"><code>EDITOR_AGENT_BRIDGE_VERSION</code><a class="cf-anchor" href="#editoragentbridgeversion" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const EDITOR_AGENT_BRIDGE_VERSION: &quot;v1&quot;</code></pre></div>
+<p>Versioned boundary between a trusted Editor Host and an Agent Bridge. This contract deliberately contains asset references and revisions only; browser Blobs, credentials and document mutation APIs stay inside the Host.</p>
+<p>来源：<code>src/react/agent/bridge-contract.ts:6</code></p>
+<h3 id="exportdocumentpng"><code>exportDocumentPng</code><a class="cf-anchor" href="#exportdocumentpng" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const exportDocumentPng: (input: ExportDocumentInput) =&gt; Promise&lt;ExportDocumentResult&gt;</code></pre></div>
+<div class="cf-alert cf-alert-warning"><p class="cf-alert-title">注意</p><p>已标记为 deprecated，新代码请使用替代项。</p></div>
+<p>来源：<code>src/react/export/export-document.ts:343</code></p>
+<h3 id="filenametokens"><code>FILE_NAME_TOKENS</code><a class="cf-anchor" href="#filenametokens" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const FILE_NAME_TOKENS: readonly [&quot;[filename]&quot;, &quot;[datetime]&quot;, &quot;[date]&quot;]</code></pre></div>
+<p>文件名模板里可用的占位符，供面板展示说明。</p>
+<p>来源：<code>src/react/export/export-options.ts:38</code></p>
+<h3 id="filltoolid"><code>FILL_TOOL_ID</code><a class="cf-anchor" href="#filltoolid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const FILL_TOOL_ID: &quot;canvasforge.builtin.fill&quot;</code></pre></div>
+<p>填充工具。</p>
+<h2 id="为什么单独做成工具">为什么单独做成工具<a class="cf-anchor" href="#为什么单独做成工具" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>填充控件原先常驻在参数栏最左侧：不管当前在移动、选区还是裁切，那一排 颜色框和&quot;前景填充/背景填充&quot;按钮都在。它占了参数栏近一半宽度，把真正与 当前工具相关的参数挤出了可视区。</p>
+<p>做成工具后，参数栏只在选中填充时才显示这些控件——这也是 Photoshop 的做法： 参数栏永远只回答&quot;当前这个工具能调什么&quot;。</p>
+<p>来源：<code>src/react/plugins/builtin/fill-tool.tsx:17</code></p>
+<h3 id="filltoolpluginid"><code>FILL_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#filltoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const FILL_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.fill-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/fill-tool.tsx:75</code></p>
+<h3 id="filltoolpresentation"><code>fillToolPresentation</code><a class="cf-anchor" href="#filltoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const fillToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/fill-tool.tsx:65</code></p>
+<h3 id="fontimcjkurl"><code>FONT_IM_CJK_URL</code><a class="cf-anchor" href="#fontimcjkurl" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const FONT_IM_CJK_URL: &quot;https://fonts.font.im/css2?family=Ma+Shan+Zheng&amp;family=Noto+Sans+SC:wght@100..900&amp;family=Noto+Serif+SC:wght@200..900&amp;family=ZCOOL+KuaiLe&amp;family=ZCOOL+XiaoWei&amp;family=Zhi+Mang+Xing&amp;display=swap&quot;</code></pre></div>
+<p>中文字体清单（css2 接口，支持可变字重）。</p>
+<p>来源：<code>src/react/fonts/font-loader.ts:28</code></p>
+<h3 id="fontimlatinurl"><code>FONT_IM_LATIN_URL</code><a class="cf-anchor" href="#fontimlatinurl" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const FONT_IM_LATIN_URL: &quot;https://fonts.font.im/css?family=Open+Sans:400,300,300italic,400italic,600,600italic,700,700italic|Roboto:400,300,300italic,400italic,500,500italic,700,700italic|Lato:400,300italic,300,400italic,700|Oswald:400,300,700|Lora:400,400italic,700,700italic|Montserrat:400,700|Ubuntu:400,300,300italic,400italic,500,500italic,700,700italic|Droid+Serif:400,400italic,700,700italic|Indie+Flower|Poiret+One|Dosis:400,300,500,600,700|Lobster|Hind:400,300,500,600|Pacifico&amp;display=swap&quot;</code></pre></div>
+<p>拉丁字体清单（旧 css 接口，兼容老浏览器）。</p>
+<p>来源：<code>src/react/fonts/font-loader.ts:32</code></p>
+<h3 id="historypanelid"><code>HISTORY_PANEL_ID</code><a class="cf-anchor" href="#historypanelid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const HISTORY_PANEL_ID: &quot;canvasforge.builtin.history&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/history-panel.tsx:7</code></p>
+<h3 id="historypanelpluginid"><code>HISTORY_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#historypanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const HISTORY_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.history-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/history-panel.tsx:167</code></p>
+<h3 id="historypaneldefinition"><code>historyPanelDefinition</code><a class="cf-anchor" href="#historypaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const historyPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/history-panel.tsx:158</code></p>
+<h3 id="imagemetadatapanelpluginid"><code>IMAGE_METADATA_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#imagemetadatapanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const IMAGE_METADATA_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.image-metadata-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/image-metadata-panel.tsx:438</code></p>
+<h3 id="imagemetadatapaneldefinition"><code>imageMetadataPanelDefinition</code><a class="cf-anchor" href="#imagemetadatapaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const imageMetadataPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/image-metadata-panel.tsx:429</code></p>
+<h3 id="latinfonts"><code>LATIN_FONTS</code><a class="cf-anchor" href="#latinfonts" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const LATIN_FONTS: readonly FontDefinition[]</code></pre></div>
+<p>拉丁字体：来自 fonts.font.im 的旧 css 接口。</p>
+<p>来源：<code>src/react/fonts/font-catalog.ts:51</code></p>
+<h3 id="layerspanelpluginid"><code>LAYERS_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#layerspanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const LAYERS_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.layers-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/layers-panel.tsx:1792</code></p>
+<h3 id="layerspaneldefinition"><code>layersPanelDefinition</code><a class="cf-anchor" href="#layerspaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const layersPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/layers-panel.tsx:1783</code></p>
+<h3 id="loadablefontcount"><code>LOADABLE_FONT_COUNT</code><a class="cf-anchor" href="#loadablefontcount" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const LOADABLE_FONT_COUNT: number</code></pre></div>
+<p>目录里可加载的字体数量，供读屏与文档使用。</p>
+<p>来源：<code>src/react/fonts/font-loader.ts:135</code></p>
+<h3 id="magicbrushtoolid"><code>MAGIC_BRUSH_TOOL_ID</code><a class="cf-anchor" href="#magicbrushtoolid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const MAGIC_BRUSH_TOOL_ID: &quot;canvasforge.builtin.magic-brush&quot;</code></pre></div>
+<p>魔法笔刷 与 边缘精修：两个<strong>独立工具</strong>。</p>
+<h2 id="为什么分开">为什么分开<a class="cf-anchor" href="#为什么分开" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>它们是两种不同的判定：魔法笔刷按你涂抹的笔画重算前景/背景边界（保留或删除）， 边缘精修针对毛发这类软边单独处理。合成一个工具再给个开关，等于让用户 先选工具再选模式，多一层心智负担。</p>
+<p>参数放在顶部参数栏：工具条只负责&quot;选哪个工具&quot;，参数栏负责&quot;这个工具调什么&quot;。</p>
+<p>来源：<code>src/react/plugins/builtin/magic-brush-tool.tsx:25</code></p>
+<h3 id="magicbrushtoolpresentation"><code>magicBrushToolPresentation</code><a class="cf-anchor" href="#magicbrushtoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const magicBrushToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/magic-brush-tool.tsx:227</code></p>
+<h3 id="maskbrushtoolpluginid"><code>MASK_BRUSH_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#maskbrushtoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const MASK_BRUSH_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.mask-brush-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/mask-brush-tool.tsx:102</code></p>
+<h3 id="maskbrushtoolpresentation"><code>maskBrushToolPresentation</code><a class="cf-anchor" href="#maskbrushtoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const maskBrushToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/mask-brush-tool.tsx:94</code></p>
+<h3 id="maskspanelpluginid"><code>MASKS_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#maskspanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const MASKS_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.masks-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/masks-panel.tsx:1064</code></p>
+<h3 id="maskspaneldefinition"><code>masksPanelDefinition</code><a class="cf-anchor" href="#maskspaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const masksPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/masks-panel.tsx:1055</code></p>
+<h3 id="movetoolpluginid"><code>MOVE_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#movetoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const MOVE_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.move-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/move-tool.tsx:53</code></p>
+<h3 id="movetoolpresentation"><code>moveToolPresentation</code><a class="cf-anchor" href="#movetoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const moveToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/move-tool.tsx:44</code></p>
+<h3 id="pentoolid"><code>PEN_TOOL_ID</code><a class="cf-anchor" href="#pentoolid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const PEN_TOOL_ID: &quot;canvasforge.builtin.pen&quot;</code></pre></div>
+<p>钢笔工具：逐个落点画出一条路径，回到起点闭合。</p>
+<h2 id="为什么自己做">为什么自己做<a class="cf-anchor" href="#为什么自己做" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Leafer 提供了路径图元与内部编辑器框架，但<strong>没有发布钢笔工具</strong>： <code>@leafer-in/editor</code> 里 <code>editInner</code> 的默认值写着 <code>&quot;PathEditor&quot;</code>， 而该类从未注册（只有 <code>TextEditor</code> 注册了）。所以&quot;点几下落一条路径&quot; 这件事没有任何现成实现可复用。</p>
+<p>这里只做&quot;折线钢笔&quot;：单击落点，回到起点（或双击/Enter）闭合。 贝塞尔手柄留到内部编辑器那一步再谈——先把&quot;能画出一条可编辑路径&quot;做出来。</p>
+<p>来源：<code>src/react/plugins/builtin/pen-tool.tsx:21</code></p>
+<h3 id="pentoolpluginid"><code>PEN_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#pentoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const PEN_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.pen-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pen-tool.tsx:147</code></p>
+<h3 id="pentoolpresentation"><code>penToolPresentation</code><a class="cf-anchor" href="#pentoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const penToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pen-tool.tsx:138</code></p>
+<h3 id="pointertoolid"><code>POINTER_TOOL_ID</code><a class="cf-anchor" href="#pointertoolid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const POINTER_TOOL_ID: &quot;canvasforge.builtin.pointer&quot;</code></pre></div>
+<p>指针工具：拖动<strong>选区内部</strong>的像素。</p>
+<p>与&quot;移动&quot;的区别：移动工具拖的是整个图层（或平移画布），指针工具只搬运选区里的 那块像素——就像 PS 里在选区内按下并拖动。没有选区时它不接管任何手势。</p>
+<p>来源：<code>src/react/plugins/builtin/pointer-tool.tsx:12</code></p>
+<h3 id="pointertoolpluginid"><code>POINTER_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#pointertoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const POINTER_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.pointer-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pointer-tool.tsx:50</code></p>
+<h3 id="pointertoolpresentation"><code>pointerToolPresentation</code><a class="cf-anchor" href="#pointertoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const pointerToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/pointer-tool.tsx:41</code></p>
+<h3 id="propertiespanelpluginid"><code>PROPERTIES_PANEL_PLUGIN_ID</code><a class="cf-anchor" href="#propertiespanelpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const PROPERTIES_PANEL_PLUGIN_ID: &quot;canvasforge.builtin.properties-panel&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/properties-panel.tsx:505</code></p>
+<h3 id="propertiespaneldefinition"><code>propertiesPanelDefinition</code><a class="cf-anchor" href="#propertiespaneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const propertiesPanelDefinition: PanelDefinition</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/properties-panel.tsx:496</code></p>
+<h3 id="selectiontoolpluginid"><code>SELECTION_TOOL_PLUGIN_ID</code><a class="cf-anchor" href="#selectiontoolpluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const SELECTION_TOOL_PLUGIN_ID: &quot;canvasforge.builtin.selection-tool&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/selection-tool.tsx:27</code></p>
+<h3 id="selectiontoolpresentation"><code>selectionToolPresentation</code><a class="cf-anchor" href="#selectiontoolpresentation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const selectionToolPresentation: ToolPresentationDefinition</code></pre></div>
+<p>Selection 工具（CUT-01C 阶段 1）。</p>
+<p>只接入工具状态与标志位：选中本工具时 <code>activeToolId === &#39;canvasforge.builtin.selection&#39;</code>， 与 Mask Brush 天然互斥（单值 <code>activeToolId</code>），且 <code>canvas-viewport</code> 的既有映射会把 引擎交互模式切回 <code>&#39;select&#39;</code>（非 mask-brush / 非 move 的默认分支），因此蒙版画笔 模式不会残留。Marquee/Lasso 交互与选区 overlay、Draft History 属 CUT-02/03 与后续 阶段，本文件不引入。</p>
+<p>来源：<code>src/react/plugins/builtin/selection-tool.tsx:19</code></p>
+<h3 id="shapetoolspluginid"><code>SHAPE_TOOLS_PLUGIN_ID</code><a class="cf-anchor" href="#shapetoolspluginid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const SHAPE_TOOLS_PLUGIN_ID: &quot;canvasforge.builtin.shape-tools&quot;</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/shape-tools.tsx:86</code></p>
+<h3 id="shapetoolpresentations"><code>shapeToolPresentations</code><a class="cf-anchor" href="#shapetoolpresentations" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const shapeToolPresentations: ToolPresentationDefinition[]</code></pre></div>
+<p>来源：<code>src/react/plugins/builtin/shape-tools.tsx:77</code></p>
+<h3 id="systemfonts"><code>SYSTEM_FONTS</code><a class="cf-anchor" href="#systemfonts" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const SYSTEM_FONTS: readonly FontDefinition[]</code></pre></div>
+<p>始终可用的系统字体（不依赖网络）。</p>
+<p>来源：<code>src/react/fonts/font-catalog.ts:69</code></p>
+<h3 id="workspacelayoutkey"><code>WORKSPACE_LAYOUT_KEY</code><a class="cf-anchor" href="#workspacelayoutkey" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const WORKSPACE_LAYOUT_KEY: &quot;canvasforge.editor.workspace.layout.v1&quot;</code></pre></div>
+<p>来源：<code>src/react/layout/types.ts:32</code></p>
+<h2 id="类型别名62">类型别名（62）<a class="cf-anchor" href="#类型别名62" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="actiondescriptor"><code>ActionDescriptor</code><a class="cf-anchor" href="#actiondescriptor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ActionDescriptor {
+  
+  readonly id: string
+  
+  readonly labelKey: string
+  readonly group: ActionGroup
+  readonly shortcut?: ActionShortcut
+  
+  readonly aliases?: readonly ActionShortcut[]
+  
+  readonly disabledReasonKey?: string
+  
+  disabledReason?(context: EditorContextValue): string | undefined
+  isEnabled?(context: EditorContextValue): boolean
+  
+  isChecked?(context: EditorContextValue): boolean
+  run(context: EditorContextValue): void | Promise&lt;void&gt;
+</code></pre></div>
+<p>一个可执行动作的完整描述。</p>
+<p>Menu、未来的 Command Palette 与快捷键分发都读同一份描述： 谁触发不重要，动作语义只有一处定义。</p>
+<p>来源：<code>src/react/actions/types.ts:27</code></p>
+<h3 id="actiongroup"><code>ActionGroup</code><a class="cf-anchor" href="#actiongroup" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ActionGroup = &#39;edit&#39; | &#39;select&#39; | &#39;image&#39; | &#39;layer&#39; | &#39;view&#39;</code></pre></div>
+<p>Action 的菜单归属。</p>
+<p>同一个 Action 只能挂在一个组里：分组决定它出现在哪个 Application Menu， 也决定了「同一个操作不会同时出现在两处」这条信息架构约束 （见 docs/02-information-architecture/menu.md）。</p>
+<p>来源：<code>src/react/actions/types.ts:10</code></p>
+<h3 id="actionregistrylistener"><code>ActionRegistryListener</code><a class="cf-anchor" href="#actionregistrylistener" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ActionRegistryListener = (registry: ActionRegistry) =&gt; void</code></pre></div>
+<p>来源：<code>src/react/actions/registry.ts:4</code></p>
+<h3 id="actionshortcut"><code>ActionShortcut</code><a class="cf-anchor" href="#actionshortcut" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ActionShortcut {
+  readonly key: string
+  
+  readonly mod?: boolean
+  readonly shift?: boolean
+  readonly alt?: boolean
+}</code></pre></div>
+<p>快捷键描述：只描述键位，具体修饰键文本由渲染层按平台格式化。</p>
+<p>来源：<code>src/react/actions/types.ts:13</code></p>
+<h3 id="animatedpnginput"><code>AnimatedPngInput</code><a class="cf-anchor" href="#animatedpnginput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface AnimatedPngInput {
+  readonly document: EditorDocument
+  readonly processor: Pick&lt;ImageProcessor, &#39;apngFrames&#39; | &#39;apngEncode&#39; | &#39;apngInfo&#39;&gt;
+  readonly engine?: AnimatedEngine
+  readonly background?: ExportDocumentBackground
+  
+  readonly quality?: number
+  
+  readonly fullFrames?: boolean
+}</code></pre></div>
+<p>来源：<code>src/react/export/apng-document-export.ts:24</code></p>
+<h3 id="animatedpngresult"><code>AnimatedPngResult</code><a class="cf-anchor" href="#animatedpngresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface AnimatedPngResult {
+  readonly blob: Blob
+  readonly width: number
+  readonly height: number
+  readonly frameCount: number
+}</code></pre></div>
+<p>来源：<code>src/react/export/apng-document-export.ts:35</code></p>
+<h3 id="animatedwebpresult"><code>AnimatedWebpResult</code><a class="cf-anchor" href="#animatedwebpresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface AnimatedWebpResult {
+  readonly blob: Blob
+  readonly width: number
+  readonly height: number
+  readonly frameCount: number
+}</code></pre></div>
+<p>来源：<code>src/react/export/animated-webp.ts:5</code></p>
+<h3 id="applicationmenu"><code>ApplicationMenu</code><a class="cf-anchor" href="#applicationmenu" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApplicationMenu {
+  readonly id: string
+  readonly labelKey: string
+  readonly items: readonly ApplicationMenuItem[]
+}</code></pre></div>
+<p>来源：<code>src/react/workspace/menu-model.ts:21</code></p>
+<h3 id="applicationmenuitem"><code>ApplicationMenuItem</code><a class="cf-anchor" href="#applicationmenuitem" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApplicationMenuItem = MenuActionItem | MenuSeparatorItem</code></pre></div>
+<p>来源：<code>src/react/workspace/menu-model.ts:19</code></p>
+<h3 id="applyunpackedprojectresult"><code>ApplyUnpackedProjectResult</code><a class="cf-anchor" href="#applyunpackedprojectresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApplyUnpackedProjectResult = ApplyUnpackedProjectSuccess | ProjectFailure</code></pre></div>
+<p>来源：<code>src/react/project/project-document.ts:65</code></p>
+<h3 id="buildpackrequestresult"><code>BuildPackRequestResult</code><a class="cf-anchor" href="#buildpackrequestresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type BuildPackRequestResult = BuildPackRequestSuccess | ProjectFailure</code></pre></div>
+<p>来源：<code>src/react/project/project-document.ts:55</code></p>
+<h3 id="canvaspayload"><code>CanvasPayload</code><a class="cf-anchor" href="#canvaspayload" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface CanvasPayload {
+  readonly format: typeof CANVAS_PAYLOAD_FORMAT
+  readonly version: number
+  readonly document: EditorDocument
+}</code></pre></div>
+<p>来源：<code>src/react/project/canvas-payload.ts:16</code></p>
+<h3 id="editoragentassetref"><code>EditorAgentAssetRef</code><a class="cf-anchor" href="#editoragentassetref" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorAgentAssetRef {
+  readonly assetId: string
+  readonly revision: string
+  readonly mimeType: &#39;image/png&#39; | &#39;image/webp&#39; | &#39;image/jpeg&#39;
+  readonly width: number
+  readonly height: number
+}</code></pre></div>
+<p>来源：<code>src/react/agent/bridge-contract.ts:39</code></p>
+<h3 id="editoragenterrorcode"><code>EditorAgentErrorCode</code><a class="cf-anchor" href="#editoragenterrorcode" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type EditorAgentErrorCode =
+  | &#39;UNAUTHENTICATED&#39;
+  | &#39;SESSION_EXPIRED&#39;
+  | &#39;WRONG_DOCUMENT&#39;
+  | &#39;STALE_REVISION&#39;
+  | &#39;SCOPE_DENIED&#39;
+  | &#39;UNSUPPORTED_OPERATION&#39;
+  | &#39;INVALID_ARGUMENT&#39;
+  | &#39;EDITOR_UNAVAILABLE&#39;</code></pre></div>
+<p>来源：<code>src/react/agent/bridge-contract.ts:64</code></p>
+<h3 id="editoragenthost"><code>EditorAgentHost</code><a class="cf-anchor" href="#editoragenthost" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorAgentHost {
+  getSnapshot(): EditorAgentHostSnapshot
+  getContext(scope: EditorAgentScope, signal: AbortSignal): Promise&lt;Readonly&lt;Record&lt;string, unknown&gt;&gt;&gt;
+  proposeCutout(inputs: Readonly&lt;Record&lt;string, unknown&gt;&gt;, signal: AbortSignal): Promise&lt;Omit&lt;EditorAgentProposal, &#39;provenance&#39; | &#39;requiresUserAcceptance&#39;&gt;&gt;
+  proposeMaskRefine(inputs: Readonly&lt;Record&lt;string, unknown&gt;&gt;, signal: AbortSignal): Promise&lt;Omit&lt;EditorAgentProposal, &#39;provenance&#39; | &#39;requiresUserAcceptance&#39;&gt;&gt;
+  previewPatch(inputs: Readonly&lt;Record&lt;string, unknown&gt;&gt;, signal: AbortSignal): Promise&lt;Readonly&lt;Record&lt;string, unknown&gt;&gt;&gt;
+  rejectPatch(inputs: Readonly&lt;Record&lt;string, unknown&gt;&gt;, signal: AbortSignal): Promise&lt;Readonly&lt;Record&lt;string, unknown&gt;&gt;&gt;
+  getJob(inputs: Readonly&lt;Record&lt;string, unknown&gt;&gt;, signal: AbortSignal): Promise&lt;Readonly&lt;Record&lt;string, unknown&gt;&gt;&gt;
+  discardResult?(result: unknown): void
+}</code></pre></div>
+<p>来源：<code>src/react/agent/bridge-runtime.ts:27</code></p>
+<h3 id="editoragenthostsnapshot"><code>EditorAgentHostSnapshot</code><a class="cf-anchor" href="#editoragenthostsnapshot" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorAgentHostSnapshot {
+  readonly documentId: string
+  readonly documentRevision: number
+  readonly scope: EditorAgentScope
+}</code></pre></div>
+<p>来源：<code>src/react/agent/bridge-runtime.ts:21</code></p>
+<h3 id="editoragentoperation"><code>EditorAgentOperation</code><a class="cf-anchor" href="#editoragentoperation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type EditorAgentOperation =
+  | &#39;editor.get_context&#39;
+  | &#39;editor.propose_cutout&#39;
+  | &#39;editor.propose_mask_refine&#39;
+  | &#39;editor.preview_patch&#39;
+  | &#39;editor.reject_patch&#39;
+  | &#39;editor.get_job&#39;</code></pre></div>
+<p>来源：<code>src/react/agent/bridge-contract.ts:8</code></p>
+<h3 id="editoragentproposal"><code>EditorAgentProposal</code><a class="cf-anchor" href="#editoragentproposal" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorAgentProposal {
+  readonly proposalId: string
+  readonly documentId: string
+  readonly baseRevision: number
+  readonly scope: EditorAgentScope
+  readonly status: &#39;preview&#39; | &#39;stale&#39; | &#39;accepted&#39; | &#39;rejected&#39; | &#39;expired&#39;
+  readonly previewAsset?: EditorAgentAssetRef
+  readonly provenance: {
+    readonly agentRunId: string
+    readonly skillId: string
+    readonly providerId?: string
+    readonly model?: string
+  }
+  
+  readonly requiresUserAcceptance: true
+}</code></pre></div>
+<p>来源：<code>src/react/agent/bridge-contract.ts:47</code></p>
+<h3 id="editoragentrequest"><code>EditorAgentRequest</code><a class="cf-anchor" href="#editoragentrequest" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorAgentRequest {
+  readonly protocolVersion: typeof EDITOR_AGENT_BRIDGE_VERSION
+  readonly requestId: string
+  readonly sessionId: string
+  readonly documentId: string
+  readonly documentRevision: number
+  readonly scope: EditorAgentScope
+  readonly operation: EditorAgentOperation
+  readonly inputs: Readonly&lt;Record&lt;string, unknown&gt;&gt;
+}</code></pre></div>
+<p>来源：<code>src/react/agent/bridge-contract.ts:28</code></p>
+<h3 id="editoragentresponse"><code>EditorAgentResponse</code><a class="cf-anchor" href="#editoragentresponse" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type EditorAgentResponse&lt;T = unknown&gt; =
+  | { readonly protocolVersion: typeof EDITOR_AGENT_BRIDGE_VERSION; readonly requestId: string; readonly ok: true; readonly result: T }
+  | { readonly protocolVersion: typeof EDITOR_AGENT_BRIDGE_VERSION; readonly requestId: string; readonly ok: false; readonly error: { readonly code: EditorAgentErrorCode; readonly retryable: boolean } }</code></pre></div>
+<p>来源：<code>src/react/agent/bridge-contract.ts:74</code></p>
+<h3 id="editoragentscope"><code>EditorAgentScope</code><a class="cf-anchor" href="#editoragentscope" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type EditorAgentScope =
+  | { readonly kind: &#39;document&#39; }
+  | { readonly kind: &#39;mask&#39;; readonly layerId: string; readonly sessionRevision: number }</code></pre></div>
+<p>来源：<code>src/react/agent/bridge-contract.ts:16</code></p>
+<h3 id="editoragentsessionticket"><code>EditorAgentSessionTicket</code><a class="cf-anchor" href="#editoragentsessionticket" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorAgentSessionTicket {
+  readonly sessionId: string
+  readonly documentId: string
+  readonly documentRevision: number
+  readonly scope: EditorAgentScope
+  readonly expiresAt: string
+}</code></pre></div>
+<p>Public, non-identifying session handle that may be handed to a Host channel.</p>
+<p>来源：<code>src/react/agent/bridge-contract.ts:21</code></p>
+<h3 id="editoragenttrustedcall"><code>EditorAgentTrustedCall</code><a class="cf-anchor" href="#editoragenttrustedcall" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorAgentTrustedCall {
+  
+  readonly ownerId: string
+  readonly agentRunId: string
+  readonly skillId: string
+}</code></pre></div>
+<p>来源：<code>src/react/agent/bridge-runtime.ts:38</code></p>
+<h3 id="editorbuiltinpluginoptions"><code>EditorBuiltinPluginOptions</code><a class="cf-anchor" href="#editorbuiltinpluginoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorBuiltinPluginOptions {
+  
+  readonly layersMenu?: import(&#39;../plugins/builtin/layer-actions-menu.js&#39;).LayerActionsMenuConfig
+}</code></pre></div>
+<p>内置插件的配置项。</p>
+<h2 id="为什么需要">为什么需要<a class="cf-anchor" href="#为什么需要" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>EditorWorkspace</code> 默认会注册 12 个内置插件。<code>plugins</code> prop 是<strong>追加</strong>语义 （<code>[...builtin, ...plugins]</code>），因此 Host 无法通过它来<strong>配置</strong>内置插件—— 传一个 <code>createLayersPanelPlugin({ menu })</code> 只会注册第二个图层面板。</p>
+<p>这里提供按插件配置的通道：内置工厂在构造时读取对应字段。</p>
+<p>来源：<code>src/react/workspace/editor-workspace.tsx:59</code></p>
+<h3 id="editorcontextvalue"><code>EditorContextValue</code><a class="cf-anchor" href="#editorcontextvalue" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorContextValue {
+  document: EditorDocument
+  getCurrentDocument(): EditorDocument
+  engine: EditorEngine | null
+  
+  resizeMode: ResizeMode
+  engineFactory: EngineFactory
+  processor: ImageProcessor | null
+  commandManager: CommandManager | null
+  history: HistoryState
+  interactionSession: InteractionSession | null
+  selection: readonly string[]
+  setSelection(ids: readonly string[]): void
+  pixelSelection: SelectionState | undefined
+  setPixelSelection(selection: SelectionState | undefined): void
+  
+  selectionDraft: SelectionDraftState
+  selectionDraftActions: SelectionDraftActions
+  
+  editTarget: SelectionEditTarget | null
+  setEditTarget(target: SelectionEditTarget | null): void
+  
+  selectionMode: SelectionMode
+  setSelectionMode(mode: SelectionMode): void
+  
+  objectSelectionProviders: readonly ObjectSelectionProvider[]
+  
+  objectSelection: ObjectSelectionState
+</code></pre></div>
+<p>来源：<code>src/react/editor/editor-context.ts:54</code></p>
+<h3 id="editordiagnostic"><code>EditorDiagnostic</code><a class="cf-anchor" href="#editordiagnostic" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorDiagnostic {
+  category: EditorDiagnosticCategory
+  code: string
+  message: string
+  cause?: unknown
+}</code></pre></div>
+<p>来源：<code>src/react/types.ts:3</code></p>
+<h3 id="editordiagnosticcategory"><code>EditorDiagnosticCategory</code><a class="cf-anchor" href="#editordiagnosticcategory" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type EditorDiagnosticCategory = &#39;engine&#39; | &#39;plugin&#39; | &#39;panel&#39; | &#39;layout&#39;</code></pre></div>
+<p>来源：<code>src/react/types.ts:1</code></p>
+<h3 id="editorsessionproviderprops"><code>EditorSessionProviderProps</code><a class="cf-anchor" href="#editorsessionproviderprops" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorSessionProviderProps {
+  engineFactory: EngineFactory
+  document: EditorDocument
+  onDiagnostic?: (diagnostic: EditorDiagnostic) =&gt; void
+  children: React.ReactNode
+}</code></pre></div>
+<p>来源：<code>src/react/session/types.ts:18</code></p>
+<h3 id="editorsessionstatus"><code>EditorSessionStatus</code><a class="cf-anchor" href="#editorsessionstatus" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type EditorSessionStatus =
+  | { state: &#39;idle&#39; }
+  | { state: &#39;mounting&#39; }
+  | { state: &#39;ready&#39;; engine: EditorEngine }
+  | { state: &#39;error&#39;; error: unknown }</code></pre></div>
+<p>来源：<code>src/react/session/types.ts:6</code></p>
+<h3 id="editorsessionvalue"><code>EditorSessionValue</code><a class="cf-anchor" href="#editorsessionvalue" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorSessionValue {
+  status: EditorSessionStatus
+  setMountElement(element: HTMLElement | null): void
+  retry(): void
+}</code></pre></div>
+<p>来源：<code>src/react/session/types.ts:12</code></p>
+<h3 id="editorworkspaceprops"><code>EditorWorkspaceProps</code><a class="cf-anchor" href="#editorworkspaceprops" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface EditorWorkspaceProps {
+  engineFactory: EngineFactory
+  document: EditorDocument
+  plugins?: readonly ReactEditorPlugin[]
+  
+  builtinPluginOptions?: EditorBuiltinPluginOptions
+  
+  showExportControls?: boolean
+  
+  showMenuBar?: boolean
+  
+  actionRegistry?: ActionRegistry
+  
+  onActionError?(error: unknown, actionId: string): void
+  layoutStorage?: LayoutStorage
+  className?: string
+  theme?: &#39;dark&#39; | &#39;light&#39;
+  onDiagnostic?(diagnostic: EditorDiagnostic): void
+  documents?: readonly EditorDocument[]
+  activeDocumentId?: string
+</code></pre></div>
+<p>来源：<code>src/react/workspace/editor-workspace.tsx:64</code></p>
+<h3 id="exportbackgroundchoice"><code>ExportBackgroundChoice</code><a class="cf-anchor" href="#exportbackgroundchoice" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ExportBackgroundChoice = &#39;document&#39; | &#39;transparent&#39; | &#39;custom-color&#39;</code></pre></div>
+<p>背景处理方式（面板取值，与 <code>ExportDocumentBackground</code> 的 kind 一一对应）。</p>
+<p>来源：<code>src/react/export/export-options.ts:15</code></p>
+<h3 id="exportdocumentbackground"><code>ExportDocumentBackground</code><a class="cf-anchor" href="#exportdocumentbackground" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ExportDocumentBackground =
+  | { readonly kind: &#39;document&#39; }
+  | { readonly kind: &#39;transparent&#39; }
+  | { readonly kind: &#39;custom-color&#39;; readonly color: string }
+  | { readonly kind: &#39;custom-image&#39;; readonly image: RgbaImage; readonly fit?: &#39;cover&#39; | &#39;stretch&#39; }</code></pre></div>
+<p>CUT-EXPORT-01：导出背景策略（默认 document 保持既有行为）。</p>
+<p>来源：<code>src/react/export/export-document.ts:57</code></p>
+<h3 id="exportdocumentinput"><code>ExportDocumentInput</code><a class="cf-anchor" href="#exportdocumentinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ExportDocumentInput {
+  readonly document: EditorDocument
+  
+  readonly processor?: Pick&lt;ImageProcessor, &#39;export&#39;&gt; | null
+  
+  readonly resolver?: WandAssetResolver
+  
+  readonly rasterizer?: WandRasterizer
+  
+  readonly encodePng?: (image: RgbaImage) =&gt; Promise&lt;Blob&gt;
+  
+  readonly background?: ExportDocumentBackground
+  
+  readonly format?: ExportFormat
+  
+  readonly quality?: number
+  
+  readonly renderRgba?: (options: { transparent: boolean }) =&gt; Promise&lt;RgbaImage | undefined&gt;
+}</code></pre></div>
+<p>来源：<code>src/react/export/export-document.ts:139</code></p>
+<h3 id="exportdocumentresult"><code>ExportDocumentResult</code><a class="cf-anchor" href="#exportdocumentresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ExportDocumentResult = ExportDocumentSuccess | ExportDocumentFailure</code></pre></div>
+<p>来源：<code>src/react/export/export-document.ts:54</code></p>
+<h3 id="exportformat"><code>ExportFormat</code><a class="cf-anchor" href="#exportformat" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ExportFormat = &#39;image/png&#39; | &#39;image/jpeg&#39; | &#39;image/webp&#39;</code></pre></div>
+<p>导出格式（MIME）。</p>
+<p>来源：<code>src/react/export/export-document.ts:167</code></p>
+<h3 id="exportoptions"><code>ExportOptions</code><a class="cf-anchor" href="#exportoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ExportOptions {
+  readonly background: ExportBackgroundChoice
+  
+  readonly customColor?: string
+  
+  readonly fileNameTemplate: string
+  readonly format: ExportFormat
+  readonly quality: ExportQuality
+}</code></pre></div>
+<p>来源：<code>src/react/export/export-options.ts:17</code></p>
+<h3 id="exportquality"><code>ExportQuality</code><a class="cf-anchor" href="#exportquality" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ExportQuality = &#39;original&#39; | &#39;high&#39; | &#39;medium&#39; | &#39;small&#39;</code></pre></div>
+<p>压缩档位。只有 JPEG 是有损的，其余格式忽略此设置。</p>
+<p>来源：<code>src/react/export/export-options.ts:12</code></p>
+<h3 id="fontdefinition"><code>FontDefinition</code><a class="cf-anchor" href="#fontdefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface FontDefinition {
+  
+  readonly family: string
+  
+  readonly labelZh: string
+  
+  readonly labelEn: string
+  readonly scripts: readonly FontScript[]
+  
+  readonly weights: readonly number[]
+  
+  readonly loadable: boolean
+}</code></pre></div>
+<p>来源：<code>src/react/fonts/font-catalog.ts:26</code></p>
+<h3 id="fontloaderoptions"><code>FontLoaderOptions</code><a class="cf-anchor" href="#fontloaderoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface FontLoaderOptions {
+  
+  readonly provider?: FontProvider
+  
+  readonly stylesheetUrl?: string
+  
+  readonly container?: HTMLElement
+}</code></pre></div>
+<p>来源：<code>src/react/fonts/font-loader.ts:18</code></p>
+<h3 id="fontprovider"><code>FontProvider</code><a class="cf-anchor" href="#fontprovider" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type FontProvider = &#39;font-im&#39; | &#39;none&#39;</code></pre></div>
+<p>来源：<code>src/react/fonts/font-loader.ts:16</code></p>
+<h3 id="fontscript"><code>FontScript</code><a class="cf-anchor" href="#fontscript" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type FontScript = &#39;cjk&#39; | &#39;latin&#39;</code></pre></div>
+<p>来源：<code>src/react/fonts/font-catalog.ts:24</code></p>
+<h3 id="layeractionsmenuconfig"><code>LayerActionsMenuConfig</code><a class="cf-anchor" href="#layeractionsmenuconfig" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LayerActionsMenuConfig {
+  
+  readonly actions?: readonly string[]
+  
+  readonly visible?: (actionId: string, context: LayerActionsMenuContext) =&gt; boolean
+}</code></pre></div>
+<p>图层右键菜单的可配置项。</p>
+<h2 id="为什么需要它">为什么需要它<a class="cf-anchor" href="#为什么需要它" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>菜单原有 16 项且全部常驻：条件不满足时只置灰。对熟悉 Photoshop 的用户可接受， 对普通用户则是主要困惑来源——满屏灰项让人以为功能坏了。</p>
+<p>Host 需要能<strong>裁剪</strong>（<code>actions</code> 白名单）并<strong>按条件隐藏</strong>（<code>visible</code>）， 而不只是置灰。默认值保持原行为（全部显示），所以既有使用方不受影响。</p>
+<p>来源：<code>src/react/plugins/builtin/layer-actions-menu.tsx:42</code></p>
+<h3 id="layeractionsmenucontext"><code>LayerActionsMenuContext</code><a class="cf-anchor" href="#layeractionsmenucontext" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LayerActionsMenuContext {
+  
+  readonly layer: import(&#39;../../../core/index.js&#39;).EditorLayer | undefined
+  
+  readonly hasSelection: boolean
+  
+  readonly isImageLayer: boolean
+  
+  readonly isPngAsset: boolean
+  
+  readonly hasMask: boolean
+}</code></pre></div>
+<p>传给 <code>visible</code> 谓词的上下文，避免调用方自行推导状态。</p>
+<p>来源：<code>src/react/plugins/builtin/layer-actions-menu.tsx:58</code></p>
+<h3 id="layerentryfailure"><code>LayerEntryFailure</code><a class="cf-anchor" href="#layerentryfailure" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type LayerEntryFailure =
+  | &#39;noImageLayer&#39;
+  | &#39;layerLocked&#39;
+  | &#39;noSourceAsset&#39;
+  | &#39;svgSource&#39;
+  | &#39;noDimension&#39;
+  | &#39;unsupported&#39;</code></pre></div>
+<p>变形/贴图入口的失败原因。</p>
+<p>与 warp-integration / texture-apply 里的 reason 一一对应，只是去掉了调用方各自的命名差异。</p>
+<p>来源：<code>src/react/actions/layer-entry.ts:9</code></p>
+<h3 id="layerentrygate"><code>LayerEntryGate</code><a class="cf-anchor" href="#layerentrygate" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LayerEntryGate {
+  readonly enabled: boolean
+  readonly layerId?: string
+  readonly failure?: LayerEntryFailure
+}</code></pre></div>
+<p>入口判定结果；<code>enabled</code> 为 false 时 <code>failure</code> 一定有值。</p>
+<p><code>targetLayerId</code> 可选：图层右键菜单判定的是<strong>右键点中的那个图层</strong>，不是当前选区； 传了就只查它，不传才按「编辑目标 → 选区」的顺序解析。</p>
+<p>来源：<code>src/react/actions/layer-entry.ts:23</code></p>
+<h3 id="layoutstorage"><code>LayoutStorage</code><a class="cf-anchor" href="#layoutstorage" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LayoutStorage {
+  load(key: string): WorkspaceLayout | null | Promise&lt;WorkspaceLayout | null&gt;
+  save(key: string, layout: WorkspaceLayout): void | Promise&lt;void&gt;
+}</code></pre></div>
+<p>来源：<code>src/react/layout/types.ts:27</code></p>
+<h3 id="menuactionitem"><code>MenuActionItem</code><a class="cf-anchor" href="#menuactionitem" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface MenuActionItem {
+  readonly kind: &#39;action&#39;
+  
+  readonly id: string
+}</code></pre></div>
+<p>Application Menu 的结构（当前五个顶层菜单）。</p>
+<p>菜单只描述&quot;顺序与分组&quot;，动作语义全部在 Action Registry 里： 同一动作不会因为出现在菜单里就必须再实现一遍。</p>
+<p>来源：<code>src/react/workspace/menu-model.ts:7</code></p>
+<h3 id="menubarprops"><code>MenuBarProps</code><a class="cf-anchor" href="#menubarprops" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface MenuBarProps {
+  
+  registry?: ActionRegistry
+  
+  platform?: ShortcutPlatform
+  
+  onActionError?(error: unknown, actionId: string): void
+  className?: string
+}</code></pre></div>
+<p>来源：<code>src/react/workspace/menu-bar.tsx:22</code></p>
+<h3 id="menuseparatoritem"><code>MenuSeparatorItem</code><a class="cf-anchor" href="#menuseparatoritem" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface MenuSeparatorItem {
+  readonly kind: &#39;separator&#39;
+  
+  readonly id: string
+}</code></pre></div>
+<p>来源：<code>src/react/workspace/menu-model.ts:13</code></p>
+<h3 id="paneldefinition"><code>PanelDefinition</code><a class="cf-anchor" href="#paneldefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PanelDefinition {
+  id: string
+  title: string
+  
+  titleKey?: string
+  component: ComponentType&lt;PanelProps&gt;
+  defaultDock: &#39;right-top&#39; | &#39;right-bottom&#39;
+  order?: number
+  minSize?: number
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:39</code></p>
+<h3 id="panelprops"><code>PanelProps</code><a class="cf-anchor" href="#panelprops" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PanelProps {
+  panelId: string
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:15</code></p>
+<h3 id="projectextras"><code>ProjectExtras</code><a class="cf-anchor" href="#projectextras" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ProjectExtras {
+  
+  readonly manifest?: Readonly&lt;Record&lt;string, unknown&gt;&gt;
+  readonly pluginData?: Readonly&lt;Record&lt;string, CanvasforgePluginDataNamespace&gt;&gt;
+  readonly extensions?: Readonly&lt;Record&lt;string, unknown&gt;&gt;
+  readonly createdAt?: string
+  
+  readonly metadata?: Readonly&lt;Record&lt;string, CanvasforgeEntryPayload&gt;&gt;
+}</code></pre></div>
+<p>E4-CANVASFORGE-02：编辑器文档 ↔ <code>.mopng</code> PackRequest / Unpack 结果的纯函数转换。</p>
+<p>容器权威读写仍在 Rust（WASM）；这里只做：</p>
+<ul>
+<li>把已确认文档中的 data URL 资产解码成字节、派生容器 asset kind/path；</li>
+<li>把打开时保留的 project extras（未知 manifest 字段/pluginData/extensions/createdAt）回填；</li>
+<li>把 unpack 结果重建为编辑器文档（资产重新编码为 data URL）并透传迁移/诊断。</li>
+</ul>
+<p>来源：<code>src/react/project/project-document.ts:24</code></p>
+<h3 id="reacteditorplugin"><code>ReactEditorPlugin</code><a class="cf-anchor" href="#reacteditorplugin" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ReactEditorPlugin {
+  id: string
+  version: string
+  setup(context: ReactPluginSetupContext): void | PluginCleanup
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:50</code></p>
+<h3 id="reactpluginsetupcontext"><code>ReactPluginSetupContext</code><a class="cf-anchor" href="#reactpluginsetupcontext" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ReactPluginSetupContext {
+  registerToolPresentation(definition: ToolPresentationDefinition): Unregister
+  registerPanel(definition: PanelDefinition): Unregister
+  
+  registerObjectSelectionProvider(provider: ObjectSelectionProvider): Unregister
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:56</code></p>
+<h3 id="shortcutevent"><code>ShortcutEvent</code><a class="cf-anchor" href="#shortcutevent" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ShortcutEvent {
+  readonly key: string
+  readonly metaKey: boolean
+  readonly ctrlKey: boolean
+  readonly shiftKey: boolean
+  readonly altKey: boolean
+  readonly code?: string
+}</code></pre></div>
+<p>键位匹配用的最小事件形状。</p>
+<p>只声明判定真正读的字段：KeyboardEvent 与 React 的合成事件都能直接传进来， 测试也不必伪造整个事件对象。分发器（dispatch.ts）复用它， 于是新增字段（例如 <code>repeat</code>）只需改这里一处。</p>
+<p>来源：<code>src/react/actions/shortcut.ts:12</code></p>
+<h3 id="shortcutplatform"><code>ShortcutPlatform</code><a class="cf-anchor" href="#shortcutplatform" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ShortcutPlatform = &#39;mac&#39; | &#39;other&#39;</code></pre></div>
+<p>来源：<code>src/react/actions/shortcut.ts:3</code></p>
+<h3 id="tooliconprops"><code>ToolIconProps</code><a class="cf-anchor" href="#tooliconprops" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ToolIconProps {
+  active: boolean
+  disabled: boolean
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:6</code></p>
+<h3 id="tooloptionsprops"><code>ToolOptionsProps</code><a class="cf-anchor" href="#tooloptionsprops" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ToolOptionsProps {
+  toolId: string
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:11</code></p>
+<h3 id="toolpresentationdefinition"><code>ToolPresentationDefinition</code><a class="cf-anchor" href="#toolpresentationdefinition" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ToolPresentationDefinition {
+  toolId: string
+  label: string
+  
+  labelKey?: string
+  icon: ComponentType&lt;ToolIconProps&gt;
+  order?: number
+  disabled?: boolean
+  optionsComponent?: ComponentType&lt;ToolOptionsProps&gt;
+  
+  groupId?: string
+  
+  groupLabelKey?: string
+}</code></pre></div>
+<p>来源：<code>src/react/plugins/types.ts:19</code></p>
+<h3 id="workspacelayout"><code>WorkspaceLayout</code><a class="cf-anchor" href="#workspacelayout" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface WorkspaceLayout {
+  version: 1
+  rightDockWidth: number
+  rightDockCollapsed: boolean
+  rightDockSplit: number
+  upperPanelId: string | null
+  lowerPanelId: string | null
+  
+  hiddenPanelIds?: readonly string[]
+  
+  panelIds?: readonly string[]
+  
+  collapsedPanelIds?: readonly string[]
+}</code></pre></div>
+<p>来源：<code>src/react/layout/types.ts:1</code></p>
+<h3 id="workspacelayoutcontroller"><code>WorkspaceLayoutController</code><a class="cf-anchor" href="#workspacelayoutcontroller" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface WorkspaceLayoutController {
+  
+  togglePanelCollapsed(panelId: string): void
+  layout: WorkspaceLayout
+  loaded: boolean
+  setDockWidth(width: number): void
+  setDockSplit(split: number): void
+  setDockCollapsed(collapsed: boolean): void
+  setPanel(region: &#39;upper&#39; | &#39;lower&#39;, panelId: string | null): void
+  
+  togglePanelVisible(panelId: string): void
+  commit(): Promise&lt;void&gt;
+  reset(): Promise&lt;void&gt;
+}</code></pre></div>
+<p>来源：<code>src/react/layout/use-workspace-layout.ts:19</code></p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/"><small>上一页</small><span>React 插件</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.2-alpha/api/testing/"><small>下一页</small><span>测试工具</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.2-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#react-工作区">React 工作区</a></li><li class="cf-toc-l2"><a href="#函数70">函数（70）</a></li><li class="cf-toc-l3"><a href="#applyunpackedproject">applyUnpackedProject</a></li><li class="cf-toc-l3"><a href="#arefontsinjected">areFontsInjected</a></li><li class="cf-toc-l3"><a href="#buildpackrequest">buildPackRequest</a></li><li class="cf-toc-l3"><a href="#checklayerentry">checkLayerEntry</a></li><li class="cf-toc-l3"><a href="#collectmenuactionids">collectMenuActionIds</a></li><li class="cf-toc-l3"><a href="#createactionregistry">createActionRegistry</a></li><li class="cf-toc-l3"><a href="#createadjustmentspanelplugin">createAdjustmentsPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createapngpanelplugin">createApngPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createbuiltinactions">createBuiltinActions</a></li><li class="cf-toc-l3"><a href="#createdefaultworkspacelayout">createDefaultWorkspaceLayout</a></li><li class="cf-toc-l3"><a href="#createfilltoolplugin">createFillToolPlugin</a></li><li class="cf-toc-l3"><a href="#createhistorypanelplugin">createHistoryPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createimagemetadatapanelplugin">createImageMetadataPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createlayerspanelplugin">createLayersPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createmagicbrushtoolplugin">createMagicBrushToolPlugin</a></li><li class="cf-toc-l3"><a href="#createmaskbrushtoolplugin">createMaskBrushToolPlugin</a></li><li class="cf-toc-l3"><a href="#createmaskspanelplugin">createMasksPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createmovetoolplugin">createMoveToolPlugin</a></li><li class="cf-toc-l3"><a href="#createpentoolplugin">createPenToolPlugin</a></li><li class="cf-toc-l3"><a href="#createpointertoolplugin">createPointerToolPlugin</a></li><li class="cf-toc-l3"><a href="#createpropertiespanelplugin">createPropertiesPanelPlugin</a></li><li class="cf-toc-l3"><a href="#createselectiontoolplugin">createSelectionToolPlugin</a></li><li class="cf-toc-l3"><a href="#createshapetoolsplugin">createShapeToolsPlugin</a></li><li class="cf-toc-l3"><a href="#describeexporterror">describeExportError</a></li><li class="cf-toc-l3"><a href="#detectshortcutplatform">detectShortcutPlatform</a></li><li class="cf-toc-l3"><a href="#editorprovider">EditorProvider</a></li><li class="cf-toc-l3"><a href="#editorsessionprovider">EditorSessionProvider</a></li><li class="cf-toc-l3"><a href="#editorworkspace">EditorWorkspace</a></li><li class="cf-toc-l3"><a href="#exportanimatedpng">exportAnimatedPng</a></li><li class="cf-toc-l3"><a href="#exportanimatedwebp">exportAnimatedWebp</a></li><li class="cf-toc-l3"><a href="#exportdocument">exportDocument</a></li><li class="cf-toc-l3"><a href="#exportdocumentfilename">exportDocumentFileName</a></li><li class="cf-toc-l3"><a href="#exportextensionfor">exportExtensionFor</a></li><li class="cf-toc-l3"><a href="#exportqualityfor">exportQualityFor</a></li><li class="cf-toc-l3"><a href="#findfont">findFont</a></li><li class="cf-toc-l3"><a href="#findshortcutaction">findShortcutAction</a></li><li class="cf-toc-l3"><a href="#fontfilename">fontFileName</a></li><li class="cf-toc-l3"><a href="#fontfiles">fontFiles</a></li><li class="cf-toc-l3"><a href="#formatariashortcut">formatAriaShortcut</a></li><li class="cf-toc-l3"><a href="#formatshortcut">formatShortcut</a></li><li class="cf-toc-l3"><a href="#getdefaultactionregistry">getDefaultActionRegistry</a></li><li class="cf-toc-l3"><a href="#getfontbasepath">getFontBasePath</a></li><li class="cf-toc-l3"><a href="#isactionchecked">isActionChecked</a></li><li class="cf-toc-l3"><a href="#isactionenabled">isActionEnabled</a></li><li class="cf-toc-l3"><a href="#iscanvaspayload">isCanvasPayload</a></li><li class="cf-toc-l3"><a href="#isexportqualityeffective">isExportQualityEffective</a></li><li class="cf-toc-l3"><a href="#listfontsforui">listFontsForUi</a></li><li class="cf-toc-l3"><a href="#loadfonts">loadFonts</a></li><li class="cf-toc-l3"><a href="#loadlocalfonts">loadLocalFonts</a></li><li class="cf-toc-l3"><a href="#matchesactionshortcut">matchesActionShortcut</a></li><li class="cf-toc-l3"><a href="#matchesshortcut">matchesShortcut</a></li><li class="cf-toc-l3"><a href="#menubar">MenuBar</a></li><li class="cf-toc-l3"><a href="#muxanimatedwebp">muxAnimatedWebp</a></li><li class="cf-toc-l3"><a href="#normalizeworkspacelayout">normalizeWorkspaceLayout</a></li><li class="cf-toc-l3"><a href="#parsecanvaspayload">parseCanvasPayload</a></li><li class="cf-toc-l3"><a href="#projecterrornoticekey">projectErrorNoticeKey</a></li><li class="cf-toc-l3"><a href="#renderexportfilename">renderExportFileName</a></li><li class="cf-toc-l3"><a href="#resetfontloaderfortests">resetFontLoaderForTests</a></li><li class="cf-toc-l3"><a href="#resolveentrylayerid">resolveEntryLayerId</a></li><li class="cf-toc-l3"><a href="#runaction">runAction</a></li><li class="cf-toc-l3"><a href="#safeexportfilename">safeExportFileName</a></li><li class="cf-toc-l3"><a href="#serializecanvaspayload">serializeCanvasPayload</a></li><li class="cf-toc-l3"><a href="#setfontbasepath">setFontBasePath</a></li><li class="cf-toc-l3"><a href="#textureentrygate">textureEntryGate</a></li><li class="cf-toc-l3"><a href="#toexportbackground">toExportBackground</a></li><li class="cf-toc-l3"><a href="#useeditor">useEditor</a></li><li class="cf-toc-l3"><a href="#useeditorsession">useEditorSession</a></li><li class="cf-toc-l3"><a href="#useworkspacelayout">useWorkspaceLayout</a></li><li class="cf-toc-l3"><a href="#validateeditoragentrequest">validateEditorAgentRequest</a></li><li class="cf-toc-l3"><a href="#warpentrygate">warpEntryGate</a></li><li class="cf-toc-l2"><a href="#类4">类（4）</a></li><li class="cf-toc-l3"><a href="#actionregistry">ActionRegistry</a></li><li class="cf-toc-l3"><a href="#editoragentbridgeruntime">EditorAgentBridgeRuntime</a></li><li class="cf-toc-l3"><a href="#memorylayoutstorage">MemoryLayoutStorage</a></li><li class="cf-toc-l3"><a href="#panelerrorboundary">PanelErrorBoundary</a></li><li class="cf-toc-l2"><a href="#常量与实例51">常量与实例（51）</a></li><li class="cf-toc-l3"><a href="#adjustmentspanelpluginid">ADJUSTMENTSPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#adjustmentspaneldefinition">adjustmentsPanelDefinition</a></li><li class="cf-toc-l3"><a href="#allfonts">ALLFONTS</a></li><li class="cf-toc-l3"><a href="#apngpanelpluginid">APNGPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#apngpaneldefinition">apngPanelDefinition</a></li><li class="cf-toc-l3"><a href="#applicationmenus">APPLICATIONMENUS</a></li><li class="cf-toc-l3"><a href="#canvaspayloadformat">CANVASPAYLOADFORMAT</a></li><li class="cf-toc-l3"><a href="#canvaspayloadversion">CANVASPAYLOADVERSION</a></li><li class="cf-toc-l3"><a href="#cjkfonts">CJKFONTS</a></li><li class="cf-toc-l3"><a href="#defaultexportoptions">DEFAULTEXPORTOPTIONS</a></li><li class="cf-toc-l3"><a href="#edgerefinetoolid">EDGEREFINETOOLID</a></li><li class="cf-toc-l3"><a href="#edgerefinetoolpresentation">edgeRefineToolPresentation</a></li><li class="cf-toc-l3"><a href="#editoragentbridgeversion">EDITORAGENTBRIDGEVERSION</a></li><li class="cf-toc-l3"><a href="#exportdocumentpng">exportDocumentPng</a></li><li class="cf-toc-l3"><a href="#filenametokens">FILENAMETOKENS</a></li><li class="cf-toc-l3"><a href="#filltoolid">FILLTOOLID</a></li><li class="cf-toc-l2"><a href="#为什么单独做成工具">为什么单独做成工具</a></li><li class="cf-toc-l3"><a href="#filltoolpluginid">FILLTOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#filltoolpresentation">fillToolPresentation</a></li><li class="cf-toc-l3"><a href="#fontimcjkurl">FONTIMCJKURL</a></li><li class="cf-toc-l3"><a href="#fontimlatinurl">FONTIMLATINURL</a></li><li class="cf-toc-l3"><a href="#historypanelid">HISTORYPANELID</a></li><li class="cf-toc-l3"><a href="#historypanelpluginid">HISTORYPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#historypaneldefinition">historyPanelDefinition</a></li><li class="cf-toc-l3"><a href="#imagemetadatapanelpluginid">IMAGEMETADATAPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#imagemetadatapaneldefinition">imageMetadataPanelDefinition</a></li><li class="cf-toc-l3"><a href="#latinfonts">LATINFONTS</a></li><li class="cf-toc-l3"><a href="#layerspanelpluginid">LAYERSPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#layerspaneldefinition">layersPanelDefinition</a></li><li class="cf-toc-l3"><a href="#loadablefontcount">LOADABLEFONTCOUNT</a></li><li class="cf-toc-l3"><a href="#magicbrushtoolid">MAGICBRUSHTOOLID</a></li><li class="cf-toc-l2"><a href="#为什么分开">为什么分开</a></li><li class="cf-toc-l3"><a href="#magicbrushtoolpresentation">magicBrushToolPresentation</a></li><li class="cf-toc-l3"><a href="#maskbrushtoolpluginid">MASKBRUSHTOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#maskbrushtoolpresentation">maskBrushToolPresentation</a></li><li class="cf-toc-l3"><a href="#maskspanelpluginid">MASKSPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#maskspaneldefinition">masksPanelDefinition</a></li><li class="cf-toc-l3"><a href="#movetoolpluginid">MOVETOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#movetoolpresentation">moveToolPresentation</a></li><li class="cf-toc-l3"><a href="#pentoolid">PENTOOLID</a></li><li class="cf-toc-l2"><a href="#为什么自己做">为什么自己做</a></li><li class="cf-toc-l3"><a href="#pentoolpluginid">PENTOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#pentoolpresentation">penToolPresentation</a></li><li class="cf-toc-l3"><a href="#pointertoolid">POINTERTOOLID</a></li><li class="cf-toc-l3"><a href="#pointertoolpluginid">POINTERTOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#pointertoolpresentation">pointerToolPresentation</a></li><li class="cf-toc-l3"><a href="#propertiespanelpluginid">PROPERTIESPANELPLUGINID</a></li><li class="cf-toc-l3"><a href="#propertiespaneldefinition">propertiesPanelDefinition</a></li><li class="cf-toc-l3"><a href="#selectiontoolpluginid">SELECTIONTOOLPLUGINID</a></li><li class="cf-toc-l3"><a href="#selectiontoolpresentation">selectionToolPresentation</a></li><li class="cf-toc-l3"><a href="#shapetoolspluginid">SHAPETOOLSPLUGINID</a></li><li class="cf-toc-l3"><a href="#shapetoolpresentations">shapeToolPresentations</a></li><li class="cf-toc-l3"><a href="#systemfonts">SYSTEMFONTS</a></li><li class="cf-toc-l3"><a href="#workspacelayoutkey">WORKSPACELAYOUTKEY</a></li><li class="cf-toc-l2"><a href="#类型别名62">类型别名（62）</a></li><li class="cf-toc-l3"><a href="#actiondescriptor">ActionDescriptor</a></li><li class="cf-toc-l3"><a href="#actiongroup">ActionGroup</a></li><li class="cf-toc-l3"><a href="#actionregistrylistener">ActionRegistryListener</a></li><li class="cf-toc-l3"><a href="#actionshortcut">ActionShortcut</a></li><li class="cf-toc-l3"><a href="#animatedpnginput">AnimatedPngInput</a></li><li class="cf-toc-l3"><a href="#animatedpngresult">AnimatedPngResult</a></li><li class="cf-toc-l3"><a href="#animatedwebpresult">AnimatedWebpResult</a></li><li class="cf-toc-l3"><a href="#applicationmenu">ApplicationMenu</a></li><li class="cf-toc-l3"><a href="#applicationmenuitem">ApplicationMenuItem</a></li><li class="cf-toc-l3"><a href="#applyunpackedprojectresult">ApplyUnpackedProjectResult</a></li><li class="cf-toc-l3"><a href="#buildpackrequestresult">BuildPackRequestResult</a></li><li class="cf-toc-l3"><a href="#canvaspayload">CanvasPayload</a></li><li class="cf-toc-l3"><a href="#editoragentassetref">EditorAgentAssetRef</a></li><li class="cf-toc-l3"><a href="#editoragenterrorcode">EditorAgentErrorCode</a></li><li class="cf-toc-l3"><a href="#editoragenthost">EditorAgentHost</a></li><li class="cf-toc-l3"><a href="#editoragenthostsnapshot">EditorAgentHostSnapshot</a></li><li class="cf-toc-l3"><a href="#editoragentoperation">EditorAgentOperation</a></li><li class="cf-toc-l3"><a href="#editoragentproposal">EditorAgentProposal</a></li><li class="cf-toc-l3"><a href="#editoragentrequest">EditorAgentRequest</a></li><li class="cf-toc-l3"><a href="#editoragentresponse">EditorAgentResponse</a></li><li class="cf-toc-l3"><a href="#editoragentscope">EditorAgentScope</a></li><li class="cf-toc-l3"><a href="#editoragentsessionticket">EditorAgentSessionTicket</a></li><li class="cf-toc-l3"><a href="#editoragenttrustedcall">EditorAgentTrustedCall</a></li><li class="cf-toc-l3"><a href="#editorbuiltinpluginoptions">EditorBuiltinPluginOptions</a></li><li class="cf-toc-l2"><a href="#为什么需要">为什么需要</a></li><li class="cf-toc-l3"><a href="#editorcontextvalue">EditorContextValue</a></li><li class="cf-toc-l3"><a href="#editordiagnostic">EditorDiagnostic</a></li><li class="cf-toc-l3"><a href="#editordiagnosticcategory">EditorDiagnosticCategory</a></li><li class="cf-toc-l3"><a href="#editorsessionproviderprops">EditorSessionProviderProps</a></li><li class="cf-toc-l3"><a href="#editorsessionstatus">EditorSessionStatus</a></li><li class="cf-toc-l3"><a href="#editorsessionvalue">EditorSessionValue</a></li><li class="cf-toc-l3"><a href="#editorworkspaceprops">EditorWorkspaceProps</a></li><li class="cf-toc-l3"><a href="#exportbackgroundchoice">ExportBackgroundChoice</a></li><li class="cf-toc-l3"><a href="#exportdocumentbackground">ExportDocumentBackground</a></li><li class="cf-toc-l3"><a href="#exportdocumentinput">ExportDocumentInput</a></li><li class="cf-toc-l3"><a href="#exportdocumentresult">ExportDocumentResult</a></li><li class="cf-toc-l3"><a href="#exportformat">ExportFormat</a></li><li class="cf-toc-l3"><a href="#exportoptions">ExportOptions</a></li><li class="cf-toc-l3"><a href="#exportquality">ExportQuality</a></li><li class="cf-toc-l3"><a href="#fontdefinition">FontDefinition</a></li><li class="cf-toc-l3"><a href="#fontloaderoptions">FontLoaderOptions</a></li><li class="cf-toc-l3"><a href="#fontprovider">FontProvider</a></li><li class="cf-toc-l3"><a href="#fontscript">FontScript</a></li><li class="cf-toc-l3"><a href="#layeractionsmenuconfig">LayerActionsMenuConfig</a></li><li class="cf-toc-l2"><a href="#为什么需要它">为什么需要它</a></li><li class="cf-toc-l3"><a href="#layeractionsmenucontext">LayerActionsMenuContext</a></li><li class="cf-toc-l3"><a href="#layerentryfailure">LayerEntryFailure</a></li><li class="cf-toc-l3"><a href="#layerentrygate">LayerEntryGate</a></li><li class="cf-toc-l3"><a href="#layoutstorage">LayoutStorage</a></li><li class="cf-toc-l3"><a href="#menuactionitem">MenuActionItem</a></li><li class="cf-toc-l3"><a href="#menubarprops">MenuBarProps</a></li><li class="cf-toc-l3"><a href="#menuseparatoritem">MenuSeparatorItem</a></li><li class="cf-toc-l3"><a href="#paneldefinition">PanelDefinition</a></li><li class="cf-toc-l3"><a href="#panelprops">PanelProps</a></li><li class="cf-toc-l3"><a href="#projectextras">ProjectExtras</a></li><li class="cf-toc-l3"><a href="#reacteditorplugin">ReactEditorPlugin</a></li><li class="cf-toc-l3"><a href="#reactpluginsetupcontext">ReactPluginSetupContext</a></li><li class="cf-toc-l3"><a href="#shortcutevent">ShortcutEvent</a></li><li class="cf-toc-l3"><a href="#shortcutplatform">ShortcutPlatform</a></li><li class="cf-toc-l3"><a href="#tooliconprops">ToolIconProps</a></li><li class="cf-toc-l3"><a href="#tooloptionsprops">ToolOptionsProps</a></li><li class="cf-toc-l3"><a href="#toolpresentationdefinition">ToolPresentationDefinition</a></li><li class="cf-toc-l3"><a href="#workspacelayout">WorkspaceLayout</a></li><li class="cf-toc-l3"><a href="#workspacelayoutcontroller">WorkspaceLayoutController</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.2-alpha/assets/site.js?v=0.4.2-alpha" defer></script>
+</body></html>

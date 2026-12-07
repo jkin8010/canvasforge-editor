@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>渲染一致性 · CanvasForge Editor</title>
+<meta name="description" content="渲染一致性 状态：基础设施已就位；跨引擎逐像素一致性 尚未达成 ，路径已明确 事实来源： src/core/render/render-request.ts 、 tests/mcp/render-parity.test.ts 、 render.rs 1. 三处不一致的来源 只要预览与导出走 两条独立光栅化路径 ，就一定" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.2-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.2-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.2-alpha/assets/site.css?v=0.4.2-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.2-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.2-alpha/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.2-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.2-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.2-alpha/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity/">架构设计</a><i>/</i><span>渲染一致性</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity.md" data-cf-copy-md-title="渲染一致性"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="渲染一致性">渲染一致性<a class="cf-anchor" href="#渲染一致性" aria-hidden="true" tabindex="-1">#</a></h1>
+<ul>
+<li>状态：基础设施已就位；跨引擎逐像素一致性<strong>尚未达成</strong>，路径已明确</li>
+<li>事实来源：<code>src/core/render/render-request.ts</code>、<code>tests/mcp/render-parity.test.ts</code>、<code>render.rs</code></li>
+</ul>
+<h2 id="1-三处不一致的来源">1. 三处不一致的来源<a class="cf-anchor" href="#1-三处不一致的来源" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>只要预览与导出走<strong>两条独立光栅化路径</strong>，就一定会不一致。具体分三层：</p>
+<div class="cf-table"><table><thead><tr><th>层</th><th>预览（浏览器）</th><th>导出（Rust）</th></tr></thead><tbody><tr><td>字体</td><td>网络字体（font.im），版本随 CDN 变</td><td>调用方提供的 TTF/OTF</td></tr><tr><td>光栅化器</td><td>Skia（Canvas 2D）</td><td><code>ab_glyph</code> + 自写超采样</td></tr><tr><td>抗锯齿</td><td>Skia 的覆盖/亚像素规则</td><td>4x4 超采样（形状）、coverage 累加（文字）</td></tr></tbody></table></div>
+<p>三层叠加，<strong>文本不可能逐像素一致</strong>；形状在边缘灰阶上也会有单像素级差异。</p>
+<p>任何声称&quot;跨引擎零差异&quot;的说法都不成立——除非只有一条渲染路径。</p>
+<h2 id="2-已经保证的部分">2. 已经保证的部分<a class="cf-anchor" href="#2-已经保证的部分" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="21-同一-rust-路径内部零差异">2.1 同一 Rust 路径内部：零差异<a class="cf-anchor" href="#21-同一-rust-路径内部零差异" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>同一份文档 → 同一份请求 → 两次渲染字节完全相同。有用例锁住： <code>tests/mcp/render-parity.test.ts</code> 的 <code>produces byte-identical PNGs for the same request</code>。</p>
+<h3 id="22-请求构造只有一份实现">2.2 请求构造只有一份实现<a class="cf-anchor" href="#22-请求构造只有一份实现" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><code>src/core/render/render-request.ts</code> 是唯一实现，客户端 processor 与 MCP 工具都调用它。 之前 MCP 里有一份副本，两份一旦分叉就会出现「MCP 少画一层」这类只有出图才发现的问题—— 这类 bug 的代价远高于共享带来的耦合。</p>
+<h2 id="3-达成预览与导出一致的可行路径">3. 达成&quot;预览与导出一致&quot;的可行路径<a class="cf-anchor" href="#3-达成预览与导出一致的可行路径" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="31-已落地的能力">3.1 已落地的能力<a class="cf-anchor" href="#31-已落地的能力" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>客户端 <code>ImageProcessor.renderDocument()</code>（M11）：浏览器侧可以调用<strong>同一个</strong> Rust 渲染器出图；</li>
+<li>MCP <code>editor_export_png</code> 走同一函数。</li>
+</ul>
+<p>两者已是同一条路径。</p>
+<h3 id="32-推荐方案导出预览用-rust-渲染">3.2 推荐方案：导出预览用 Rust 渲染<a class="cf-anchor" href="#32-推荐方案导出预览用-rust-渲染" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>不动交互渲染，只在<strong>导出前</strong>显示一张 Rust 渲染的预览：</p>
+<ol>
+<li>用户点「导出」前，先出 Rust 预览图；</li>
+<li>用户在预览上确认（这就是成品的样子）；</li>
+<li>确认后导出——导出结果与刚才的预览<strong>逐像素一致</strong>（同一路径）。</li>
+</ol>
+<p>代价：多一次渲染等待（百毫秒级）。收益：用户不会再遇到「导出来和看到的不一样」。</p>
+<h3 id="33-备选方案预览也走-rust">3.3 备选方案：预览也走 Rust<a class="cf-anchor" href="#33-备选方案预览也走-rust" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>把交互预览改成 Rust 位图，Leafer 只保留交互层（选择框、控制点）。</p>
+<ul>
+<li>优点：全链路零差异；</li>
+<li>代价：拖动/缩放时每次都要过 wasm，实时性明显下降；</li>
+<li>结论：除非产品接受交互卡顿，否则不推荐。</li>
+</ul>
+<h3 id="34-不采用的方案">3.4 不采用的方案<a class="cf-anchor" href="#34-不采用的方案" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li><strong>MCP 端引入 headless 浏览器跑 Leafer</strong>：部署重、启动慢、内存高，为了对齐而引入更大的不确定性；</li>
+<li><strong>让 Rust 模仿 Skia 的 AA</strong>：逆向工程成本高且随浏览器版本漂移，本质是追不上的。</li>
+</ul>
+<h2 id="4-字体一致性前提">4. 字体一致性（前提）<a class="cf-anchor" href="#4-字体一致性前提" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>即使渲染器统一，字体不同也会不一致。要求：</p>
+<ol>
+<li>客户端与 MCP <strong>用同一批字体文件的同一版本</strong>；</li>
+<li>客户端不用 CDN 实时版本（CDN 更新会导致历史文档重新渲染时字形变化）；</li>
+<li>字体文件进仓库或版本化对象存储，带 checksum。</li>
+</ol>
+<p>当前状态：客户端用 font.im 网络字体，MCP 用调用方提供的 TTF——<strong>尚未统一</strong>，这是 3.2 方案落地前必须补的最后一块。</p>
+<h2 id="5-验收口径">5. 验收口径<a class="cf-anchor" href="#5-验收口径" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-table"><table><thead><tr><th>项</th><th>口径</th></tr></thead><tbody><tr><td>同一路径确定性</td><td>字节相等（已有用例）</td></tr><tr><td>导出预览 vs 导出结果</td><td>字节相等（3.2 落地后加用例）</td></tr><tr><td>客户端预览 vs 导出</td><td><strong>不做逐像素承诺</strong>；允许形状边缘与文字有可见差异，需在 UI 说明</td></tr></tbody></table></div></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.2-alpha/architecture/png-compatibility-matrix/"><small>上一页</small><span>PNG 兼容矩阵</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-image-processor-architecture/"><small>下一页</small><span>Rust/WASM Image Processor 正式架构</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.2-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#渲染一致性">渲染一致性</a></li><li class="cf-toc-l2"><a href="#1-三处不一致的来源">1. 三处不一致的来源</a></li><li class="cf-toc-l2"><a href="#2-已经保证的部分">2. 已经保证的部分</a></li><li class="cf-toc-l3"><a href="#21-同一-rust-路径内部零差异">2.1 同一 Rust 路径内部：零差异</a></li><li class="cf-toc-l3"><a href="#22-请求构造只有一份实现">2.2 请求构造只有一份实现</a></li><li class="cf-toc-l2"><a href="#3-达成预览与导出一致的可行路径">3. 达成&quot;预览与导出一致&quot;的可行路径</a></li><li class="cf-toc-l3"><a href="#31-已落地的能力">3.1 已落地的能力</a></li><li class="cf-toc-l3"><a href="#32-推荐方案导出预览用-rust-渲染">3.2 推荐方案：导出预览用 Rust 渲染</a></li><li class="cf-toc-l3"><a href="#33-备选方案预览也走-rust">3.3 备选方案：预览也走 Rust</a></li><li class="cf-toc-l3"><a href="#34-不采用的方案">3.4 不采用的方案</a></li><li class="cf-toc-l2"><a href="#4-字体一致性前提">4. 字体一致性（前提）</a></li><li class="cf-toc-l2"><a href="#5-验收口径">5. 验收口径</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.2-alpha/assets/site.js?v=0.4.2-alpha" defer></script>
+</body></html>

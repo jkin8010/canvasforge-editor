@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CanvasForge Editor 路线图 · CanvasForge Editor</title>
+<meta name="description" content="CanvasForge Editor 路线图 状态：生效中 最后验证：2026-12-07（0.4.2-alpha 发布） 事实来源： CHANGELOG.md 、 docs/04-editor-architecture/* 的「尚未实现」清单、 tests/ 中的可执行用例 本文件只记录 版本级意图 。单篇文档的状态" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.2-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.2-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.2-alpha/assets/site.css?v=0.4.2-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.2-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.2-alpha/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.2-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.2-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.2-alpha/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">项目文档</a><i>/</i><span>路线图</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.2-alpha/reference/roadmap.md" data-cf-copy-md-title="CanvasForge Editor 路线图"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="canvasforge-editor-路线图">CanvasForge Editor 路线图<a class="cf-anchor" href="#canvasforge-editor-路线图" aria-hidden="true" tabindex="-1">#</a></h1>
+<p>状态：生效中 最后验证：2026-12-07（0.4.2-alpha 发布） 事实来源：<code>CHANGELOG.md</code>、<code>docs/04-editor-architecture/*</code> 的「尚未实现」清单、<code>tests/</code> 中的可执行用例</p>
+<p>本文件只记录<strong>版本级意图</strong>。单篇文档的状态表（如 <code>docs/04-editor-architecture/README.md</code>）才是能力级别的 事实来源；两者冲突时以代码与测试为准，并回改本文件。</p>
+<h2 id="010-alpha已发布2026-12-01">0.1.0-alpha（已发布，2026-12-01）<a class="cf-anchor" href="#010-alpha已发布2026-12-01" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Canonical Document、Engine Contract、Leafer 适配、CommandManager / Undo / Redo、React Workspace、 Mask 与 WASM 处理器、<code>.mopng</code> 容器、Agent Bridge v1、MCP 六个工具组（document / layer / asset / render / action / proposal，共 16 个工具，清单见 <code>docs/mcp.md</code>）、APNG / GIF / WebP 导出。 详见 <code>CHANGELOG.md</code>。</p>
+<h2 id="020-alpha已交付随-030-alpha-一并发布">0.2.0-alpha（已交付，随 0.3.0-alpha 一并发布）<a class="cf-anchor" href="#020-alpha已交付随-030-alpha-一并发布" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>主题：<strong>编辑历史从&quot;能撤销&quot;变成&quot;能看清、能跳转、能合并&quot;</strong>。</p>
+<div class="cf-table"><table><thead><tr><th>能力</th><th>状态</th><th>依据</th></tr></thead><tbody><tr><td>Command Merge：同键、同 kind/source、revision 连续、窗口内合并成一条 entry</td><td>已实现</td><td><code>src/core/history/history-manager.ts</code>、<code>tests/core/history/history-merge.test.ts</code></td></tr><tr><td>连续 Transform 手势自动合并（<code>transform:&lt;mode&gt;:&lt;layers&gt;</code>）</td><td>已实现</td><td><code>src/react/editor/editor-provider.tsx</code></td></tr><tr><td>History State 暴露完整时间线（含已撤销项 + <code>mergeCount</code>）</td><td>已实现</td><td><code>src/core/commands/types.ts</code></td></tr><tr><td>任意下标跳转：<code>jumpToHistory</code> / <code>CommandManager.jumpTo</code> / <code>TransactionManager.jumpTo</code></td><td>已实现</td><td><code>tests/core/history/history-jump.test.ts</code></td></tr><tr><td>History Panel（可点行、当前项 aria-current、已撤销项灰化、合并徽标）</td><td>已实现</td><td><code>src/react/plugins/builtin/history-panel.tsx</code>、<code>tests/react/history-panel.test.tsx</code></td></tr><tr><td>面板与空态中英双语</td><td>已实现</td><td><code>src/i18n/bundles/{en-US,zh-CN}.ts</code></td></tr></tbody></table></div>
+<p>合并窗口默认 <code>DEFAULT_HISTORY_MERGE_WINDOW_MS = 800</code>，可用 <code>HistoryManagerOptions { now, mergeWindowMs }</code> 覆盖 （测试用它把时间钉死，生产代码走默认值）。</p>
+<p>版本说明：0.2.0-alpha <strong>没有独立 tag，也没有单独上 npm</strong>。它在 0.3.0-alpha 发布时一并上线， npm 版本序列是 0.1.2-alpha → 0.3.0-alpha。原因见 <code>CHANGELOG.md</code> 里 0.2.0-alpha 标题下的说明—— 这批能力与 0.3.0 的菜单/动作注册表在同一批分支上，分开打 tag 会得到两个内容重叠的发行版。</p>
+<h2 id="030-alpha已发布2026-12-02">0.3.0-alpha（已发布，2026-12-02）<a class="cf-anchor" href="#030-alpha已发布2026-12-02" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>主题：<strong>动作只有一份定义——菜单、快捷键与宿主扩展都读同一张表</strong>。</p>
+<div class="cf-table"><table><thead><tr><th>能力</th><th>状态</th><th>依据</th></tr></thead><tbody><tr><td><code>ActionDescriptor</code> 契约：id / labelKey / group / shortcut / 禁用理由 / 选中态 / run</td><td>已实现</td><td><code>src/react/actions/types.ts</code></td></tr><tr><td><code>ActionRegistry</code>：注册即校验、重复 ID 原子失败、订阅与分组查询</td><td>已实现</td><td><code>src/react/actions/registry.ts</code>、<code>tests/react/action-registry.test.ts</code></td></tr><tr><td>17 个内置动作（Undo/Redo、选择、裁切、变形、贴图、背景预览）</td><td>已实现</td><td><code>src/react/actions/builtin.ts</code></td></tr><tr><td>Application Menu：Edit / Select / Image / Layer / View 五个菜单</td><td>已实现</td><td><code>src/react/workspace/menu-bar.tsx</code>、<code>tests/react/menu-bar.test.tsx</code></td></tr><tr><td>WAI-ARIA menubar 键盘模型：左右切菜单、上下循环、Home/End、Esc 回焦</td><td>已实现</td><td><code>tests/react/menu-bar.test.tsx</code></td></tr><tr><td>快捷键展示（mac <code>⇧⌘Z</code> / 其他平台 <code>Ctrl+Shift+Z</code>）</td><td>已实现</td><td><code>src/react/actions/shortcut.ts</code></td></tr><tr><td>快捷键分发：菜单栏接住无人认领的组合（无修饰键亦可、<code>⌥</code> 改写字符时按物理键位、<code>aria-keyshortcuts</code>）</td><td>已实现</td><td><code>src/react/workspace/menu-bar.tsx</code>、<code>tests/react/shortcut.test.ts</code></td></tr><tr><td>入口门禁：变形/贴图入口共用 <code>layer-entry.ts</code>，失败理由逐条具名</td><td>已实现</td><td><code>src/react/actions/layer-entry.ts</code>、<code>tests/react/layer-entry.test.ts</code></td></tr><tr><td>参数栏入口提示：两侧独立、失败后自动清空</td><td>已实现</td><td><code>src/react/workspace/context-options-bar.tsx</code></td></tr><tr><td>Host 覆盖：<code>showMenuBar</code> 隐藏菜单、<code>actionRegistry</code> 换表</td><td>已实现</td><td><code>src/react/workspace/workspace-shell.tsx</code></td></tr></tbody></table></div>
+<p>刻意不做：<strong>File 菜单</strong>。文档生命周期（新建/打开/保存/导出）属于 Host，编辑器只提供动作与面板， 不替宿主编排流程——这与 <code>automation-boundary.md</code> 的职责划分一致。</p>
+<p>已知遗留（不在本版范围，已排进 0.4）：图层右键菜单仍是独立实现，未接 <code>ActionRegistry</code>； Command Palette 未做。（键位表派生已在 0.4.0-alpha 交付，见下方 0.4 第 2 项。）</p>
+<h2 id="031-alpha已发布2026-12-02">0.3.1-alpha（已发布，2026-12-02）<a class="cf-anchor" href="#031-alpha已发布2026-12-02" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>主题：<strong>模块整理</strong>。不新增能力，修的是模块边界与既有缺陷。</p>
+<div class="cf-table"><table><thead><tr><th>项</th><th>结果</th><th>依据</th></tr></thead><tbody><tr><td>迁移期再导出壳</td><td>已删除，调用方直指 <code>src/core/layers/*</code></td><td><code>src/react/clipping/</code>、<code>src/react/selection/</code></td></tr><tr><td>裁剪链解析</td><td>O(N²)→O(N)（父级顺序缓存 + id→下标 Map）</td><td><code>src/core/layers/clipping.ts</code> <code>createSiblingLookup</code></td></tr><tr><td>蒙版父链环保护</td><td>按查找键去重，悬空 <code>parentId</code> 保持旧语义</td><td><code>src/core/layers/mask-projection.ts</code></td></tr><tr><td>playground</td><td>纳入 <code>tsc</code>（<code>tsconfig.json</code> include），修基线判定与脏标记</td><td><code>playground/main.tsx</code></td></tr><tr><td>分层守卫</td><td><code>tests/meta/layering.test.ts</code> 禁止 core/engine/processor 反向依赖</td><td><code>tests/meta/layering.test.ts</code></td></tr></tbody></table></div>
+<h2 id="040-alpha已发布2026-12-02">0.4.0-alpha（已发布，2026-12-02）<a class="cf-anchor" href="#040-alpha已发布2026-12-02" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>本轮只交付第 2 项（键位表派生），其余仍未做——它们都在等交互或产品决策，不是缺代码：</p>
+<div class="cf-table"><table><thead><tr><th>项</th><th>结果</th><th>依据</th></tr></thead><tbody><tr><td>键位表派生</td><td>已实现：两处手写键位表删除，撤销/重做/全选/反选/取消选择全部走 <code>ActionDescriptor.shortcut</code></td><td><code>src/react/actions/dispatch.ts</code>、<code>tests/react/shortcut-dispatch.test.ts</code></td></tr><tr><td>备用键位</td><td>已实现：<code>aliases</code> 只参与分发、不渲染（重做 = <code>⇧⌘Z</code> + <code>Ctrl+Y</code>）</td><td><code>src/react/actions/builtin.ts</code>、<code>tests/react/menu-bar.test.tsx</code></td></tr><tr><td>注册表同源</td><td>已实现：<code>getDefaultActionRegistry()</code> 即 <code>builtinActionRegistry</code>；注入时经 <code>EditorWorkspace</code> 同时喂给菜单与 provider</td><td><code>src/react/actions/default-registry.ts</code>、<code>src/react/workspace/editor-workspace.tsx</code></td></tr><tr><td>门禁即查找</td><td>已实现：<code>findShortcutAction(..., isEnabled)</code> 跳过禁用候选，禁用不遮住可用</td><td><code>tests/react/editor-provider-shortcuts.test.tsx</code></td></tr></tbody></table></div>
+<p>以下按文档既有缺口排序，不改变已冻结契约：</p>
+<ol>
+<li><strong>Command Palette</strong>：动作已由同一份 registry 驱动，缺唤起入口、模糊搜索与最近使用排序。</li>
+<li><strong>键位表派生</strong>（<strong>已实现</strong>）：<code>editor-provider.tsx</code> 的两处手写键位表已删除，撤销/重做/全选/反选/取消选择  全部走 <code>ActionDescriptor.shortcut</code>（重做另有只参与分发的 <code>Ctrl+Y</code> 别名），两个分发器共用  <code>getDefaultActionRegistry()</code> 与 <code>findShortcutAction</code>。<code>Delete</code> / <code>Backspace</code> 与 resize-mode 切换留在 provider：  前者依赖文本焦点与套索草稿状态，后者切的是引擎模式，都不是菜单项。</li>
+<li><strong>Context Menu 归并</strong>：图层右键菜单改用 <code>ActionRegistry</code>，与菜单栏共用门禁与禁用理由。</li>
+<li><strong>Mask / 贴图的独立 HistoryScope</strong>：Mask 精修参数草稿已有子栈（<code>masks-panel.tsx</code>），  还要接像素编辑、贴图会话与 <code>EditorProvider</code> 的子 History 路由。</li>
+<li><strong>Typing / Brush Stroke 的手势合并</strong>：Transform 已按合并键自动合并，文本输入与画笔仍是一笔一条 entry。</li>
+<li><strong>持久化与 Asset 插件</strong>（产品级 Persistence / Asset Service）。</li>
+<li><strong>Panel 自由拖拽与 Floating</strong>、Mobile/Tablet Layout。</li>
+<li><strong>导出前 Rust 预览</strong>（render-parity 方案 3.2）。</li>
+</ol>
+<h2 id="待澄清未排期">待澄清（未排期）<a class="cf-anchor" href="#待澄清未排期" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><del><code>apng-animation-editor.md</code> 标为「目标规范」</del>：已在 0.3.0 对齐为「已实现」，并在文中标出仍属计划的 pivot sidecar 与局部帧优化。</li>
+<li>MCP 侧 <code>editor_export_apng</code> 与形状/文本图层渲染：<code>docs/mcp.md</code>「尚未提供」。</li>
+<li><code>local-warp-and-agent-edit.md</code> 的 WARP-04（AI 候选 + Mask 限定 E2E）与 Rust 侧 <code>edgeMode: transparent</code>。</li>
+<li>文档仍列为缺口、但尚未进版本计划：完整 Crop / Mosaic / 滤镜流程（<code>react-workspace.md</code>）、 文档级导出与异步任务一致性（<code>overview.md</code>）、Mask 叠加/强度与正式 Rust 文件输出闭环。 这些是产品流程，需要先定交互再做，不进 0.4。</li>
+</ul></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/"><small>上一页</small><span>更新日志</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.2-alpha/reference/contributing/"><small>下一页</small><span>贡献指南</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.2-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#canvasforge-editor-路线图">CanvasForge Editor 路线图</a></li><li class="cf-toc-l2"><a href="#010-alpha已发布2026-12-01">0.1.0-alpha（已发布，2026-12-01）</a></li><li class="cf-toc-l2"><a href="#020-alpha已交付随-030-alpha-一并发布">0.2.0-alpha（已交付，随 0.3.0-alpha 一并发布）</a></li><li class="cf-toc-l2"><a href="#030-alpha已发布2026-12-02">0.3.0-alpha（已发布，2026-12-02）</a></li><li class="cf-toc-l2"><a href="#031-alpha已发布2026-12-02">0.3.1-alpha（已发布，2026-12-02）</a></li><li class="cf-toc-l2"><a href="#040-alpha已发布2026-12-02">0.4.0-alpha（已发布，2026-12-02）</a></li><li class="cf-toc-l2"><a href="#待澄清未排期">待澄清（未排期）</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.2-alpha/assets/site.js?v=0.4.2-alpha" defer></script>
+</body></html>

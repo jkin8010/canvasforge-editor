@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>React 工作区 · CanvasForge Editor</title>
+<meta name="description" content="React 工作区 @jkin8010/canvasforge-editor/react 提供一个装好的编辑器外壳。默认你会得到菜单栏、工具栏、画布、右侧双栏面板、历史与导出控件——不用一行布局代码。 说明 别忘记样式： import &amp;#39;@jkin8010/canvasforge-editor/react/st" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.2-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.2-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.2-alpha/assets/site.css?v=0.4.2-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.2-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.2-alpha/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.2-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.2-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.2-alpha/">首页</a>
+<details class="cf-nav-group" open>
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/concepts/">核心概念</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace/">使用指南</a><i>/</i><span>React 工作区</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace.md" data-cf-copy-md-title="React 工作区"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="react-工作区">React 工作区<a class="cf-anchor" href="#react-工作区" aria-hidden="true" tabindex="-1">#</a></h1>
+<p><code>@jkin8010/canvasforge-editor/react</code> 提供一个装好的编辑器外壳。默认你会得到菜单栏、工具栏、画布、右侧双栏面板、历史与导出控件——不用一行布局代码。</p>
+<div class="cf-alert cf-alert-note"><p class="cf-alert-title">说明</p><p>别忘记样式：<code>import &#39;@jkin8010/canvasforge-editor/react/styles.css&#39;</code>。没有它面板会堆在画布下面。</p></div>
+<h2 id="editorworkspace">EditorWorkspace<a class="cf-anchor" href="#editorworkspace" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">tsx</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-tsx">&lt;EditorWorkspace
+  engineFactory={engineFactory}
+  document={doc}
+  plugins={plugins}
+  builtinPluginOptions={{ layersMenu: myLayersMenu }}
+  showMenuBar
+  showExportControls
+  theme=&quot;dark&quot;
+  layoutStorage={storage}
+  actionRegistry={registry}
+  onActionError={(error, actionId) =&gt; report(error, actionId)}
+  onDiagnostic={(d) =&gt; log(d.code, d.message)}
+/&gt;</code></pre></div>
+<div class="cf-table"><table><thead><tr><th>prop</th><th>类型</th><th>说明</th></tr></thead><tbody><tr><td><code>engineFactory</code></td><td><code>EngineFactory</code></td><td>必填。<strong>必须保持引用稳定</strong>，否则画布反复重建</td></tr><tr><td><code>document</code></td><td><code>EditorDocument</code></td><td>初始文档</td></tr><tr><td><code>plugins</code></td><td><code>readonly ReactEditorPlugin[]</code></td><td>追加插件；内置 12 个插件始终存在，见下文</td></tr><tr><td><code>builtinPluginOptions</code></td><td><code>EditorBuiltinPluginOptions</code></td><td>目前只有 <code>layersMenu</code>（图层菜单配置）</td></tr><tr><td><code>showMenuBar</code> / <code>showExportControls</code></td><td><code>boolean</code></td><td>关掉即隐藏对应区域</td></tr><tr><td><code>actionRegistry</code></td><td><code>ActionRegistry</code></td><td>复用外层注册表；不传则内部新建</td></tr><tr><td><code>layoutStorage</code></td><td><code>LayoutStorage</code></td><td>面板布局持久化，见下文</td></tr><tr><td><code>theme</code></td><td><code>&#39;dark&#39; | &#39;light&#39;</code></td><td>顶层主题令牌</td></tr><tr><td><code>onDiagnostic</code></td><td><code>(d: EditorDiagnostic) =&gt; void</code></td><td>引擎/插件诊断出口</td></tr><tr><td><code>documents</code> / <code>activeDocumentId</code></td><td><code>readonly EditorDocument[]</code> / <code>string</code></td><td>多文档模式</td></tr><tr><td><code>className</code></td><td><code>string</code></td><td>挂到根节点</td></tr></tbody></table></div>
+<h2 id="内置插件">内置插件<a class="cf-anchor" href="#内置插件" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>默认注册 12 个，id 常量可直接用于判断或覆盖：</p>
+<div class="cf-table"><table><thead><tr><th>插件</th><th>工厂</th><th>id 常量</th></tr></thead><tbody><tr><td>移动</td><td><code>createMoveToolPlugin</code></td><td><code>MOVE_TOOL_PLUGIN_ID</code></td></tr><tr><td>指针</td><td><code>createPointerToolPlugin</code></td><td><code>POINTER_TOOL_PLUGIN_ID</code></td></tr><tr><td>填充</td><td><code>createFillToolPlugin</code></td><td><code>FILL_TOOL_PLUGIN_ID</code></td></tr><tr><td>钢笔</td><td><code>createPenToolPlugin</code></td><td><code>PEN_TOOL_PLUGIN_ID</code></td></tr><tr><td>魔棒</td><td><code>createMagicBrushToolPlugin</code></td><td><code>MAGIC_BRUSH_TOOL_ID</code> / <code>EDGE_REFINE_TOOL_ID</code></td></tr><tr><td>掩码笔刷</td><td><code>createMaskBrushToolPlugin</code></td><td><code>MASK_BRUSH_TOOL_PLUGIN_ID</code></td></tr><tr><td>选择</td><td><code>createSelectionToolPlugin</code></td><td><code>SELECTION_TOOL_PLUGIN_ID</code></td></tr><tr><td>形状工具</td><td><code>createShapeToolsPlugin</code></td><td>—</td></tr><tr><td>图层面板</td><td><code>createLayersPanelPlugin({ menu })</code></td><td><code>LAYERS_PANEL_PLUGIN_ID</code></td></tr><tr><td>属性面板</td><td><code>createPropertiesPanelPlugin</code></td><td><code>PROPERTIES_PANEL_PLUGIN_ID</code></td></tr><tr><td>图像元数据</td><td><code>createImageMetadataPanelPlugin</code></td><td><code>IMAGE_METADATA_PANEL_ID</code> 风格常量见 API 参考</td></tr><tr><td>APNG 面板</td><td><code>createApngPanelPlugin</code></td><td><code>APNG_PANEL_PLUGIN_ID</code></td></tr></tbody></table></div>
+<div class="cf-alert cf-alert-warning"><p class="cf-alert-title">注意</p><p><code>plugins</code> 是<strong>追加</strong>语义（<code>[...builtin, ...plugins]</code>），不能用来删除或替换内置插件。要改内置行为，改它的配置项（如 <code>builtinPluginOptions.layersMenu</code>），或在插件 setup 里注册同 id 的展示定义去覆盖。</p></div>
+<h2 id="写一个插件">写一个插件<a class="cf-anchor" href="#写一个插件" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import type { ReactEditorPlugin } from &#39;@jkin8010/canvasforge-editor/react&#39;
+
+export const myPanelPlugin: ReactEditorPlugin = {
+  id: &#39;my-panel&#39;,
+  version: &#39;1.0.0&#39;,
+  setup(ctx) {
+    const unregisterPanel = ctx.registerPanel({
+      id: &#39;my-panel&#39;,
+      title: &#39;我的面板&#39;,
+      component: MyPanel,
+      defaultDock: &#39;right-bottom&#39;,
+      order: 10,
+    })
+    const unregisterTool = ctx.registerToolPresentation({
+      toolId: &#39;my-tool&#39;,
+      label: &#39;我的工具&#39;,
+      icon: MyIcon,
+    })
+    return () =&gt; { unregisterTool(); unregisterPanel() }
+  },
+}</code></pre></div>
+<p><code>setup</code> 返回的函数在插件清理时调用。注册函数各自返回反注册器，<strong>两条路径都要接</strong>：热更新时只断开一半比完全不注册更难查。</p>
+<p><code>ReactPluginSetupContext</code> 三件事：<code>registerToolPresentation</code>、<code>registerPanel</code>、<code>registerObjectSelectionProvider</code>（对象级选择来源，用于&quot;点画布上的元素&quot;这类交互）。</p>
+<h2 id="布局持久化">布局持久化<a class="cf-anchor" href="#布局持久化" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import { createDefaultWorkspaceLayout, createBrowserLayoutStorage } from &#39;@jkin8010/canvasforge-editor/react&#39;
+
+const storage = createBrowserLayoutStorage(window.localStorage)
+const fallback = createDefaultWorkspaceLayout()</code></pre></div>
+<p><code>WorkspaceLayout</code> 记录右侧栏宽度、折叠状态、上下两个面板槽位与隐藏面板列表。<code>LayoutStorage</code> 只有 <code>load(key)</code> / <code>save(key, layout)</code> 两个方法，可以同步也可以返回 Promise——<code>MemoryLayoutStorage</code> 适合测试与无 localStorage 的环境。</p>
+<div class="cf-alert cf-alert-tip"><p class="cf-alert-title">提示</p><p><code>localStorage</code> 在隐私模式、iframe 沙箱里会直接抛 <code>SecurityError</code>。工作区内部用 <code>resolveLocalStorage()</code> 探测并降级为内存存储；自己装配时也别假设它一定可用。</p></div>
+<h2 id="会话与底层-provider">会话与底层 Provider<a class="cf-anchor" href="#会话与底层-provider" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>EditorWorkspace</code> 内部由 <code>EditorSessionProvider</code> 管引擎生命周期，你的组件可以用 <code>useEditorSession()</code> 读：</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const { status, setMountElement, retry } = useEditorSession()</code></pre></div>
+<div class="cf-table"><table><thead><tr><th>status</th><th>含意</th><th>正确反应</th></tr></thead><tbody><tr><td>就绪</td><td>引擎已挂载、文档已下发</td><td>正常渲染</td></tr><tr><td>挂载失败</td><td>容器或引擎初始化失败</td><td>提供 <code>retry()</code> 按钮，别自动无限重试</td></tr><tr><td>降级</td><td>引擎缺能力</td><td>隐藏对应工具入口</td></tr></tbody></table></div>
+<p>要更细的控制（processor、初始选择、键盘作用域、AI Provider、补丁回传）用 <code>EditorProvider</code>：</p>
+<div class="cf-code"><span class="cf-code-lang">tsx</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-tsx">&lt;EditorProvider
+  engineFactory={engineFactory}
+  document={doc}
+  processor={processor}
+  initialSelection={[]}
+  keyboardScopeId=&quot;workspace&quot;
+  jobScopeId=&quot;jobs&quot;
+  onDocumentChange={(next) =&gt; setDoc(next)}
+  onApplyPatchesReady={(apply) =&gt; { store.bind(apply) }}
+  onActionError={(error, actionId) =&gt; report(error, actionId)}
+&gt;
+  &lt;EditorWorkspace engineFactory={engineFactory} document={doc} /&gt;
+&lt;/EditorProvider&gt;</code></pre></div>
+<h2 id="动作注册表">动作注册表<a class="cf-anchor" href="#动作注册表" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">import { ActionRegistry } from &#39;@jkin8010/canvasforge-editor/react&#39;
+
+const registry = new ActionRegistry()
+registry.registerAll(myActions)   // 重复 id 会抛 &#39;Action &quot;x&quot; is already registered&#39;</code></pre></div>
+<p><code>revision</code> getter 用于订阅变更。把同一个 registry 同时交给 <code>EditorWorkspace</code> 的菜单与自定义快捷键，才不会出现&quot;菜单能点、快捷键不响应&quot;。</p>
+<h2 id="诊断怎么读">诊断怎么读<a class="cf-anchor" href="#诊断怎么读" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><code>EditorDiagnostic</code> = <code>{ category, code, message, cause? }</code>。<code>code</code> 稳定、<code>message</code> 可能随版本改写，日志与埋点用 <code>code</code>。<code>cause</code> 保留原始错误链，别在上报前把它拍平。</p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.2-alpha/guide/concepts/"><small>上一页</small><span>核心概念</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.2-alpha/guide/core-model/"><small>下一页</small><span>核心模型：文档、补丁、命令</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.2-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#react-工作区">React 工作区</a></li><li class="cf-toc-l2"><a href="#editorworkspace">EditorWorkspace</a></li><li class="cf-toc-l2"><a href="#内置插件">内置插件</a></li><li class="cf-toc-l2"><a href="#写一个插件">写一个插件</a></li><li class="cf-toc-l2"><a href="#布局持久化">布局持久化</a></li><li class="cf-toc-l2"><a href="#会话与底层-provider">会话与底层 Provider</a></li><li class="cf-toc-l2"><a href="#动作注册表">动作注册表</a></li><li class="cf-toc-l2"><a href="#诊断怎么读">诊断怎么读</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.2-alpha/assets/site.js?v=0.4.2-alpha" defer></script>
+</body></html>

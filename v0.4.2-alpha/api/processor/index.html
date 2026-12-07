@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>图像处理器 · CanvasForge Editor</title>
+<meta name="description" content="图像处理器 Rust WASM 图像处理器客户端、栅格化输入与错误分类。 导入路径： @jkin8010/canvasforge-editor/processor 源码入口： src/processor/index.ts 导出符号：151 个，来自 21 个模块 本页由 pnpm docs:api 从类型声明实时抽取，" />
+<link rel="icon" type="image/png" href="/canvasforge-editor/v0.4.2-alpha/assets/favicon.png" />
+<link rel="apple-touch-icon" href="/canvasforge-editor/v0.4.2-alpha/assets/apple-touch-icon.png" />
+<link rel="stylesheet" href="/canvasforge-editor/v0.4.2-alpha/assets/site.css?v=0.4.2-alpha" />
+<link rel="alternate" type="text/markdown" href="/canvasforge-editor/v0.4.2-alpha/api/processor.md" title="Markdown 原文" />
+<link rel="alternate" type="text/plain" href="/canvasforge-editor/v0.4.2-alpha/llms-full.txt" title="全文 Markdown" />
+<script>window.__CF__={base:"/canvasforge-editor/v0.4.2-alpha/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+</head>
+<body>
+<header class="cf-top">
+<button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
+<a class="cf-brand" href="/canvasforge-editor/v0.4.2-alpha/"><img class="cf-brand-mark" src="/canvasforge-editor/v0.4.2-alpha/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
+<span class="cf-top-spacer"></span>
+<button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
+<a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
+<a class="cf-top-link" href="https://github.com/jkin8010/canvasforge-editor" target="_blank" rel="noreferrer">GitHub</a>
+<button class="cf-theme" type="button" data-cf-theme aria-label="切换主题">◐</button>
+</header>
+<div class="cf-shell">
+<aside class="cf-side" data-cf-side><nav class="cf-nav"><a class="cf-nav-home" href="/canvasforge-editor/v0.4.2-alpha/">首页</a>
+<details class="cf-nav-group">
+<summary>使用指南</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/">使用指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/getting-started/">快速开始</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/concepts/">核心概念</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/react-workspace/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/core-model/">核心模型：文档、补丁、命令</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/engine/">渲染引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/export/">导出</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/extensions/">扩展：插件、动作、国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/guide/testing/">测试</a></li>
+</ul></details>
+<details class="cf-nav-group" open>
+<summary>API 参考</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/">总览</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/core/">核心模型</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine-leafer/">Leafer 引擎</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/engine/">渲染引擎契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/i18n/">国际化</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/main/">主入口</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/mcp/">MCP 服务端</a></li>
+<li><a class="is-active" href="/canvasforge-editor/v0.4.2-alpha/api/processor/">图像处理器</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/">React 插件</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/react/">React 工作区</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/api/testing/">测试工具</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/">架构设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/overview/">Editor 总体架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/document-model/">Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/command/">Command 与 History</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/plugin/">Plugin 机制</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/engine/">Engine Contract</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/react-workspace/">React Workspace</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/scoped-history/">分层 History 与编辑子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/automation-boundary/">自动化边界：MCP / 多模态 / 人</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/ai-plugin-architecture/">AI 插件与任务运行时</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/apng-animation-editor/">APNG 游戏动画编辑工作流</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/edge-refine-decontaminate/">Refine Edge → decontaminate-color：History/落点设计结论（EDGE-REFINE-02）</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/gap-handling-policy/">缺口处置策略与职责边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/hdr-pipeline-contract/">HDR 与位深管线契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/i18n-architecture/">Editor 国际化（i18n）架构与验收</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/image-composition-contract/">Mask、像素与导出契约</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/legacy-import/">旧文档导入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/local-warp-and-agent-edit/">局部网格变形与 Agent 图像编辑</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/png-compatibility-matrix/">PNG 兼容矩阵</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/render-parity/">渲染一致性</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-image-processor-architecture/">Rust/WASM Image Processor 正式架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/architecture/rust-wasm-reuse-architecture/">Rust/WASM 跨平台复用架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>交互设计</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/">交互设计</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/brush/">Brush 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/history/">History 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/selection/">Selection 交互</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/interaction/transform/">Transform 交互</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>信息架构</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/">信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/document/">Document 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/menu/">Menu 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/panel/">Panel 信息架构</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/information-architecture/workspace/">Workspace 信息架构</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>架构决策记录</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/">架构决策记录</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0006-history-transaction-model/">ADR 0006：History 以用户事务为单位，不按 Command 合并</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0007-scoped-edit-history/">ADR 0007：抠图和贴图编辑使用独立 History 子会话</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/adr/0008-rust-file-codecs/">ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现</a></li>
+</ul></details>
+<details class="cf-nav-group">
+<summary>项目文档</summary>
+<ul>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/">项目文档</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/mcp/">MCP 服务端</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/contributing/">贡献指南</a></li>
+<li><a href="/canvasforge-editor/v0.4.2-alpha/reference/security/">安全策略</a></li>
+</ul></details></nav></aside>
+<div class="cf-scrim" data-cf-scrim hidden></div>
+<main class="cf-main">
+<nav class="cf-crumbs"><a href="/canvasforge-editor/v0.4.2-alpha/api/processor/">API 参考</a><i>/</i><span>图像处理器</span></nav>
+<div class="cf-page-actions"><button class="cf-md-btn" type="button" data-cf-copy-md="/canvasforge-editor/v0.4.2-alpha/api/processor.md" data-cf-copy-md-title="图像处理器"><span class="cf-md-btn-label">复制 Markdown</span></button><a class="cf-md-link" href="/canvasforge-editor/v0.4.2-alpha/api/processor.md" target="_blank" rel="noreferrer">原文 .md</a></div>
+<article class="cf-article"><h1 id="图像处理器">图像处理器<a class="cf-anchor" href="#图像处理器" aria-hidden="true" tabindex="-1">#</a></h1>
+<blockquote><p>Rust WASM 图像处理器客户端、栅格化输入与错误分类。</p></blockquote>
+<ul>
+<li>导入路径：<code>@jkin8010/canvasforge-editor/processor</code></li>
+<li>源码入口：<code>src/processor/index.ts</code></li>
+<li>导出符号：151 个，来自 21 个模块</li>
+</ul>
+<p>本页由 <code>pnpm docs:api</code> 从类型声明实时抽取，不作手工编辑。</p>
+<h2 id="函数18">函数（18）<a class="cf-anchor" href="#函数18" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="apngframedataurl"><code>apngFrameDataUrl</code><a class="cf-anchor" href="#apngframedataurl" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function apngFrameDataUrl(frame: Pick&lt;ApngDecodedFrame, &#39;pngBase64&#39;&gt;): string</code></pre></div>
+<p>来源：<code>src/processor/apng-frame-types.ts:46</code></p>
+<h3 id="classifyprocessorerror"><code>classifyProcessorError</code><a class="cf-anchor" href="#classifyprocessorerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function classifyProcessorError(error: unknown): ClassifiedProcessorError</code></pre></div>
+<p>把任意抛出物归类成稳定错误码 + 参数 + 诊断详情（<strong>不做任何英文消息匹配</strong>）。</p>
+<p>来源：<code>src/processor/error-codes.ts:113</code></p>
+<h3 id="createprocessorassetpatches"><code>createProcessorAssetPatches</code><a class="cf-anchor" href="#createprocessorassetpatches" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createProcessorAssetPatches(assetId: string, result: AssetResult): Promise&lt;readonly DocumentPatch[]&gt;</code></pre></div>
+<p>来源：<code>src/processor/processor-result.ts:48</code></p>
+<h3 id="createprocessordocumentasset"><code>createProcessorDocumentAsset</code><a class="cf-anchor" href="#createprocessordocumentasset" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createProcessorDocumentAsset(assetId: string, result: AssetResult): Promise&lt;DocumentAsset&gt;</code></pre></div>
+<p>来源：<code>src/processor/processor-result.ts:66</code></p>
+<h3 id="createprocessorresultpatches"><code>createProcessorResultPatches</code><a class="cf-anchor" href="#createprocessorresultpatches" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createProcessorResultPatches(document: EditorDocument, layerId: string, result: AssetResult, options: ProcessorResultPatchOptions = {}): Promise&lt;{ assetId: string; patches: readonly DocumentPatch[] }&gt;</code></pre></div>
+<p>Converts a processor result into a portable document update. The result is embedded as a data asset so undo/redo does not depend on a transient WASM buffer or an external URL that may later disappear.</p>
+<p>来源：<code>src/processor/processor-result.ts:15</code></p>
+<h3 id="createrustwasmprocessingbackend"><code>createRustWasmProcessingBackend</code><a class="cf-anchor" href="#createrustwasmprocessingbackend" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createRustWasmProcessingBackend(options: RustWasmProcessorOptions = {}): RustWasmProcessorBackend</code></pre></div>
+<p>导出 backend 工厂：Host 需要在自己的层包装它（例如 Playground 的状态跟踪、 或宿主应用的错误上报），而不是被迫复制整套操作映射。</p>
+<p>来源：<code>src/processor/rust-wasm/processor.ts:66</code></p>
+<h3 id="createrustwasmprocessor"><code>createRustWasmProcessor</code><a class="cf-anchor" href="#createrustwasmprocessor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createRustWasmProcessor(options: RustWasmProcessorOptions = {}): ImageProcessor</code></pre></div>
+<p>创建 Rust/WASM 图像处理器。</p>
+<p>由 Host 调用，再把结果作为 <code>processor</code> 传给 <code>EditorWorkspace</code>。</p>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const processor = createRustWasmProcessor({
+  wasmUrl: &#39;/_next/static/rust-wasm/rust_wasm_processor_bg.wasm&#39;,
+})</code></pre></div>
+<p>未初始化时 <code>capabilities</code> 为空，编辑器会据此禁用依赖像素处理的功能 （导出、滤镜、局部网格等）而不是静默失败。</p>
+<p>来源：<code>src/processor/rust-wasm/processor.ts:58</code></p>
+<h3 id="createrustwasmprocessorbackend"><code>createRustWasmProcessorBackend</code><a class="cf-anchor" href="#createrustwasmprocessorbackend" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function createRustWasmProcessorBackend(host: RustWasmProcessorHost, options: RustWasmProcessorBackendOptions = {}): RustWasmProcessorBackend</code></pre></div>
+<p>Converts the browser-side WASM facade into the generic processor backend. Blob conversion happens at this boundary; no Rust/WASM object is exposed to Editor Core or persisted in the document.</p>
+<p>来源：<code>src/processor/rust-wasm-backend.ts:41</code></p>
+<h3 id="defaultrasterizer"><code>defaultRasterizer</code><a class="cf-anchor" href="#defaultrasterizer" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function defaultRasterizer(): RasterizeToPng | undefined</code></pre></div>
+<p>默认光栅化器必须<strong>稳定同一实例</strong>，否则按实例隔离的缓存每次都是新的、命中率恒为 0。 无 DOM 环境返回 <code>undefined</code>（且不记忆，方便测试随后 stub 出浏览器能力）。</p>
+<p>来源：<code>src/processor/raster-input.ts:78</code></p>
+<h3 id="describeerrorchain"><code>describeErrorChain</code><a class="cf-anchor" href="#describeerrorchain" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function describeErrorChain(error: unknown): string</code></pre></div>
+<p>原始内部消息链（含 <code>cause</code>），供诊断与 <code>&lt;details&gt;</code> 次要展示。 它<strong>不是</strong>用户主文案：UI 只把它放在折叠的&quot;详情&quot;里。</p>
+<p>来源：<code>src/processor/error-codes.ts:132</code></p>
+<h3 id="ensurerasterpng"><code>ensureRasterPng</code><a class="cf-anchor" href="#ensurerasterpng" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function ensureRasterPng(bytes: Uint8Array, options: RasterizeInputOptions = {}, rasterize: RasterizeToPng | undefined = defaultRasterizer()): Promise&lt;Uint8Array&gt;</code></pre></div>
+<p>保证字节是 Rust/WASM 可解码的 PNG。</p>
+<p>来源：<code>src/processor/raster-input.ts:156</code></p>
+<h3 id="inspectpngwithrust"><code>inspectPngWithRust</code><a class="cf-anchor" href="#inspectpngwithrust" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function inspectPngWithRust(bytes: Uint8Array, options: RustWasmProcessorOptions = {}): Promise&lt;{ width: number; height: number }&gt;</code></pre></div>
+<p>来源：<code>src/processor/rust-wasm/processor.ts:230</code></p>
+<h3 id="ispngbytes"><code>isPngBytes</code><a class="cf-anchor" href="#ispngbytes" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function isPngBytes(bytes: Uint8Array): boolean</code></pre></div>
+<p>来源：<code>src/processor/raster-input.ts:112</code></p>
+<h3 id="normalizeguidedmattingroi"><code>normalizeGuidedMattingRoi</code><a class="cf-anchor" href="#normalizeguidedmattingroi" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function normalizeGuidedMattingRoi(roi: GuidedMattingRoi, width: number, height: number): GuidedMattingRoi</code></pre></div>
+<p>来源：<code>src/processor/guided-matting.ts:3</code></p>
+<h3 id="processorerrorkey"><code>processorErrorKey</code><a class="cf-anchor" href="#processorerrorkey" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function processorErrorKey(code: ProcessorErrorCode, params?: Readonly&lt;Record&lt;string, string&gt;&gt;): string</code></pre></div>
+<p>处理器错误码 → i18n key（带参数时选对应模板）。</p>
+<p>来源：<code>src/processor/error-codes.ts:49</code></p>
+<h3 id="rasterbytes"><code>rasterBytes</code><a class="cf-anchor" href="#rasterbytes" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function rasterBytes(source: {
+  readonly blob: Blob
+  readonly mimeType?: string
+  readonly width?: number
+  readonly height?: number
+}): Promise&lt;Uint8Array&gt;</code></pre></div>
+<p>处理器边界上“Blob → 可解码 PNG 字节”的唯一实现。</p>
+<p><code>createRustWasmProcessorBackend</code> 与 playground 的宿主后端都调用它，避免两处各自 复制字节提取逻辑（正是这种复制让 playground 长期绕过归一化）。</p>
+<p>来源：<code>src/processor/raster-input.ts:98</code></p>
+<h3 id="resolvebrowserrasterizer"><code>resolveBrowserRasterizer</code><a class="cf-anchor" href="#resolvebrowserrasterizer" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function resolveBrowserRasterizer(): RasterizeToPng | undefined</code></pre></div>
+<p>返回可用的浏览器光栅化器；在无 DOM 的环境（node/vitest）返回 <code>undefined</code>。</p>
+<p>来源：<code>src/processor/raster-input.ts:123</code></p>
+<h3 id="validateguidedmattinginput"><code>validateGuidedMattingInput</code><a class="cf-anchor" href="#validateguidedmattinginput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">function validateGuidedMattingInput(input: GuidedMattingInput): readonly string[]</code></pre></div>
+<p>来源：<code>src/processor/guided-matting.ts:11</code></p>
+<h2 id="类4">类（4）<a class="cf-anchor" href="#类4" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="imageprocessorerror"><code>ImageProcessorError</code><a class="cf-anchor" href="#imageprocessorerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class ImageProcessorError extends Error {
+  readonly code: &#39;NOT_INITIALIZED&#39; | &#39;UNSUPPORTED&#39; | &#39;RUNTIME_ERROR&#39;
+  readonly capability?: ProcessorCapability
+
+  constructor(
+    code: ImageProcessorError[&#39;code&#39;],
+    message: string,
+    options?: ErrorOptions &amp; { capability?: ProcessorCapability },
+  ) {
+    super(message, options)
+    this.name = &#39;ImageProcessorError&#39;
+    this.code = code
+    this.capability = options?.capability
+  }
+}</code></pre></div>
+<p>来源：<code>src/processor/image-processor.ts:52</code></p>
+<h3 id="processorboundaryerror"><code>ProcessorBoundaryError</code><a class="cf-anchor" href="#processorboundaryerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class ProcessorBoundaryError extends Error {
+  readonly code: ProcessorErrorCode
+  readonly capability?: ProcessorCapability
+
+  constructor(
+    code: ProcessorErrorCode,
+    message: string,
+    options?: ErrorOptions &amp; { capability?: ProcessorCapability },
+  ) {
+    super(message, options)
+    this.name = &#39;ProcessorBoundaryError&#39;
+    this.code = code
+    this.capability = options?.capability
+  }
+}</code></pre></div>
+<p>边界处的显式分类错误：UI 层的守卫（目标在处理期间变化、目标状态不允许等）用它携带稳定 code， 原始英文 message 只作为诊断详情 —— 不再是用户看到的主文案。</p>
+<p>来源：<code>src/processor/error-codes.ts:69</code></p>
+<h3 id="processorfailureinjection"><code>ProcessorFailureInjection</code><a class="cf-anchor" href="#processorfailureinjection" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class ProcessorFailureInjection implements ProcessorFailureInjector {
+  private readonly isEnabled: () =&gt; boolean
+  private rule: ProcessorInjectionRule | null = null
+  private remaining = 0
+  private fired = 0
+
+  constructor(options: ProcessorFailureInjectionOptions = {}) {
+    this.isEnabled = options.isEnabled ?? (() =&gt; true)
+  }
+
+  get enabled(): boolean {
+    return this.isEnabled()
+  }
+
+  arm(rule: ProcessorInjectionRule): void {
+    if (!this.enabled) {
+      throw new Error(&#39;Processor failure injection is disabled: the injected gate returned false.&#39;)
+    }
+    if (rule.afterJobs !== undefined &amp;&amp; (!Number.isInteger(rule.afterJobs) || rule.afterJobs &lt; 0)) {
+      throw new Error(&#39;Processor failure injection requires afterJobs to be a non-negative integer&#39;)
+    }
+    if (rule.delayMs !== undefined &amp;&amp; (!Number.isFinite(rule.delayMs) || rule.delayMs &lt; 0)) {
+      throw new Error(&#39;Processor failure injection requires delayMs to be a non-negative number&#39;)
+    }
+    if (rule.delayMs === undefined &amp;&amp; rule.error === undefined) {
+      throw new Error(&#39;Processor failure injection requires delayMs or error&#39;)
+    }
+    this.rule = rule
+    this.remaining = rule.afterJobs ?? 0
+  }
+
+  disarm(): void {
+    this.rule = null
+    this.remaining = 0
+</code></pre></div>
+<p>来源：<code>src/processor/processor-failure-injection.ts:65</code></p>
+<h3 id="rustwasmimageprocessor"><code>RustWasmImageProcessor</code><a class="cf-anchor" href="#rustwasmimageprocessor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export class RustWasmImageProcessor implements ImageProcessor {
+  private readonly state: ProcessorSharedState
+  private readonly scopeId: string | undefined
+  
+  private readonly failureInjection: ProcessorFailureInjector | undefined
+
+  constructor(
+    private readonly backend: RustWasmProcessorBackend,
+    options: {
+      sharedState?: ProcessorSharedState
+      scopeId?: string
+      failureInjection?: ProcessorFailureInjector
+    } = {},
+  ) {
+    this.state = options.sharedState ?? createSharedState()
+    this.scopeId = options.scopeId
+    this.failureInjection = options.failureInjection
+  }
+
+  get version(): string { return this.backend.version }
+  get capabilities(): ReadonlySet&lt;ProcessorCapability&gt; { return this.backend.capabilities }
+
+  
+  get jobScopeId(): string | undefined { return this.scopeId }
+
+  forScope(scopeId: string): ImageProcessor {
+    return new RustWasmImageProcessor(this.backend, {
+      sharedState: this.state,
+      scopeId,
+      failureInjection: this.failureInjection,
+</code></pre></div>
+<p>来源：<code>src/processor/image-processor.ts:301</code></p>
+<h2 id="常量与实例3">常量与实例（3）<a class="cf-anchor" href="#常量与实例3" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="processorerrorcodes"><code>PROCESSOR_ERROR_CODES</code><a class="cf-anchor" href="#processorerrorcodes" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const PROCESSOR_ERROR_CODES: readonly [&quot;processor-unavailable&quot;, &quot;operation-unsupported&quot;, &quot;document-invalid&quot;, &quot;target-changed&quot;, &quot;mask-already-present&quot;, &quot;mask-save-conflict&quot;, &quot;processing-failed&quot;, &quot;unknown&quot;]</code></pre></div>
+<p>处理器错误的<strong>稳定错误码</strong>（i18n 规范 §2：Core/Processor 返回可本地化的稳定 code 与参数， UI 在展示层翻译；日志保留 code，<strong>不依赖英文消息匹配</strong>）。</p>
+<p>约束：</p>
+<ul>
+<li>code 集中定义、可枚举、不随文案变化；文案只存在于语言包里（<code>editor.processorError.*</code>）；</li>
+<li>归类只看<strong>类型化的 code</strong>（<code>ImageProcessorError.code</code> / 后端 facade 的 <code>code</code> / 本文件的两个 边界错误类），<strong>绝不</strong>匹配 <code>error.message</code> 的英文；</li>
+<li>与<strong>面板级</strong>提示区分：例如 P2-1 的交互冲突提示 <code>panel.canvasforge.builtin.masks.error.interactionBusy</code> 由面板自己带 key，不是处理器错误码。</li>
+</ul>
+<p>来源：<code>src/processor/error-codes.ts:15</code></p>
+<h3 id="rastercachemaxentries"><code>RASTER_CACHE_MAX_ENTRIES</code><a class="cf-anchor" href="#rastercachemaxentries" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const RASTER_CACHE_MAX_ENTRIES: 16</code></pre></div>
+<p>每个光栅化器最多保留的缓存条目数（LRU 淘汰最久未使用者）。</p>
+<p>来源：<code>src/processor/raster-input.ts:38</code></p>
+<h3 id="rastercachemaxpayloadbytes"><code>RASTER_CACHE_MAX_PAYLOAD_BYTES</code><a class="cf-anchor" href="#rastercachemaxpayloadbytes" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">const RASTER_CACHE_MAX_PAYLOAD_BYTES: number</code></pre></div>
+<p>超过该体积的载荷不进缓存：实测 SVG 载荷 395–841 B，超大输入不该被复制成键。</p>
+<p>来源：<code>src/processor/raster-input.ts:40</code></p>
+<h2 id="类型别名126">类型别名（126）<a class="cf-anchor" href="#类型别名126" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="apngaligncanvas"><code>ApngAlignCanvas</code><a class="cf-anchor" href="#apngaligncanvas" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngAlignCanvas {
+  readonly width: number
+  readonly height: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-align-types.ts:25</code></p>
+<h3 id="apngalignerror"><code>ApngAlignError</code><a class="cf-anchor" href="#apngalignerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngAlignError {
+  readonly ok: false
+  readonly error: { readonly code: string; readonly message: string }
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-align-types.ts:64</code></p>
+<h3 id="apngalignframeinfo"><code>ApngAlignFrameInfo</code><a class="cf-anchor" href="#apngalignframeinfo" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngAlignFrameInfo {
+  readonly index: number
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+  readonly durationMs: number
+  readonly anchorX: number
+  readonly anchorY: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-align-types.ts:30</code></p>
+<h3 id="apngaligninput"><code>ApngAlignInput</code><a class="cf-anchor" href="#apngaligninput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngAlignInput {
+  readonly source: ProcessorSource
+  readonly options: ApngAlignOptions
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-align-types.ts:20</code></p>
+<h3 id="apngalignmode"><code>ApngAlignMode</code><a class="cf-anchor" href="#apngalignmode" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngAlignMode = &#39;fixed-anchor&#39; | &#39;preserve-motion&#39;</code></pre></div>
+<p>APNG-D73-01：参考帧 + 固定锚点对齐（统一画布、非负 offset）。</p>
+<p>来源：<code>src/processor/apng-align-types.ts:4</code></p>
+<h3 id="apngalignoptions"><code>ApngAlignOptions</code><a class="cf-anchor" href="#apngalignoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngAlignOptions {
+  readonly referenceFrame: number
+  readonly anchor: &#39;top-left&#39; | &#39;center&#39;
+  
+  readonly mode?: ApngAlignMode
+  
+  readonly target?: ApngAlignTarget
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-align-types.ts:11</code></p>
+<h3 id="apngalignpoint"><code>ApngAlignPoint</code><a class="cf-anchor" href="#apngalignpoint" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngAlignPoint {
+  readonly x: number
+  readonly y: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-align-types.ts:41</code></p>
+<h3 id="apngalignresult"><code>ApngAlignResult</code><a class="cf-anchor" href="#apngalignresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngAlignResult = ApngAlignSuccess | ApngAlignError</code></pre></div>
+<p>来源：<code>src/processor/apng-align-types.ts:69</code></p>
+<h3 id="apngalignsuccess"><code>ApngAlignSuccess</code><a class="cf-anchor" href="#apngalignsuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngAlignSuccess {
+  readonly ok: true
+  readonly changed: boolean
+  readonly blob: Blob
+  readonly fromCanvas: ApngAlignCanvas
+  readonly toCanvas: ApngAlignCanvas
+  readonly referenceFrame: number
+  readonly anchor: &#39;top-left&#39; | &#39;center&#39;
+  readonly mode: ApngAlignMode
+  readonly referenceAnchor: ApngAlignPoint
+  readonly suggestedTarget: ApngAlignPoint
+  readonly globalDelta: ApngAlignPoint
+  readonly frameCount: number
+  readonly totalDurationMs: number
+  readonly loopCount: number
+  readonly frames: readonly ApngAlignFrameInfo[]
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-align-types.ts:46</code></p>
+<h3 id="apngaligntarget"><code>ApngAlignTarget</code><a class="cf-anchor" href="#apngaligntarget" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngAlignTarget {
+  readonly x: number
+  readonly y: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-align-types.ts:6</code></p>
+<h3 id="apngcanvassize"><code>ApngCanvasSize</code><a class="cf-anchor" href="#apngcanvassize" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngCanvasSize {
+  readonly width: number
+  readonly height: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-frame-types.ts:22</code></p>
+<h3 id="apngdecodedframe"><code>ApngDecodedFrame</code><a class="cf-anchor" href="#apngdecodedframe" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngDecodedFrame {
+  readonly index: number
+  readonly durationMs: number
+  readonly disposeOp: number
+  readonly disposeOpName: string
+  readonly blendOp: number
+  readonly blendOpName: string
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+  readonly pngBase64: string
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-frame-types.ts:8</code></p>
+<h3 id="apngencodeaddframeinput"><code>ApngEncodeAddFrameInput</code><a class="cf-anchor" href="#apngencodeaddframeinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeAddFrameInput {
+  readonly sessionId: number
+  readonly pngBase64: string
+  readonly durationMs: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:13</code></p>
+<h3 id="apngencodeaddresult"><code>ApngEncodeAddResult</code><a class="cf-anchor" href="#apngencodeaddresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngEncodeAddResult = ApngEncodeAddSuccess | ApngStreamError</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:58</code></p>
+<h3 id="apngencodeaddsuccess"><code>ApngEncodeAddSuccess</code><a class="cf-anchor" href="#apngencodeaddsuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeAddSuccess {
+  readonly ok: true
+  readonly added: number
+  readonly frameCount: number
+  readonly totalDurationMs: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:36</code></p>
+<h3 id="apngencodebegininput"><code>ApngEncodeBeginInput</code><a class="cf-anchor" href="#apngencodebegininput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeBeginInput {
+  readonly canvas: ApngEncodeCanvas
+  readonly loopCount?: number
+  readonly frameCount: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:7</code></p>
+<h3 id="apngencodebeginresult"><code>ApngEncodeBeginResult</code><a class="cf-anchor" href="#apngencodebeginresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngEncodeBeginResult = ApngEncodeBeginSuccess | ApngStreamError</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:57</code></p>
+<h3 id="apngencodebeginsuccess"><code>ApngEncodeBeginSuccess</code><a class="cf-anchor" href="#apngencodebeginsuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeBeginSuccess {
+  readonly ok: true
+  readonly sessionId: number
+  readonly frameCount: number
+  readonly canvas: ApngEncodeCanvas
+  readonly loopCount: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:28</code></p>
+<h3 id="apngencodecancelresult"><code>ApngEncodeCancelResult</code><a class="cf-anchor" href="#apngencodecancelresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngEncodeCancelResult = ApngEncodeCancelSuccess | ApngStreamError</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:60</code></p>
+<h3 id="apngencodecancelsuccess"><code>ApngEncodeCancelSuccess</code><a class="cf-anchor" href="#apngencodecancelsuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeCancelSuccess {
+  readonly ok: true
+  readonly cancelled: boolean
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:52</code></p>
+<h3 id="apngencodecanvas"><code>ApngEncodeCanvas</code><a class="cf-anchor" href="#apngencodecanvas" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeCanvas {
+  readonly width: number
+  readonly height: number
+}</code></pre></div>
+<p>VIDEO-01：帧序列 → APNG 编码。</p>
+<p>来源：<code>src/processor/apng-encode-types.ts:2</code></p>
+<h3 id="apngencodeerror"><code>ApngEncodeError</code><a class="cf-anchor" href="#apngencodeerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeError {
+  readonly ok: false
+  readonly error: { readonly code: string; readonly message: string }
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-encode-types.ts:27</code></p>
+<h3 id="apngencodefinishresult"><code>ApngEncodeFinishResult</code><a class="cf-anchor" href="#apngencodefinishresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngEncodeFinishResult = ApngEncodeFinishSuccess | ApngStreamError</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:59</code></p>
+<h3 id="apngencodefinishsuccess"><code>ApngEncodeFinishSuccess</code><a class="cf-anchor" href="#apngencodefinishsuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeFinishSuccess {
+  readonly ok: true
+  readonly blob: Blob
+  readonly frameCount: number
+  readonly canvas: ApngEncodeCanvas
+  readonly loopCount: number
+  readonly totalDurationMs: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:43</code></p>
+<h3 id="apngencodeframe"><code>ApngEncodeFrame</code><a class="cf-anchor" href="#apngencodeframe" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeFrame {
+  readonly pngBase64: string
+  readonly durationMs: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-encode-types.ts:7</code></p>
+<h3 id="apngencodeinput"><code>ApngEncodeInput</code><a class="cf-anchor" href="#apngencodeinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeInput {
+  readonly canvas: ApngEncodeCanvas
+  readonly loopCount?: number
+  readonly frames: readonly ApngEncodeFrame[]
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-encode-types.ts:12</code></p>
+<h3 id="apngencoderesult"><code>ApngEncodeResult</code><a class="cf-anchor" href="#apngencoderesult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngEncodeResult = ApngEncodeSuccess | ApngEncodeError</code></pre></div>
+<p>来源：<code>src/processor/apng-encode-types.ts:32</code></p>
+<h3 id="apngencodesessioninput"><code>ApngEncodeSessionInput</code><a class="cf-anchor" href="#apngencodesessioninput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeSessionInput {
+  readonly sessionId: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:19</code></p>
+<h3 id="apngencodesuccess"><code>ApngEncodeSuccess</code><a class="cf-anchor" href="#apngencodesuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngEncodeSuccess {
+  readonly ok: true
+  readonly blob: Blob
+  readonly frameCount: number
+  readonly canvas: ApngEncodeCanvas
+  readonly loopCount: number
+  readonly totalDurationMs: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-encode-types.ts:18</code></p>
+<h3 id="apngexportcanvas"><code>ApngExportCanvas</code><a class="cf-anchor" href="#apngexportcanvas" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngExportCanvas {
+  readonly width: number
+  readonly height: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-export-types.ts:10</code></p>
+<h3 id="apngexporterror"><code>ApngExportError</code><a class="cf-anchor" href="#apngexporterror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngExportError {
+  readonly ok: false
+  readonly error: { readonly code: string; readonly message: string }
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-export-types.ts:25</code></p>
+<h3 id="apngexportinput"><code>ApngExportInput</code><a class="cf-anchor" href="#apngexportinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngExportInput {
+  readonly source: ProcessorSource
+  
+  readonly loopCount?: number
+}</code></pre></div>
+<p>E6-APNG-04：APNG 导出（loop 参数）。</p>
+<p>来源：<code>src/processor/apng-export-types.ts:4</code></p>
+<h3 id="apngexportresult"><code>ApngExportResult</code><a class="cf-anchor" href="#apngexportresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngExportResult = ApngExportSuccess | ApngExportError</code></pre></div>
+<p>来源：<code>src/processor/apng-export-types.ts:30</code></p>
+<h3 id="apngexportsuccess"><code>ApngExportSuccess</code><a class="cf-anchor" href="#apngexportsuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngExportSuccess {
+  readonly ok: true
+  readonly changed: boolean
+  readonly blob: Blob
+  readonly frameCount: number
+  readonly canvas: ApngExportCanvas
+  readonly loopCount: number
+  readonly totalDurationMs: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-export-types.ts:15</code></p>
+<h3 id="apngframe"><code>ApngFrame</code><a class="cf-anchor" href="#apngframe" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngFrame {
+  readonly index: number
+  readonly sequenceNumber: number
+  readonly width: number
+  readonly height: number
+  readonly xOffset: number
+  readonly yOffset: number
+  readonly delayNum: number
+  readonly delayDen: number
+  readonly delayMs: number
+  readonly disposeOp: number
+  readonly disposeOpName: string
+  readonly blendOp: number
+  readonly blendOpName: string
+  readonly dataChunks: number
+  readonly dataBytes: number
+  readonly usesDefaultImage: boolean
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-types.ts:8</code></p>
+<h3 id="apngframeserror"><code>ApngFramesError</code><a class="cf-anchor" href="#apngframeserror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngFramesError {
+  readonly ok: false
+  readonly error: {
+    readonly code: string
+    readonly message: string
+  }
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-frame-types.ts:36</code></p>
+<h3 id="apngframesinput"><code>ApngFramesInput</code><a class="cf-anchor" href="#apngframesinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngFramesInput {
+  readonly source: ProcessorSource
+}</code></pre></div>
+<p>E6-APNG-02：Rust <code>apng_frames</code> 解码/合成结果。</p>
+<p>来源：<code>src/processor/apng-frame-types.ts:4</code></p>
+<h3 id="apngframesresult"><code>ApngFramesResult</code><a class="cf-anchor" href="#apngframesresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngFramesResult = ApngFramesSuccess | ApngFramesError</code></pre></div>
+<p>来源：<code>src/processor/apng-frame-types.ts:44</code></p>
+<h3 id="apngframessuccess"><code>ApngFramesSuccess</code><a class="cf-anchor" href="#apngframessuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngFramesSuccess {
+  readonly ok: true
+  readonly animated: boolean
+  readonly canvas: ApngCanvasSize
+  readonly loopCount: number
+  readonly totalDurationMs: number
+  readonly frames: readonly ApngDecodedFrame[]
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-frame-types.ts:27</code></p>
+<h3 id="apnginfoerror"><code>ApngInfoError</code><a class="cf-anchor" href="#apnginfoerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngInfoError {
+  readonly ok: false
+  readonly error: {
+    readonly code: string
+    readonly message: string
+  }
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-types.ts:38</code></p>
+<h3 id="apnginfoinput"><code>ApngInfoInput</code><a class="cf-anchor" href="#apnginfoinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngInfoInput {
+  readonly source: ProcessorSource
+}</code></pre></div>
+<p>E6-APNG-01：Rust <code>apng_info</code> 的结构化镜像（只读）。</p>
+<p>来源：<code>src/processor/apng-types.ts:4</code></p>
+<h3 id="apnginforesult"><code>ApngInfoResult</code><a class="cf-anchor" href="#apnginforesult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngInfoResult = ApngInfoSuccess | ApngInfoError</code></pre></div>
+<p>来源：<code>src/processor/apng-types.ts:46</code></p>
+<h3 id="apnginfosuccess"><code>ApngInfoSuccess</code><a class="cf-anchor" href="#apnginfosuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngInfoSuccess {
+  readonly ok: true
+  readonly animated: boolean
+  readonly width: number
+  readonly height: number
+  readonly loopCount: number
+  readonly numFrames: number
+  readonly frames: readonly ApngFrame[]
+  readonly diagnostics: readonly unknown[]
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-types.ts:27</code></p>
+<h3 id="apngstreamerror"><code>ApngStreamError</code><a class="cf-anchor" href="#apngstreamerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngStreamError {
+  readonly ok: false
+  readonly error: { readonly code: string; readonly message: string }
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-stream-types.ts:23</code></p>
+<h3 id="apngtrimcanvas"><code>ApngTrimCanvas</code><a class="cf-anchor" href="#apngtrimcanvas" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngTrimCanvas {
+  readonly width: number
+  readonly height: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-trim-types.ts:15</code></p>
+<h3 id="apngtrimerror"><code>ApngTrimError</code><a class="cf-anchor" href="#apngtrimerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngTrimError {
+  readonly ok: false
+  readonly error: { readonly code: string; readonly message: string }
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-trim-types.ts:41</code></p>
+<h3 id="apngtrimframeinfo"><code>ApngTrimFrameInfo</code><a class="cf-anchor" href="#apngtrimframeinfo" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngTrimFrameInfo {
+  readonly index: number
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+  readonly durationMs: number
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-trim-types.ts:20</code></p>
+<h3 id="apngtriminput"><code>ApngTrimInput</code><a class="cf-anchor" href="#apngtriminput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngTrimInput {
+  readonly source: ProcessorSource
+  readonly options: ApngTrimOptions
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-trim-types.ts:10</code></p>
+<h3 id="apngtrimoptions"><code>ApngTrimOptions</code><a class="cf-anchor" href="#apngtrimoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngTrimOptions {
+  readonly threshold: number
+  readonly padding: number
+  readonly anchor: &#39;top-left&#39; | &#39;center&#39;
+}</code></pre></div>
+<p>E6-APNG-03：APNG 帧批量 Trim。</p>
+<p>来源：<code>src/processor/apng-trim-types.ts:4</code></p>
+<h3 id="apngtrimresult"><code>ApngTrimResult</code><a class="cf-anchor" href="#apngtrimresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ApngTrimResult = ApngTrimSuccess | ApngTrimError</code></pre></div>
+<p>来源：<code>src/processor/apng-trim-types.ts:46</code></p>
+<h3 id="apngtrimsuccess"><code>ApngTrimSuccess</code><a class="cf-anchor" href="#apngtrimsuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ApngTrimSuccess {
+  readonly ok: true
+  readonly changed: boolean
+  readonly blob: Blob
+  readonly fromCanvas: ApngTrimCanvas
+  readonly toCanvas: ApngTrimCanvas
+  readonly frameCount: number
+  readonly totalDurationMs: number
+  readonly loopCount: number
+  readonly frames: readonly ApngTrimFrameInfo[]
+}</code></pre></div>
+<p>来源：<code>src/processor/apng-trim-types.ts:29</code></p>
+<h3 id="assetresult"><code>AssetResult</code><a class="cf-anchor" href="#assetresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface AssetResult {
+  readonly assetId: string
+  readonly blob: Blob
+  readonly width: number
+  readonly height: number
+  readonly mimeType: string
+  readonly sourceOperation?: string
+  readonly metadata?: Readonly&lt;Record&lt;string, unknown&gt;&gt;
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:25</code></p>
+<h3 id="brushinput"><code>BrushInput</code><a class="cf-anchor" href="#brushinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface BrushInput {
+  readonly source: ProcessorSource
+  readonly originalSource?: ProcessorSource
+  readonly strokes: readonly BrushStroke[]
+  readonly mode: &#39;paint&#39; | &#39;erase&#39; | &#39;restore&#39; | &#39;refine&#39;
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:153</code></p>
+<h3 id="classifiedprocessorerror"><code>ClassifiedProcessorError</code><a class="cf-anchor" href="#classifiedprocessorerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ClassifiedProcessorError {
+  
+  readonly code: ProcessorErrorCode
+  
+  readonly params?: Readonly&lt;Record&lt;string, string&gt;&gt;
+  
+  readonly detail: string
+}</code></pre></div>
+<p>来源：<code>src/processor/error-codes.ts:56</code></p>
+<h3 id="cutoutinput"><code>CutoutInput</code><a class="cf-anchor" href="#cutoutinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface CutoutInput {
+  readonly source: ProcessorSource
+  readonly parameters?: Readonly&lt;Record&lt;string, unknown&gt;&gt;
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:170</code></p>
+<h3 id="exifdata"><code>ExifData</code><a class="cf-anchor" href="#exifdata" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ExifData {
+  readonly byteOrder: string
+  readonly ifd0: readonly ExifField[]
+  readonly exif: readonly ExifField[]
+  readonly gps: readonly ExifField[]
+}</code></pre></div>
+<p>来源：<code>src/processor/image-metadata-types.ts:29</code></p>
+<h3 id="exiffield"><code>ExifField</code><a class="cf-anchor" href="#exiffield" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ExifField {
+  readonly tag: number
+  readonly tagHex: string
+  readonly name: string
+  readonly fieldType: number
+  readonly typeName: string
+  readonly count: number
+  readonly value: unknown
+  readonly formatted: string
+  readonly pointer?: &#39;exif&#39; | &#39;gps&#39; | &#39;interop&#39;
+}</code></pre></div>
+<p>来源：<code>src/processor/image-metadata-types.ts:17</code></p>
+<h3 id="exportinput"><code>ExportInput</code><a class="cf-anchor" href="#exportinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ExportInput {
+  readonly source: ProcessorSource
+  readonly format: &#39;image/png&#39; | &#39;image/jpeg&#39; | &#39;image/webp&#39;
+  readonly quality?: number
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:211</code></p>
+<h3 id="filterinput"><code>FilterInput</code><a class="cf-anchor" href="#filterinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface FilterInput {
+  readonly source: ProcessorSource
+  readonly filter: string
+  readonly parameters?: Readonly&lt;Record&lt;string, unknown&gt;&gt;
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:42</code></p>
+<h3 id="guidedmattinginput"><code>GuidedMattingInput</code><a class="cf-anchor" href="#guidedmattinginput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface GuidedMattingInput {
+  readonly source: ProcessorSource
+  readonly mask?: ProcessorSource
+  readonly roi: GuidedMattingRoi
+  readonly prompts: readonly GuidedMattingPrompt[]
+  readonly mode?: &#39;trimap&#39; | &#39;matte&#39;
+  
+  readonly unknownBandRadius?: number
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:201</code></p>
+<h3 id="guidedmattingprompt"><code>GuidedMattingPrompt</code><a class="cf-anchor" href="#guidedmattingprompt" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type GuidedMattingPrompt =
+  | { readonly kind: &#39;foreground&#39; | &#39;background&#39;; readonly geometry: { readonly kind: &#39;point&#39;; readonly x: number; readonly y: number } }
+  | { readonly kind: &#39;foreground&#39; | &#39;background&#39;; readonly geometry: { readonly kind: &#39;stroke&#39;; readonly points: readonly { readonly x: number; readonly y: number }[] } }
+  | { readonly kind: &#39;foreground&#39; | &#39;background&#39;; readonly geometry: { readonly kind: &#39;rect&#39;; readonly x: number; readonly y: number; readonly width: number; readonly height: number } }</code></pre></div>
+<p>来源：<code>src/processor/types.ts:196</code></p>
+<h3 id="guidedmattingroi"><code>GuidedMattingRoi</code><a class="cf-anchor" href="#guidedmattingroi" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface GuidedMattingRoi {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:189</code></p>
+<h3 id="imagechannel"><code>ImageChannel</code><a class="cf-anchor" href="#imagechannel" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ImageChannel = &#39;red&#39; | &#39;green&#39; | &#39;blue&#39; | &#39;alpha&#39;</code></pre></div>
+<p>来源：<code>src/processor/types.ts:48</code></p>
+<h3 id="imagemetadatadiagnostic"><code>ImageMetadataDiagnostic</code><a class="cf-anchor" href="#imagemetadatadiagnostic" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ImageMetadataDiagnostic {
+  readonly code: string
+  readonly severity: &#39;info&#39; | &#39;warning&#39; | &#39;error&#39;
+  readonly message: string
+  readonly ifd?: string
+  readonly chunk?: string
+}</code></pre></div>
+<p>来源：<code>src/processor/image-metadata-types.ts:9</code></p>
+<h3 id="imagemetadataerror"><code>ImageMetadataError</code><a class="cf-anchor" href="#imagemetadataerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ImageMetadataError {
+  readonly ok: false
+  readonly error: {
+    readonly code: string
+    readonly message: string
+    readonly chunk?: string
+  }
+}</code></pre></div>
+<p>来源：<code>src/processor/image-metadata-types.ts:57</code></p>
+<h3 id="imagemetadatainput"><code>ImageMetadataInput</code><a class="cf-anchor" href="#imagemetadatainput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ImageMetadataInput {
+  readonly source: ProcessorSource
+}</code></pre></div>
+<p>E5-METADATA-02：Rust <code>image_metadata</code> 统一结构（PNG / JPEG + Exif/TIFF）。</p>
+<p>来源：<code>src/processor/image-metadata-types.ts:5</code></p>
+<h3 id="imagemetadataresult"><code>ImageMetadataResult</code><a class="cf-anchor" href="#imagemetadataresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ImageMetadataResult = ImageMetadataSuccess | ImageMetadataError</code></pre></div>
+<p>来源：<code>src/processor/image-metadata-types.ts:66</code></p>
+<h3 id="imagemetadatasuccess"><code>ImageMetadataSuccess</code><a class="cf-anchor" href="#imagemetadatasuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ImageMetadataSuccess {
+  readonly ok: true
+  readonly format: &#39;png&#39; | &#39;jpeg&#39;
+  readonly width: number
+  readonly height: number
+  readonly chunks?: readonly PngMetadataChunk[]
+  readonly png?: PngMetadataSuccess
+  readonly jpegSegments?: readonly JpegSegment[]
+  readonly exif?: ExifData
+  readonly crcValid?: boolean
+  readonly diagnostics: readonly ImageMetadataDiagnostic[]
+}</code></pre></div>
+<p>来源：<code>src/processor/image-metadata-types.ts:44</code></p>
+<h3 id="imageprocessor"><code>ImageProcessor</code><a class="cf-anchor" href="#imageprocessor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ImageProcessor {
+  readonly version: string
+  readonly capabilities: ReadonlySet&lt;ProcessorCapability&gt;
+  initialize(): Promise&lt;void&gt;
+  
+  packProject?(requestJson: string): Promise&lt;Uint8Array&gt;
+  
+  unpackProject?(bytes: Uint8Array): Promise&lt;string&gt;
+  rasterize(input: RasterizeInput): Promise&lt;AssetResult&gt;
+  applyFilter(input: FilterInput): Promise&lt;AssetResult&gt;
+  previewChannel(input: ChannelInput): Promise&lt;AssetResult&gt;
+  applyMask(input: MaskInput): Promise&lt;AssetResult&gt;
+  combineMasks(input: MaskCombineInput): Promise&lt;AssetResult&gt;
+  refineMask(input: MaskRefinementInput): Promise&lt;AssetResult&gt;
+  
+  blurMask?(input: MaskBlurInput): Promise&lt;AssetResult&gt;
+  
+  sharpenMask?(input: MaskSharpenInput): Promise&lt;AssetResult&gt;
+  
+  localWarp?(input: LocalWarpInput): Promise&lt;AssetResult&gt;
+  /**
+</code></pre></div>
+<p>来源：<code>src/processor/image-processor.ts:68</code></p>
+<h3 id="jpegsegment"><code>JpegSegment</code><a class="cf-anchor" href="#jpegsegment" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface JpegSegment {
+  readonly marker: string
+  readonly code: string
+  readonly offset: number
+  readonly length: number
+  readonly description?: string
+}</code></pre></div>
+<p>来源：<code>src/processor/image-metadata-types.ts:36</code></p>
+<h3 id="liquifyinput"><code>LiquifyInput</code><a class="cf-anchor" href="#liquifyinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LiquifyInput {
+  readonly source: ProcessorSource
+  readonly parameters: Readonly&lt;Record&lt;string, unknown&gt;&gt;
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:148</code></p>
+<h3 id="localwarpinput"><code>LocalWarpInput</code><a class="cf-anchor" href="#localwarpinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LocalWarpInput {
+  readonly source: ProcessorSource
+  
+  readonly mask?: ProcessorSource
+  readonly grid: LocalWarpProcessorGrid
+  
+  readonly boundaryMode?: &#39;clamp&#39;
+}</code></pre></div>
+<p>来源：<code>src/processor/local-warp-types.ts:28</code></p>
+<h3 id="localwarpprocessorgrid"><code>LocalWarpProcessorGrid</code><a class="cf-anchor" href="#localwarpprocessorgrid" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LocalWarpProcessorGrid {
+  readonly columns: number
+  readonly rows: number
+  readonly points: readonly LocalWarpProcessorPoint[]
+}</code></pre></div>
+<p>规则网格几何（与 Rust <code>local_warp::WarpGrid</code> 的 JSON 字段一一对应）。</p>
+<p>来源：<code>src/processor/local-warp-types.ts:22</code></p>
+<h3 id="localwarpprocessorpoint"><code>LocalWarpProcessorPoint</code><a class="cf-anchor" href="#localwarpprocessorpoint" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface LocalWarpProcessorPoint {
+  readonly column: number
+  readonly row: number
+  readonly sourceX: number
+  readonly sourceY: number
+  readonly currentX: number
+  readonly currentY: number
+}</code></pre></div>
+<p>单个网格控制点：源坐标 + 当前（拖拽后）坐标，均为源资产像素坐标。</p>
+<p>来源：<code>src/processor/local-warp-types.ts:12</code></p>
+<h3 id="maskcombineinput"><code>MaskCombineInput</code><a class="cf-anchor" href="#maskcombineinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface MaskCombineInput {
+  
+  readonly base: ProcessorSource
+  readonly other: ProcessorSource
+  readonly operation: MaskCombineOperation
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:63</code></p>
+<h3 id="maskcombineoperation"><code>MaskCombineOperation</code><a class="cf-anchor" href="#maskcombineoperation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type MaskCombineOperation = &#39;replace&#39; | &#39;intersect&#39; | &#39;union&#39; | &#39;subtract&#39;</code></pre></div>
+<p>掩码集合运算（MASK-03）：掩码×掩码 → 掩码。</p>
+<p>来源：<code>src/processor/types.ts:61</code></p>
+<h3 id="maskinput"><code>MaskInput</code><a class="cf-anchor" href="#maskinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface MaskInput {
+  readonly source: ProcessorSource
+  readonly mask: ProcessorSource
+  readonly mode: &#39;alpha&#39; | &#39;luminance&#39; | &#39;vector&#39;
+  readonly inverted: boolean
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:70</code></p>
+<h3 id="maskrefinementinput"><code>MaskRefinementInput</code><a class="cf-anchor" href="#maskrefinementinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface MaskRefinementInput {
+  readonly source: ProcessorSource
+  readonly refinement: MaskRefinement
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:77</code></p>
+<h3 id="pngmetadatachunk"><code>PngMetadataChunk</code><a class="cf-anchor" href="#pngmetadatachunk" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataChunk {
+  readonly type: string
+  readonly length: number
+  readonly offset: number
+  readonly crc: number
+  readonly valid: boolean
+  readonly safeToCopy: boolean
+  readonly critical: boolean
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-types.ts:8</code></p>
+<h3 id="pngmetadataerror"><code>PngMetadataError</code><a class="cf-anchor" href="#pngmetadataerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataError {
+  readonly ok: false
+  readonly error: {
+    readonly code: string
+    readonly message: string
+    readonly chunk?: string
+  }
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-types.ts:76</code></p>
+<h3 id="pngmetadataexif"><code>PngMetadataExif</code><a class="cf-anchor" href="#pngmetadataexif" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataExif {
+  readonly length: number
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-types.ts:40</code></p>
+<h3 id="pngmetadataiccp"><code>PngMetadataIccp</code><a class="cf-anchor" href="#pngmetadataiccp" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataIccp {
+  readonly name: string
+  readonly length: number
+  readonly hash: string
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-types.ts:34</code></p>
+<h3 id="pngmetadatainput"><code>PngMetadataInput</code><a class="cf-anchor" href="#pngmetadatainput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataInput {
+  readonly source: ProcessorSource
+}</code></pre></div>
+<p>E5-PNGMETA-01：Rust <code>png_metadata</code> 的结构化 JSON 镜像（只读展示用）。</p>
+<p>来源：<code>src/processor/png-metadata-types.ts:4</code></p>
+<h3 id="pngmetadataphys"><code>PngMetadataPhys</code><a class="cf-anchor" href="#pngmetadataphys" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataPhys {
+  readonly x: number
+  readonly y: number
+  readonly unit: number
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-types.ts:24</code></p>
+<h3 id="pngmetadataresult"><code>PngMetadataResult</code><a class="cf-anchor" href="#pngmetadataresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type PngMetadataResult = PngMetadataSuccess | PngMetadataError</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-types.ts:85</code></p>
+<h3 id="pngmetadatasrgb"><code>PngMetadataSrgb</code><a class="cf-anchor" href="#pngmetadatasrgb" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataSrgb {
+  readonly intent: number
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-types.ts:30</code></p>
+<h3 id="pngmetadatasuccess"><code>PngMetadataSuccess</code><a class="cf-anchor" href="#pngmetadatasuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataSuccess {
+  readonly ok: true
+  readonly width: number
+  readonly height: number
+  
+  readonly bitDepth: number
+  
+  readonly colorType: number
+  readonly colorTypeName: string
+  readonly chunks: readonly PngMetadataChunk[]
+  readonly text: readonly PngMetadataText[]
+  readonly gamma?: number | null
+  readonly chromaticities?: Readonly&lt;Record&lt;string, number&gt;&gt; | null
+  readonly srgb?: PngMetadataSrgb | null
+  readonly phys?: PngMetadataPhys | null
+  readonly time?: PngMetadataTime | null
+  readonly iccp?: PngMetadataIccp | null
+  readonly exif?: PngMetadataExif | null
+  readonly background?: unknown
+  readonly unknownChunks: readonly PngMetadataChunk[]
+  readonly crcValid: boolean
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-types.ts:53</code></p>
+<h3 id="pngmetadatatext"><code>PngMetadataText</code><a class="cf-anchor" href="#pngmetadatatext" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataText {
+  readonly keyword: string
+  readonly text: string
+  readonly chunkType: string
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-types.ts:18</code></p>
+<h3 id="pngmetadatatextedit"><code>PngMetadataTextEdit</code><a class="cf-anchor" href="#pngmetadatatextedit" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataTextEdit {
+  readonly op: &#39;set&#39; | &#39;remove&#39;
+  readonly keyword: string
+  readonly text?: string
+}</code></pre></div>
+<p>E5-METADATA-04：PNG 元数据编辑写回（tEXt/gAMA/pHYs）。</p>
+<p>来源：<code>src/processor/png-metadata-write-types.ts:4</code></p>
+<h3 id="pngmetadatatime"><code>PngMetadataTime</code><a class="cf-anchor" href="#pngmetadatatime" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataTime {
+  readonly year: number
+  readonly month: number
+  readonly day: number
+  readonly hour: number
+  readonly minute: number
+  readonly second: number
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-types.ts:44</code></p>
+<h3 id="pngmetadatawriteerror"><code>PngMetadataWriteError</code><a class="cf-anchor" href="#pngmetadatawriteerror" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataWriteError {
+  readonly ok: false
+  readonly error: {
+    readonly code: string
+    readonly message: string
+  }
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-write-types.ts:31</code></p>
+<h3 id="pngmetadatawriteinput"><code>PngMetadataWriteInput</code><a class="cf-anchor" href="#pngmetadatawriteinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataWriteInput {
+  readonly source: ProcessorSource
+  readonly edits: PngMetadataWriteSpec
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-write-types.ts:20</code></p>
+<h3 id="pngmetadatawriteresult"><code>PngMetadataWriteResult</code><a class="cf-anchor" href="#pngmetadatawriteresult" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type PngMetadataWriteResult = PngMetadataWriteSuccess | PngMetadataWriteError</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-write-types.ts:39</code></p>
+<h3 id="pngmetadatawritespec"><code>PngMetadataWriteSpec</code><a class="cf-anchor" href="#pngmetadatawritespec" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataWriteSpec {
+  readonly text?: readonly PngMetadataTextEdit[]
+  readonly gamma?: number
+  readonly phys?: {
+    readonly x: number
+    readonly y: number
+    readonly unit: 0 | 1
+  }
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-write-types.ts:10</code></p>
+<h3 id="pngmetadatawritesuccess"><code>PngMetadataWriteSuccess</code><a class="cf-anchor" href="#pngmetadatawritesuccess" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface PngMetadataWriteSuccess {
+  readonly ok: true
+  readonly blob: Blob
+  readonly changed: boolean
+}</code></pre></div>
+<p>来源：<code>src/processor/png-metadata-write-types.ts:25</code></p>
+<h3 id="processorcapability"><code>ProcessorCapability</code><a class="cf-anchor" href="#processorcapability" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ProcessorCapability =
+  | &#39;rasterize&#39;
+  | &#39;filter&#39;
+  | &#39;channel&#39;
+  | &#39;mask&#39;
+  | &#39;mask-combine&#39;
+  | &#39;mask-refine&#39;
+  | &#39;selection-mask&#39;
+  | &#39;selection-combine&#39;
+  | &#39;selection-refine&#39;
+  | &#39;liquify&#39;
+  | &#39;brush&#39;
+  | &#39;remove-background&#39;
+  | &#39;solid-key&#39;
+  | &#39;decontaminate-color&#39;
+  | &#39;guided-matting&#39;
+  | &#39;mask-blur&#39;
+  | &#39;mask-sharpen&#39;
+  | &#39;png-trim&#39;
+  | &#39;png-metadata&#39;
+  
+  | &#39;png16-decode&#39;
+  
+  | &#39;gif-export&#39;
+  
+  | &#39;render-document&#39;
+  | &#39;image-metadata&#39;
+  | &#39;png-metadata-write&#39;
+  | &#39;apng-info&#39;
+  | &#39;apng-frames&#39;
+  | &#39;apng-trim&#39;
+  | &#39;apng-align&#39;
+  | &#39;apng-export&#39;
+  | &#39;apng-encode&#39;
+</code></pre></div>
+<p>来源：<code>src/processor/types.ts:217</code></p>
+<h3 id="processorerrorcode"><code>ProcessorErrorCode</code><a class="cf-anchor" href="#processorerrorcode" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ProcessorErrorCode = (typeof PROCESSOR_ERROR_CODES)[number]</code></pre></div>
+<p>来源：<code>src/processor/error-codes.ts:34</code></p>
+<h3 id="processorfailureinjectionoptions"><code>ProcessorFailureInjectionOptions</code><a class="cf-anchor" href="#processorfailureinjectionoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ProcessorFailureInjectionOptions {
+  
+  readonly isEnabled?: () =&gt; boolean
+}</code></pre></div>
+<p>来源：<code>src/processor/processor-failure-injection.ts:57</code></p>
+<h3 id="processorfailureinjectionstatus"><code>ProcessorFailureInjectionStatus</code><a class="cf-anchor" href="#processorfailureinjectionstatus" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ProcessorFailureInjectionStatus {
+  readonly enabled: boolean
+  readonly armed: boolean
+  readonly rule: ProcessorInjectionRule | null
+  readonly remaining: number
+  readonly firedCount: number
+}</code></pre></div>
+<p>来源：<code>src/processor/processor-failure-injection.ts:42</code></p>
+<h3 id="processorfailureinjector"><code>ProcessorFailureInjector</code><a class="cf-anchor" href="#processorfailureinjector" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ProcessorFailureInjector {
+  plan(kind?: ProcessorJobKind, capability?: ProcessorCapability): ProcessorInjectionPlan | undefined
+}</code></pre></div>
+<p>注入缝：处理器唯一依赖的抽象。由调用方提供实现，库不提供默认实现。</p>
+<p>来源：<code>src/processor/processor-failure-injection.ts:53</code></p>
+<h3 id="processorinjectionplan"><code>ProcessorInjectionPlan</code><a class="cf-anchor" href="#processorinjectionplan" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ProcessorInjectionPlan {
+  readonly delayMs?: number
+  readonly error?: Error
+}</code></pre></div>
+<p>来源：<code>src/processor/processor-failure-injection.ts:37</code></p>
+<h3 id="processorinjectionrule"><code>ProcessorInjectionRule</code><a class="cf-anchor" href="#processorinjectionrule" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ProcessorInjectionRule {
+  
+  readonly kind?: ProcessorJobKind
+  
+  readonly capability?: ProcessorCapability
+  
+  readonly afterJobs?: number
+  
+  readonly delayMs?: number
+  
+  readonly error?: Error
+}</code></pre></div>
+<p>来源：<code>src/processor/processor-failure-injection.ts:24</code></p>
+<h3 id="processorjobkind"><code>ProcessorJobKind</code><a class="cf-anchor" href="#processorjobkind" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ProcessorJobKind = ProcessorOperation[&#39;kind&#39;] | &#39;export&#39;</code></pre></div>
+<p>可被注入的作业类型：所有 Processor 操作，外加导出。</p>
+<p>来源：<code>src/processor/processor-failure-injection.ts:22</code></p>
+<h3 id="processoroperation"><code>ProcessorOperation</code><a class="cf-anchor" href="#processoroperation" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type ProcessorOperation =
+  | { readonly kind: &#39;rasterize&#39;; readonly input: RasterizeInput }
+  | { readonly kind: &#39;filter&#39;; readonly input: FilterInput }
+  | { readonly kind: &#39;channel&#39;; readonly input: ChannelInput }
+  | { readonly kind: &#39;mask&#39;; readonly input: MaskInput }
+  | { readonly kind: &#39;mask-combine&#39;; readonly input: MaskCombineInput }
+  | { readonly kind: &#39;mask-refine&#39;; readonly input: MaskRefinementInput }
+  | { readonly kind: &#39;selection-mask&#39;; readonly input: SelectionMaskInput }
+  | { readonly kind: &#39;selection-combine&#39;; readonly input: SelectionCombineInput }
+  | { readonly kind: &#39;selection-refine&#39;; readonly input: SelectionRefineInput }
+  | { readonly kind: &#39;liquify&#39;; readonly input: LiquifyInput }
+  | { readonly kind: &#39;brush&#39;; readonly input: BrushInput }
+  | { readonly kind: &#39;remove-background&#39;; readonly input: CutoutInput }
+  | { readonly kind: &#39;solid-key&#39;; readonly input: SolidKeyInput }
+  | { readonly kind: &#39;decontaminate-color&#39;; readonly input: DecontaminateColorInput }
+  | { readonly kind: &#39;guided-matting&#39;; readonly input: GuidedMattingInput }
+  | { readonly kind: &#39;mask-blur&#39;; readonly input: MaskBlurInput }
+  | { readonly kind: &#39;png-trim&#39;; readonly input: TrimPngInput }
+  | { readonly kind: &#39;png-metadata&#39;; readonly input: PngMetadataInput }
+  | { readonly kind: &#39;image-metadata&#39;; readonly input: ImageMetadataInput }
+  | { readonly kind: &#39;png-metadata-write&#39;; readonly input: PngMetadataWriteInput }
+  | { readonly kind: &#39;apng-info&#39;; readonly input: ApngInfoInput }
+  | { readonly kind: &#39;apng-frames&#39;; readonly input: ApngFramesInput }
+  | { readonly kind: &#39;apng-trim&#39;; readonly input: ApngTrimInput }
+  | { readonly kind: &#39;apng-align&#39;; readonly input: ApngAlignInput }
+  | { readonly kind: &#39;apng-export&#39;; readonly input: ApngExportInput }
+  | { readonly kind: &#39;apng-encode&#39;; readonly input: ApngEncodeInput }
+  | { readonly kind: &#39;apng-encode-begin&#39;; readonly input: ApngEncodeBeginInput }
+  | { readonly kind: &#39;apng-encode-add-frame&#39;; readonly input: ApngEncodeAddFrameInput }
+  | { readonly kind: &#39;apng-encode-finish&#39;; readonly input: ApngEncodeSessionInput }
+  | { readonly kind: &#39;apng-encode-cancel&#39;; readonly input: ApngEncodeSessionInput }
+  | { readonly kind: &#39;mask-sharpen&#39;; readonly input: MaskSharpenInput }
+  | { readonly kind: &#39;local-warp&#39;; readonly input: LocalWarpInput }
+  | { readonly kind: &#39;texture-composite&#39;; readonly input: TextureCompositeInput }</code></pre></div>
+<p>来源：<code>src/processor/types.ts:256</code></p>
+<h3 id="processorresultpatchoptions"><code>ProcessorResultPatchOptions</code><a class="cf-anchor" href="#processorresultpatchoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ProcessorResultPatchOptions {
+  readonly assetId?: string
+  readonly clearLayerMask?: boolean
+}</code></pre></div>
+<p>来源：<code>src/processor/processor-result.ts:5</code></p>
+<h3 id="processorsource"><code>ProcessorSource</code><a class="cf-anchor" href="#processorsource" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface ProcessorSource {
+  readonly assetId?: string
+  readonly blob: Blob
+  readonly width: number
+  readonly height: number
+  readonly mimeType: string
+}</code></pre></div>
+<p>A browser/WASM-neutral reference to pixels owned by the host.</p>
+<p>来源：<code>src/processor/types.ts:17</code></p>
+<h3 id="rasterizeinput"><code>RasterizeInput</code><a class="cf-anchor" href="#rasterizeinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface RasterizeInput {
+  readonly source: ProcessorSource
+  readonly width?: number
+  readonly height?: number
+  readonly metadata?: Readonly&lt;Record&lt;string, unknown&gt;&gt;
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:35</code></p>
+<h3 id="rasterizeinputoptions"><code>RasterizeInputOptions</code><a class="cf-anchor" href="#rasterizeinputoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface RasterizeInputOptions {
+  
+  readonly mimeType?: string
+  
+  readonly width?: number
+  readonly height?: number
+}</code></pre></div>
+<p>来源：<code>src/processor/raster-input.ts:82</code></p>
+<h3 id="rasterizetopng"><code>RasterizeToPng</code><a class="cf-anchor" href="#rasterizetopng" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type RasterizeToPng = (bytes: Uint8Array, options: RasterizeInputOptions) =&gt; Promise&lt;Uint8Array | undefined&gt;</code></pre></div>
+<p>来源：<code>src/processor/raster-input.ts:90</code></p>
+<h3 id="rustlocalwarpcapabilities"><code>RustLocalWarpCapabilities</code><a class="cf-anchor" href="#rustlocalwarpcapabilities" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface RustLocalWarpCapabilities {
+  readonly algorithm: string
+  readonly algorithmVersion: number
+  readonly protocolVersion: number
+  readonly maxColumns: number
+  readonly maxRows: number
+  readonly maxDimension: number
+  readonly boundaryModes: readonly string[]
+  readonly errorCodes: readonly string[]
+}</code></pre></div>
+<p>Rust 侧报告的能力描述（<code>local_warp_capabilities</code> 的 JSON）。</p>
+<p>命名带 <code>Rust</code> 前缀以区别于 WARP-01 的 <code>LocalWarpCapabilities</code>（那是 Core 契约里 声明&quot;本次变形用到了哪些能力标识&quot;的类型），两者语义不同，不可混用。</p>
+<p>来源：<code>src/processor/local-warp-types.ts:48</code></p>
+<h3 id="rusttexturecapabilities"><code>RustTextureCapabilities</code><a class="cf-anchor" href="#rusttexturecapabilities" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface RustTextureCapabilities {
+  readonly algorithm: string
+  readonly algorithmVersion: number
+  readonly protocolVersion: number
+  readonly maxDimension: number
+  readonly projections: readonly string[]
+  readonly blendModes: readonly string[]
+  readonly errorCodes: readonly string[]
+}</code></pre></div>
+<p>Rust <code>texture_capabilities</code> 的响应。</p>
+<p>来源：<code>src/processor/texture-types.ts:46</code></p>
+<h3 id="rustwasmasset"><code>RustWasmAsset</code><a class="cf-anchor" href="#rustwasmasset" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface RustWasmAsset {
+  readonly assetId?: string
+  readonly bytes: Uint8Array
+  readonly width: number
+  readonly height: number
+  readonly mimeType: string
+  readonly metadata?: Readonly&lt;Record&lt;string, unknown&gt;&gt;
+}</code></pre></div>
+<p>来源：<code>src/processor/rust-wasm-backend.ts:23</code></p>
+<h3 id="rustwasmprocessorbackend"><code>RustWasmProcessorBackend</code><a class="cf-anchor" href="#rustwasmprocessorbackend" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface RustWasmProcessorBackend {
+  readonly version: string
+  readonly capabilities: ReadonlySet&lt;ProcessorCapability&gt;
+  initialize?(): Promise&lt;void&gt;
+  process(operation: ProcessorOperation): Promise&lt;AssetResult&gt;
+  export(input: ExportInput): Promise&lt;Blob&gt;
+  
+  packProject?(requestJson: string): Promise&lt;Uint8Array&gt;
+  
+  unpackProject?(bytes: Uint8Array): Promise&lt;string&gt;
+  
+  decodePng16?(source: Uint8Array): Promise&lt;string&gt;
+  
+  exportGif?(requestJson: string): Promise&lt;string&gt;
+  
+  renderDocument?(requestJson: string): Promise&lt;string&gt;
+  dispose?(): Promise&lt;void&gt;
+  cancelPending?(reason?: string): void
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:291</code></p>
+<h3 id="rustwasmprocessorbackendoptions"><code>RustWasmProcessorBackendOptions</code><a class="cf-anchor" href="#rustwasmprocessorbackendoptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface RustWasmProcessorBackendOptions {
+  readonly processCapabilities?: readonly Exclude&lt;ProcessorCapability, &#39;export&#39;&gt;[]
+}</code></pre></div>
+<p>来源：<code>src/processor/rust-wasm-backend.ts:32</code></p>
+<h3 id="rustwasmprocessorhost"><code>RustWasmProcessorHost</code><a class="cf-anchor" href="#rustwasmprocessorhost" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface RustWasmProcessorHost {
+  readonly version: string
+  export?(options: unknown, source: Uint8Array): Promise&lt;Uint8Array&gt;
+  process?(operation: ProcessorOperation, source: Uint8Array, mask?: Uint8Array, originalSource?: Uint8Array): Promise&lt;RustWasmAsset&gt;
+}</code></pre></div>
+<p>The small host-facing portion of the WASM facade used by the processor.</p>
+<p>The current facade exposes export already. <code>process</code> is deliberately optional: until the Rust ABI provides a pixel-operation endpoint, those capabilities must not be advertised to Editor Runtime.</p>
+<p>来源：<code>src/processor/rust-wasm-backend.ts:17</code></p>
+<h3 id="rustwasmprocessoroptions"><code>RustWasmProcessorOptions</code><a class="cf-anchor" href="#rustwasmprocessoroptions" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface RustWasmProcessorOptions {
+  
+  readonly wasmUrl?: string | URL
+  
+  readonly jsUrl?: string | URL
+}</code></pre></div>
+<p>Rus/WASM 处理器的加载参数。</p>
+<h2 id="wasmurl-为什么必须可配"><code>wasmUrl</code> 为什么必须可配<a class="cf-anchor" href="#wasmurl-为什么必须可配" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>早先实现硬编码 <code>new URL(&#39;/rust_wasm_processor_bg.wasm&#39;, origin)</code>，即放在站点根路径。 这要求 Host 把 16.7MB 的产物放进 <code>public/</code>——而 <code>public/</code> <strong>不经过 Next 的 <code>assetPrefix</code></strong>，生产环境无法跟随 <code>.next/</code> 上传到 CDN。</p>
+<p>传入 <code>wasmUrl</code> 后，Host 可以把产物放进 <code>_next/static/</code>（自动带 CDN 前缀）， 或用任意 CDN 地址。</p>
+<p>来源：<code>src/processor/rust-wasm/processor.ts:29</code></p>
+<h3 id="selectioncombineinput"><code>SelectionCombineInput</code><a class="cf-anchor" href="#selectioncombineinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface SelectionCombineInput {
+  readonly base: ProcessorSource
+  readonly other: ProcessorSource
+  readonly operation: SelectionOperation
+}</code></pre></div>
+<p>选区布尔（SEL-WASM-01，additive）：复用 Rust <code>selection-combine</code> 的两个载荷槽位 （<code>base</code> = 基准覆盖度、<code>other</code> = 新输入覆盖度；输出恒为不透明灰度覆盖度 PNG）。</p>
+<p><code>operation</code> 直接用冻结契约的四种选区运算（<code>add</code> 在 Rust 侧映射到 <code>union</code> 的 max 语义）， 因此 TS 生产路径不再调用 <code>combineSelectionRasters</code>（纯 TS naive 实现只用于对拍/测试）。</p>
+<p>来源：<code>src/processor/types.ts:131</code></p>
+<h3 id="selectionmaskinput"><code>SelectionMaskInput</code><a class="cf-anchor" href="#selectionmaskinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface SelectionMaskInput {
+  readonly source: ProcessorSource
+  readonly selection: SelectionDefinition
+  readonly mode: &#39;alpha&#39; | &#39;luminance&#39;
+  readonly inverted: boolean
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:117</code></p>
+<h3 id="selectionrefineinput"><code>SelectionRefineInput</code><a class="cf-anchor" href="#selectionrefineinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface SelectionRefineInput {
+  readonly source: ProcessorSource
+  readonly expandPx: number
+  readonly featherPx: number
+}</code></pre></div>
+<p>选区细化（SEL-WASM-01，additive）：复用 Rust <code>selection-refine</code> （冻结顺序：先形态学后羽化；负 <code>expandPx</code> = 收边）。参数按源像素传入， 取整/夹取口径由 Rust 按冻结契约执行（有符号半径：先 |x| 四舍五入再恢复符号）。</p>
+<p>来源：<code>src/processor/types.ts:142</code></p>
+<h3 id="texturecompositeinput"><code>TextureCompositeInput</code><a class="cf-anchor" href="#texturecompositeinput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface TextureCompositeInput {
+  
+  readonly source: ProcessorSource
+  
+  readonly texture: ProcessorSource
+  
+  readonly textureSize: { readonly width: number; readonly height: number }
+  readonly geometry: TextureGeometryProcessor
+  
+  readonly mask?: ProcessorSource
+  
+  readonly opacity: number
+  readonly blendMode: &#39;normal&#39; | &#39;multiply&#39;
+}</code></pre></div>
+<p>来源：<code>src/processor/texture-types.ts:30</code></p>
+<h3 id="texturegeometryprocessor"><code>TextureGeometryProcessor</code><a class="cf-anchor" href="#texturegeometryprocessor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export type TextureGeometryProcessor =
+  | { readonly mode: &#39;plane&#39;; readonly plane: TexturePlaneProcessor }
+  | { readonly mode: &#39;quad&#39;; readonly quad: TextureQuadProcessor }</code></pre></div>
+<p>与 Rust <code>TextureGeometry</code> 的 JSON 形状一致（<code>mode</code> 判别字段）。</p>
+<p>来源：<code>src/processor/texture-types.ts:26</code></p>
+<h3 id="textureplaneprocessor"><code>TexturePlaneProcessor</code><a class="cf-anchor" href="#textureplaneprocessor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface TexturePlaneProcessor {
+  readonly offset: { readonly x: number; readonly y: number }
+  readonly scale: { readonly x: number; readonly y: number }
+  readonly rotation: number
+}</code></pre></div>
+<p>平面贴图参数（目标空间）。</p>
+<p>来源：<code>src/processor/texture-types.ts:11</code></p>
+<h3 id="texturequadprocessor"><code>TextureQuadProcessor</code><a class="cf-anchor" href="#texturequadprocessor" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface TextureQuadProcessor {
+  readonly topLeft: { readonly x: number; readonly y: number }
+  readonly topRight: { readonly x: number; readonly y: number }
+  readonly bottomRight: { readonly x: number; readonly y: number }
+  readonly bottomLeft: { readonly x: number; readonly y: number }
+}</code></pre></div>
+<p>四角透视参数（顺序：左上 → 右上 → 右下 → 左下）。</p>
+<p>来源：<code>src/processor/texture-types.ts:18</code></p>
+<h3 id="trimpngbounds"><code>TrimPngBounds</code><a class="cf-anchor" href="#trimpngbounds" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface TrimPngBounds {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}</code></pre></div>
+<p>E5-PNGTRIM-01：按 Alpha 透明边界裁切 PNG。</p>
+<p>来源：<code>src/processor/types.ts:83</code></p>
+<h3 id="trimpnginput"><code>TrimPngInput</code><a class="cf-anchor" href="#trimpnginput" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface TrimPngInput {
+  readonly source: ProcessorSource
+  
+  readonly threshold?: number
+  
+  readonly padding?: number
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:90</code></p>
+<h3 id="trimpngmetadata"><code>TrimPngMetadata</code><a class="cf-anchor" href="#trimpngmetadata" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="cf-code"><span class="cf-code-lang">ts</span><button type="button" class="cf-copy" data-copy aria-label="复制代码">复制</button><pre><code class="language-ts">export interface TrimPngMetadata {
+  readonly bounds: TrimPngBounds
+  readonly original: { readonly width: number; readonly height: number }
+  readonly empty: boolean
+}</code></pre></div>
+<p>来源：<code>src/processor/types.ts:98</code></p></article>
+<nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/v0.4.2-alpha/api/mcp/"><small>上一页</small><span>MCP 服务端</span></a><a class="cf-pager-next" href="/canvasforge-editor/v0.4.2-alpha/api/react-plugins/"><small>下一页</small><span>React 插件</span></a></nav>
+<footer class="cf-foot">
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
+<p><a href="/canvasforge-editor/v0.4.2-alpha/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/v0.4.2-alpha/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/v0.4.2-alpha/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
+</footer>
+</main>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#图像处理器">图像处理器</a></li><li class="cf-toc-l2"><a href="#函数18">函数（18）</a></li><li class="cf-toc-l3"><a href="#apngframedataurl">apngFrameDataUrl</a></li><li class="cf-toc-l3"><a href="#classifyprocessorerror">classifyProcessorError</a></li><li class="cf-toc-l3"><a href="#createprocessorassetpatches">createProcessorAssetPatches</a></li><li class="cf-toc-l3"><a href="#createprocessordocumentasset">createProcessorDocumentAsset</a></li><li class="cf-toc-l3"><a href="#createprocessorresultpatches">createProcessorResultPatches</a></li><li class="cf-toc-l3"><a href="#createrustwasmprocessingbackend">createRustWasmProcessingBackend</a></li><li class="cf-toc-l3"><a href="#createrustwasmprocessor">createRustWasmProcessor</a></li><li class="cf-toc-l3"><a href="#createrustwasmprocessorbackend">createRustWasmProcessorBackend</a></li><li class="cf-toc-l3"><a href="#defaultrasterizer">defaultRasterizer</a></li><li class="cf-toc-l3"><a href="#describeerrorchain">describeErrorChain</a></li><li class="cf-toc-l3"><a href="#ensurerasterpng">ensureRasterPng</a></li><li class="cf-toc-l3"><a href="#inspectpngwithrust">inspectPngWithRust</a></li><li class="cf-toc-l3"><a href="#ispngbytes">isPngBytes</a></li><li class="cf-toc-l3"><a href="#normalizeguidedmattingroi">normalizeGuidedMattingRoi</a></li><li class="cf-toc-l3"><a href="#processorerrorkey">processorErrorKey</a></li><li class="cf-toc-l3"><a href="#rasterbytes">rasterBytes</a></li><li class="cf-toc-l3"><a href="#resolvebrowserrasterizer">resolveBrowserRasterizer</a></li><li class="cf-toc-l3"><a href="#validateguidedmattinginput">validateGuidedMattingInput</a></li><li class="cf-toc-l2"><a href="#类4">类（4）</a></li><li class="cf-toc-l3"><a href="#imageprocessorerror">ImageProcessorError</a></li><li class="cf-toc-l3"><a href="#processorboundaryerror">ProcessorBoundaryError</a></li><li class="cf-toc-l3"><a href="#processorfailureinjection">ProcessorFailureInjection</a></li><li class="cf-toc-l3"><a href="#rustwasmimageprocessor">RustWasmImageProcessor</a></li><li class="cf-toc-l2"><a href="#常量与实例3">常量与实例（3）</a></li><li class="cf-toc-l3"><a href="#processorerrorcodes">PROCESSORERRORCODES</a></li><li class="cf-toc-l3"><a href="#rastercachemaxentries">RASTERCACHEMAXENTRIES</a></li><li class="cf-toc-l3"><a href="#rastercachemaxpayloadbytes">RASTERCACHEMAXPAYLOADBYTES</a></li><li class="cf-toc-l2"><a href="#类型别名126">类型别名（126）</a></li><li class="cf-toc-l3"><a href="#apngaligncanvas">ApngAlignCanvas</a></li><li class="cf-toc-l3"><a href="#apngalignerror">ApngAlignError</a></li><li class="cf-toc-l3"><a href="#apngalignframeinfo">ApngAlignFrameInfo</a></li><li class="cf-toc-l3"><a href="#apngaligninput">ApngAlignInput</a></li><li class="cf-toc-l3"><a href="#apngalignmode">ApngAlignMode</a></li><li class="cf-toc-l3"><a href="#apngalignoptions">ApngAlignOptions</a></li><li class="cf-toc-l3"><a href="#apngalignpoint">ApngAlignPoint</a></li><li class="cf-toc-l3"><a href="#apngalignresult">ApngAlignResult</a></li><li class="cf-toc-l3"><a href="#apngalignsuccess">ApngAlignSuccess</a></li><li class="cf-toc-l3"><a href="#apngaligntarget">ApngAlignTarget</a></li><li class="cf-toc-l3"><a href="#apngcanvassize">ApngCanvasSize</a></li><li class="cf-toc-l3"><a href="#apngdecodedframe">ApngDecodedFrame</a></li><li class="cf-toc-l3"><a href="#apngencodeaddframeinput">ApngEncodeAddFrameInput</a></li><li class="cf-toc-l3"><a href="#apngencodeaddresult">ApngEncodeAddResult</a></li><li class="cf-toc-l3"><a href="#apngencodeaddsuccess">ApngEncodeAddSuccess</a></li><li class="cf-toc-l3"><a href="#apngencodebegininput">ApngEncodeBeginInput</a></li><li class="cf-toc-l3"><a href="#apngencodebeginresult">ApngEncodeBeginResult</a></li><li class="cf-toc-l3"><a href="#apngencodebeginsuccess">ApngEncodeBeginSuccess</a></li><li class="cf-toc-l3"><a href="#apngencodecancelresult">ApngEncodeCancelResult</a></li><li class="cf-toc-l3"><a href="#apngencodecancelsuccess">ApngEncodeCancelSuccess</a></li><li class="cf-toc-l3"><a href="#apngencodecanvas">ApngEncodeCanvas</a></li><li class="cf-toc-l3"><a href="#apngencodeerror">ApngEncodeError</a></li><li class="cf-toc-l3"><a href="#apngencodefinishresult">ApngEncodeFinishResult</a></li><li class="cf-toc-l3"><a href="#apngencodefinishsuccess">ApngEncodeFinishSuccess</a></li><li class="cf-toc-l3"><a href="#apngencodeframe">ApngEncodeFrame</a></li><li class="cf-toc-l3"><a href="#apngencodeinput">ApngEncodeInput</a></li><li class="cf-toc-l3"><a href="#apngencoderesult">ApngEncodeResult</a></li><li class="cf-toc-l3"><a href="#apngencodesessioninput">ApngEncodeSessionInput</a></li><li class="cf-toc-l3"><a href="#apngencodesuccess">ApngEncodeSuccess</a></li><li class="cf-toc-l3"><a href="#apngexportcanvas">ApngExportCanvas</a></li><li class="cf-toc-l3"><a href="#apngexporterror">ApngExportError</a></li><li class="cf-toc-l3"><a href="#apngexportinput">ApngExportInput</a></li><li class="cf-toc-l3"><a href="#apngexportresult">ApngExportResult</a></li><li class="cf-toc-l3"><a href="#apngexportsuccess">ApngExportSuccess</a></li><li class="cf-toc-l3"><a href="#apngframe">ApngFrame</a></li><li class="cf-toc-l3"><a href="#apngframeserror">ApngFramesError</a></li><li class="cf-toc-l3"><a href="#apngframesinput">ApngFramesInput</a></li><li class="cf-toc-l3"><a href="#apngframesresult">ApngFramesResult</a></li><li class="cf-toc-l3"><a href="#apngframessuccess">ApngFramesSuccess</a></li><li class="cf-toc-l3"><a href="#apnginfoerror">ApngInfoError</a></li><li class="cf-toc-l3"><a href="#apnginfoinput">ApngInfoInput</a></li><li class="cf-toc-l3"><a href="#apnginforesult">ApngInfoResult</a></li><li class="cf-toc-l3"><a href="#apnginfosuccess">ApngInfoSuccess</a></li><li class="cf-toc-l3"><a href="#apngstreamerror">ApngStreamError</a></li><li class="cf-toc-l3"><a href="#apngtrimcanvas">ApngTrimCanvas</a></li><li class="cf-toc-l3"><a href="#apngtrimerror">ApngTrimError</a></li><li class="cf-toc-l3"><a href="#apngtrimframeinfo">ApngTrimFrameInfo</a></li><li class="cf-toc-l3"><a href="#apngtriminput">ApngTrimInput</a></li><li class="cf-toc-l3"><a href="#apngtrimoptions">ApngTrimOptions</a></li><li class="cf-toc-l3"><a href="#apngtrimresult">ApngTrimResult</a></li><li class="cf-toc-l3"><a href="#apngtrimsuccess">ApngTrimSuccess</a></li><li class="cf-toc-l3"><a href="#assetresult">AssetResult</a></li><li class="cf-toc-l3"><a href="#brushinput">BrushInput</a></li><li class="cf-toc-l3"><a href="#classifiedprocessorerror">ClassifiedProcessorError</a></li><li class="cf-toc-l3"><a href="#cutoutinput">CutoutInput</a></li><li class="cf-toc-l3"><a href="#exifdata">ExifData</a></li><li class="cf-toc-l3"><a href="#exiffield">ExifField</a></li><li class="cf-toc-l3"><a href="#exportinput">ExportInput</a></li><li class="cf-toc-l3"><a href="#filterinput">FilterInput</a></li><li class="cf-toc-l3"><a href="#guidedmattinginput">GuidedMattingInput</a></li><li class="cf-toc-l3"><a href="#guidedmattingprompt">GuidedMattingPrompt</a></li><li class="cf-toc-l3"><a href="#guidedmattingroi">GuidedMattingRoi</a></li><li class="cf-toc-l3"><a href="#imagechannel">ImageChannel</a></li><li class="cf-toc-l3"><a href="#imagemetadatadiagnostic">ImageMetadataDiagnostic</a></li><li class="cf-toc-l3"><a href="#imagemetadataerror">ImageMetadataError</a></li><li class="cf-toc-l3"><a href="#imagemetadatainput">ImageMetadataInput</a></li><li class="cf-toc-l3"><a href="#imagemetadataresult">ImageMetadataResult</a></li><li class="cf-toc-l3"><a href="#imagemetadatasuccess">ImageMetadataSuccess</a></li><li class="cf-toc-l3"><a href="#imageprocessor">ImageProcessor</a></li><li class="cf-toc-l3"><a href="#jpegsegment">JpegSegment</a></li><li class="cf-toc-l3"><a href="#liquifyinput">LiquifyInput</a></li><li class="cf-toc-l3"><a href="#localwarpinput">LocalWarpInput</a></li><li class="cf-toc-l3"><a href="#localwarpprocessorgrid">LocalWarpProcessorGrid</a></li><li class="cf-toc-l3"><a href="#localwarpprocessorpoint">LocalWarpProcessorPoint</a></li><li class="cf-toc-l3"><a href="#maskcombineinput">MaskCombineInput</a></li><li class="cf-toc-l3"><a href="#maskcombineoperation">MaskCombineOperation</a></li><li class="cf-toc-l3"><a href="#maskinput">MaskInput</a></li><li class="cf-toc-l3"><a href="#maskrefinementinput">MaskRefinementInput</a></li><li class="cf-toc-l3"><a href="#pngmetadatachunk">PngMetadataChunk</a></li><li class="cf-toc-l3"><a href="#pngmetadataerror">PngMetadataError</a></li><li class="cf-toc-l3"><a href="#pngmetadataexif">PngMetadataExif</a></li><li class="cf-toc-l3"><a href="#pngmetadataiccp">PngMetadataIccp</a></li><li class="cf-toc-l3"><a href="#pngmetadatainput">PngMetadataInput</a></li><li class="cf-toc-l3"><a href="#pngmetadataphys">PngMetadataPhys</a></li><li class="cf-toc-l3"><a href="#pngmetadataresult">PngMetadataResult</a></li><li class="cf-toc-l3"><a href="#pngmetadatasrgb">PngMetadataSrgb</a></li><li class="cf-toc-l3"><a href="#pngmetadatasuccess">PngMetadataSuccess</a></li><li class="cf-toc-l3"><a href="#pngmetadatatext">PngMetadataText</a></li><li class="cf-toc-l3"><a href="#pngmetadatatextedit">PngMetadataTextEdit</a></li><li class="cf-toc-l3"><a href="#pngmetadatatime">PngMetadataTime</a></li><li class="cf-toc-l3"><a href="#pngmetadatawriteerror">PngMetadataWriteError</a></li><li class="cf-toc-l3"><a href="#pngmetadatawriteinput">PngMetadataWriteInput</a></li><li class="cf-toc-l3"><a href="#pngmetadatawriteresult">PngMetadataWriteResult</a></li><li class="cf-toc-l3"><a href="#pngmetadatawritespec">PngMetadataWriteSpec</a></li><li class="cf-toc-l3"><a href="#pngmetadatawritesuccess">PngMetadataWriteSuccess</a></li><li class="cf-toc-l3"><a href="#processorcapability">ProcessorCapability</a></li><li class="cf-toc-l3"><a href="#processorerrorcode">ProcessorErrorCode</a></li><li class="cf-toc-l3"><a href="#processorfailureinjectionoptions">ProcessorFailureInjectionOptions</a></li><li class="cf-toc-l3"><a href="#processorfailureinjectionstatus">ProcessorFailureInjectionStatus</a></li><li class="cf-toc-l3"><a href="#processorfailureinjector">ProcessorFailureInjector</a></li><li class="cf-toc-l3"><a href="#processorinjectionplan">ProcessorInjectionPlan</a></li><li class="cf-toc-l3"><a href="#processorinjectionrule">ProcessorInjectionRule</a></li><li class="cf-toc-l3"><a href="#processorjobkind">ProcessorJobKind</a></li><li class="cf-toc-l3"><a href="#processoroperation">ProcessorOperation</a></li><li class="cf-toc-l3"><a href="#processorresultpatchoptions">ProcessorResultPatchOptions</a></li><li class="cf-toc-l3"><a href="#processorsource">ProcessorSource</a></li><li class="cf-toc-l3"><a href="#rasterizeinput">RasterizeInput</a></li><li class="cf-toc-l3"><a href="#rasterizeinputoptions">RasterizeInputOptions</a></li><li class="cf-toc-l3"><a href="#rasterizetopng">RasterizeToPng</a></li><li class="cf-toc-l3"><a href="#rustlocalwarpcapabilities">RustLocalWarpCapabilities</a></li><li class="cf-toc-l3"><a href="#rusttexturecapabilities">RustTextureCapabilities</a></li><li class="cf-toc-l3"><a href="#rustwasmasset">RustWasmAsset</a></li><li class="cf-toc-l3"><a href="#rustwasmprocessorbackend">RustWasmProcessorBackend</a></li><li class="cf-toc-l3"><a href="#rustwasmprocessorbackendoptions">RustWasmProcessorBackendOptions</a></li><li class="cf-toc-l3"><a href="#rustwasmprocessorhost">RustWasmProcessorHost</a></li><li class="cf-toc-l3"><a href="#rustwasmprocessoroptions">RustWasmProcessorOptions</a></li><li class="cf-toc-l2"><a href="#wasmurl-为什么必须可配">wasmUrl 为什么必须可配</a></li><li class="cf-toc-l3"><a href="#selectioncombineinput">SelectionCombineInput</a></li><li class="cf-toc-l3"><a href="#selectionmaskinput">SelectionMaskInput</a></li><li class="cf-toc-l3"><a href="#selectionrefineinput">SelectionRefineInput</a></li><li class="cf-toc-l3"><a href="#texturecompositeinput">TextureCompositeInput</a></li><li class="cf-toc-l3"><a href="#texturegeometryprocessor">TextureGeometryProcessor</a></li><li class="cf-toc-l3"><a href="#textureplaneprocessor">TexturePlaneProcessor</a></li><li class="cf-toc-l3"><a href="#texturequadprocessor">TextureQuadProcessor</a></li><li class="cf-toc-l3"><a href="#trimpngbounds">TrimPngBounds</a></li><li class="cf-toc-l3"><a href="#trimpnginput">TrimPngInput</a></li><li class="cf-toc-l3"><a href="#trimpngmetadata">TrimPngMetadata</a></li></ul></div></aside>
+</div>
+<div class="cf-modal" data-cf-search hidden>
+<div class="cf-modal-panel">
+<input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
+<div class="cf-modal-results" data-cf-search-results></div>
+</div></div>
+<script src="/canvasforge-editor/v0.4.2-alpha/assets/site.js?v=0.4.2-alpha" defer></script>
+</body></html>
