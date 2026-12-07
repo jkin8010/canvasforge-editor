@@ -7,16 +7,16 @@
 <meta name="description" content="贡献指南 感谢你愿意改进 @jkin8010/canvasforge-editor 。本文件说明本项目的协作方式与合入标准。 开发环境 Node.js 20.19+，pnpm 11。 Rust/WASM 相关改动需要 wasm32-unknown-unknown 目标与 wasm-bindgen 工具链， 产物位于 e" />
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.1-alpha" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.2-alpha" />
 <link rel="alternate" type="text/markdown" href="/canvasforge-editor/reference/contributing.md" title="Markdown 原文" />
 <link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
-<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
 <header class="cf-top">
 <button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
 <a class="cf-brand" href="/canvasforge-editor/"><img class="cf-brand-mark" src="/canvasforge-editor/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
-<span class="cf-version" title="包版本">v0.4.1-alpha</span>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
 <span class="cf-top-spacer"></span>
 <button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
 <a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
@@ -172,12 +172,13 @@ pnpm build</code></pre></div>
 <li>站点由 <code>.github/workflows/docs.yml</code> 在 CI 生成并推送到 <code>gh-pages</code> 分支（<code>scripts/docs/publish-gh-pages.sh</code>）：分支根部替换为最新站点，历史 <code>/v&lt;version&gt;/</code> 快照原样保留，<code>versions.json</code> 由脚本重写供顶栏版本选择器使用。</li>
 <li>仓库 Pages 设置需为 <em>Deploy from a branch</em> / <code>gh-pages</code> / <code>(root)</code>；改用 Pages artifact 会在每次发布时整份替换，旧版本快照随即消失。</li>
 <li>发布版本（<code>release published</code> 或 tag <code>v*</code>）时 workflow 会带上 <code>DOCS_SNAPSHOT_VERSION</code>，构建阶段额外产出一份版本快照。</li>
+<li>快照出问题时用 <code>gh workflow run docs.yml --ref main -f snapshot=0.4.1-alpha</code> 重出一份，不要移动已经发布的 tag：tag 指向的是那次发布真正构建的提交。</li>
 </ul>
 <h2 id="许可证">许可证<a class="cf-anchor" href="#许可证" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>本项目使用 <a href="https://github.com/jkin8010/canvasforge-editor/blob/main/LICENSE" target="_blank" rel="noreferrer noopener">Apache-2.0</a>。提交 PR 即表示你同意以同一许可证授权你的贡献。</p></article>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/reference/roadmap/"><small>上一页</small><span>路线图</span></a><a class="cf-pager-next" href="/canvasforge-editor/reference/security/"><small>下一页</small><span>安全策略</span></a></nav>
 <footer class="cf-foot">
-<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
 <p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
@@ -188,5 +189,5 @@ pnpm build</code></pre></div>
 <input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
 <div class="cf-modal-results" data-cf-search-results></div>
 </div></div>
-<script src="/canvasforge-editor/assets/site.js?v=0.4.1-alpha" defer></script>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.2-alpha" defer></script>
 </body></html>

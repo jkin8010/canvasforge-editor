@@ -7,16 +7,16 @@
 <meta name="description" content="把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。" />
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.1-alpha" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.2-alpha" />
 
 <link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
-<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
 <header class="cf-top">
 <button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
 <a class="cf-brand" href="/canvasforge-editor/"><img class="cf-brand-mark" src="/canvasforge-editor/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
-<span class="cf-version" title="包版本">v0.4.1-alpha</span>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
 <span class="cf-top-spacer"></span>
 <button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
 <a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
@@ -174,7 +174,7 @@ if (engine.contractVersion !== EDITOR_CONTRACT_VERSION) {
 </ul></article><div class="cf-cards"><section class="cf-card"><h3>使用指南</h3><p>从装配第一个工作区到扩展插件，按接入顺序读。</p><ul><li><a href="/canvasforge-editor/guide/">使用指南</a></li><li><a href="/canvasforge-editor/guide/getting-started/">快速开始</a></li><li><a href="/canvasforge-editor/guide/concepts/">核心概念</a></li><li><a href="/canvasforge-editor/guide/react-workspace/">React 工作区</a></li><li><a href="/canvasforge-editor/guide/core-model/">核心模型：文档、补丁、命令</a></li><li><a href="/canvasforge-editor/guide/engine/">渲染引擎</a></li></ul></section><section class="cf-card"><h3>API 参考</h3><p>从源码类型声明实时抽取的符号参考，随版本更新。</p><ul><li><a href="/canvasforge-editor/api/">总览</a></li><li><a href="/canvasforge-editor/api/core/">核心模型</a></li><li><a href="/canvasforge-editor/api/engine-leafer/">Leafer 引擎</a></li><li><a href="/canvasforge-editor/api/engine/">渲染引擎契约</a></li><li><a href="/canvasforge-editor/api/i18n/">国际化</a></li><li><a href="/canvasforge-editor/api/main/">主入口</a></li></ul></section><section class="cf-card"><h3>架构设计</h3><p>文档模型、命令边界、插件架构、渲染一致性与像素契约。</p><ul><li><a href="/canvasforge-editor/architecture/">架构设计</a></li><li><a href="/canvasforge-editor/architecture/overview/">Editor 总体架构</a></li><li><a href="/canvasforge-editor/architecture/document-model/">Canonical Document Model</a></li><li><a href="/canvasforge-editor/architecture/command/">Command 与 History</a></li><li><a href="/canvasforge-editor/architecture/plugin/">Plugin 机制</a></li><li><a href="/canvasforge-editor/architecture/engine/">Engine Contract</a></li></ul></section><section class="cf-card"><h3>交互设计</h3><p>工具、选择、笔刷与撤销的交互规则。</p><ul><li><a href="/canvasforge-editor/interaction/">交互设计</a></li><li><a href="/canvasforge-editor/interaction/brush/">Brush 交互</a></li><li><a href="/canvasforge-editor/interaction/history/">History 交互</a></li><li><a href="/canvasforge-editor/interaction/selection/">Selection 交互</a></li><li><a href="/canvasforge-editor/interaction/transform/">Transform 交互</a></li></ul></section><section class="cf-card"><h3>信息架构</h3><p>面板、菜单与信息层级的组织方式。</p><ul><li><a href="/canvasforge-editor/information-architecture/">信息架构</a></li><li><a href="/canvasforge-editor/information-architecture/document/">Document 信息架构</a></li><li><a href="/canvasforge-editor/information-architecture/menu/">Menu 信息架构</a></li><li><a href="/canvasforge-editor/information-architecture/panel/">Panel 信息架构</a></li><li><a href="/canvasforge-editor/information-architecture/workspace/">Workspace 信息架构</a></li></ul></section><section class="cf-card"><h3>架构决策记录</h3><p>每条决策当时的约束、备选与代价。</p><ul><li><a href="/canvasforge-editor/adr/">架构决策记录</a></li><li><a href="/canvasforge-editor/adr/0001-canonical-document-model/">ADR 0001：采用引擎无关的 Canonical Document Model</a></li><li><a href="/canvasforge-editor/adr/0002-fabric-render-adapter/">ADR 0002：将 Fabric.js 隔离在 Engine Contract 后</a></li><li><a href="/canvasforge-editor/adr/0003-git-based-consumption/">ADR 0003：通过 Git 消费 Package</a></li><li><a href="/canvasforge-editor/adr/0004-external-services-as-plugins/">ADR 0004：所有外部服务通过 Plugin 接入</a></li><li><a href="/canvasforge-editor/adr/0005-agentic-editor-platform/">ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界</a></li></ul></section><section class="cf-card"><h3>项目文档</h3><p>MCP 服务端、更新日志、路线图与协作规范。</p><ul><li><a href="/canvasforge-editor/reference/">项目文档</a></li><li><a href="/canvasforge-editor/reference/mcp/">MCP 服务端</a></li><li><a href="/canvasforge-editor/reference/changelog/">更新日志</a></li><li><a href="/canvasforge-editor/reference/roadmap/">路线图</a></li><li><a href="/canvasforge-editor/reference/contributing/">贡献指南</a></li><li><a href="/canvasforge-editor/reference/security/">安全策略</a></li></ul></section></div></article>
 
 <footer class="cf-foot">
-<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
 <p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
@@ -184,5 +184,5 @@ if (engine.contractVersion !== EDITOR_CONTRACT_VERSION) {
 <input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
 <div class="cf-modal-results" data-cf-search-results></div>
 </div></div>
-<script src="/canvasforge-editor/assets/site.js?v=0.4.1-alpha" defer></script>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.2-alpha" defer></script>
 </body></html>

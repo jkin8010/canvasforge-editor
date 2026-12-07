@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/automation-boundary/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/automation-boundary.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/automation-boundary/ · 版本 v0.4.2-alpha · 源文件 docs/04-editor-architecture/automation-boundary.md -->
 
 # 自动化边界：MCP / 多模态 / 人
 

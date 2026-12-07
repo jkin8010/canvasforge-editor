@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/i18n-architecture/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/i18n-architecture.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/i18n-architecture/ · 版本 v0.4.2-alpha · 源文件 docs/04-editor-architecture/i18n-architecture.md -->
 
 # Editor 国际化（i18n）架构与验收
 

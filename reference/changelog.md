@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/changelog/ · 版本 v0.4.1-alpha · 源文件 CHANGELOG.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/changelog/ · 版本 v0.4.2-alpha · 源文件 CHANGELOG.md -->
 
 # Changelog
 
@@ -7,6 +7,14 @@
 版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
 ## [Unreleased]
+
+## [0.4.2-alpha] - 2026-12-07
+
+主题：**README 加 M8ven 徽章**——记录本项目在 M8ven 的 MCP 评分入口，其余内容不变。
+
+### Added
+
+- README 徽章区新增 M8ven Score 徽章（链接到 `https://m8ven.ai/mcp/jkin8010-canvasforge-editor-pv4j6e`）。
 
 ## [0.4.1-alpha] - 2026-12-03
 
@@ -369,6 +377,7 @@
 
 - alpha 阶段 API 仍可能按 semver 预发布规则调整；破坏性变更只会在 minor 提级时发生。
 
+[0.4.2-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.2-alpha
 [0.4.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.1-alpha
 [0.4.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.0-alpha
 [0.3.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.1-alpha

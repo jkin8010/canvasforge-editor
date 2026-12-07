@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0005-agentic-editor-platform/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0005-agentic-editor-platform.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0005-agentic-editor-platform/ · 版本 v0.4.2-alpha · 源文件 docs/adr/0005-agentic-editor-platform.md -->
 
 # ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界
 

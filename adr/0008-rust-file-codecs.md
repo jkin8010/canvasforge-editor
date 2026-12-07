@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0008-rust-file-codecs/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0008-rust-file-codecs.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0008-rust-file-codecs/ · 版本 v0.4.2-alpha · 源文件 docs/adr/0008-rust-file-codecs.md -->
 
 # ADR 0008：PNG/APNG 与 .mopng 文件读写由 Rust 实现
 

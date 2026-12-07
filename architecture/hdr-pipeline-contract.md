@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/hdr-pipeline-contract/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/hdr-pipeline-contract.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/hdr-pipeline-contract/ · 版本 v0.4.2-alpha · 源文件 docs/04-editor-architecture/hdr-pipeline-contract.md -->
 
 # HDR 与位深管线契约
 

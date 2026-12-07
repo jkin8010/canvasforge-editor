@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/core-model/ · 版本 v0.4.1-alpha · 源文件 docs/guide/core-model.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/core-model/ · 版本 v0.4.2-alpha · 源文件 docs/guide/core-model.md -->
 
 # 核心模型：文档、补丁、命令
 

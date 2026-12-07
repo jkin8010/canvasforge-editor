@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/history/ · 版本 v0.4.1-alpha · 源文件 docs/03-interaction/history.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/history/ · 版本 v0.4.2-alpha · 源文件 docs/03-interaction/history.md -->
 
 # History 交互
 

@@ -7,16 +7,16 @@
 <meta name="description" content="ADR 0005：Agentic Editor 使用语义能力与事务作为公共边界 状态：Proposed 日期：2026-09-29 2026-10-12 整理：本 ADR 保留 Proposed 状态；通用 Agentic 方案已归档，不作为当前全自动 Agent 或 95% Compositor 对等的开发承诺。近期" />
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.1-alpha" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.2-alpha" />
 <link rel="alternate" type="text/markdown" href="/canvasforge-editor/adr/0005-agentic-editor-platform.md" title="Markdown 原文" />
 <link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
-<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
 <header class="cf-top">
 <button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
 <a class="cf-brand" href="/canvasforge-editor/"><img class="cf-brand-mark" src="/canvasforge-editor/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
-<span class="cf-version" title="包版本">v0.4.1-alpha</span>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
 <span class="cf-top-spacer"></span>
 <button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
 <a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
@@ -140,7 +140,7 @@
 <p>Editor 的能力可以在没有默认 React Workspace 的情况下被调用和测试。Host 集成需要维护版本化协议、权限、成本、取消、超时和 provenance。功能实现成本会增加，但可以避免 UI、Agent 和 Engine 形成不可替换的耦合。</p></article>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/adr/0004-external-services-as-plugins/"><small>上一页</small><span>ADR 0004：所有外部服务通过 Plugin 接入</span></a><a class="cf-pager-next" href="/canvasforge-editor/adr/0006-history-transaction-model/"><small>下一页</small><span>ADR 0006：History 以用户事务为单位，不按 Command 合并</span></a></nav>
 <footer class="cf-foot">
-<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
 <p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
@@ -151,5 +151,5 @@
 <input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
 <div class="cf-modal-results" data-cf-search-results></div>
 </div></div>
-<script src="/canvasforge-editor/assets/site.js?v=0.4.1-alpha" defer></script>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.2-alpha" defer></script>
 </body></html>

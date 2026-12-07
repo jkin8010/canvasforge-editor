@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/security/ · 版本 v0.4.1-alpha · 源文件 SECURITY.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/reference/security/ · 版本 v0.4.2-alpha · 源文件 SECURITY.md -->
 
 # 安全策略
 

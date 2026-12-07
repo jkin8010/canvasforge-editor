@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0006-history-transaction-model/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0006-history-transaction-model.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0006-history-transaction-model/ · 版本 v0.4.2-alpha · 源文件 docs/adr/0006-history-transaction-model.md -->
 
 # ADR 0006：History 以用户事务为单位，不按 Command 合并
 

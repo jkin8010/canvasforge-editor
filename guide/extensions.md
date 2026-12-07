@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/extensions/ · 版本 v0.4.1-alpha · 源文件 docs/guide/extensions.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/extensions/ · 版本 v0.4.2-alpha · 源文件 docs/guide/extensions.md -->
 
 # 扩展：插件、动作、国际化
 

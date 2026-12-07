@@ -7,16 +7,16 @@
 <meta name="description" content="快速开始 环境要求 项 版本 说明 Node.js = 20 仓库 engines 字段约束 pnpm 11.x 仓库使用 pnpm@11.5.2 ；npm/yarn 能装包，但跑不了本仓库脚本 React 19.x react / react-dom 是 peer 依赖，只在使用 /react 面时需要 浏览器 支持" />
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.1-alpha" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.2-alpha" />
 <link rel="alternate" type="text/markdown" href="/canvasforge-editor/guide/getting-started.md" title="Markdown 原文" />
 <link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
-<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
 <header class="cf-top">
 <button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
 <a class="cf-brand" href="/canvasforge-editor/"><img class="cf-brand-mark" src="/canvasforge-editor/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
-<span class="cf-version" title="包版本">v0.4.1-alpha</span>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
 <span class="cf-top-spacer"></span>
 <button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
 <a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
@@ -204,7 +204,7 @@ pnpm build</code></pre></div>
 <div class="cf-table"><table><thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead><tbody><tr><td>画布空白，控制台提示引擎未挂载</td><td><code>engineFactory</code> 每次 render 重新创建</td><td>提到模块作用域或用 <code>useRef</code> 固定</td></tr><tr><td>处理器报 <code>processor-unavailable</code></td><td>WASM 产物没托管或 <code>initialize()</code> 未成功</td><td>检查静态资源路径与 MIME，必要时先降级为纯引擎路径</td></tr><tr><td>面板布局每次刷新都重置</td><td><code>layoutStorage</code> 实例身份不稳定</td><td>用 <code>useMemo</code> 或模块级常量持有 storage</td></tr><tr><td>打包后 <code>.wasm</code> 404</td><td>资源用了根绝对路径，部署在子路径</td><td>用 <code>new URL(&#39;file.wasm&#39;, document.baseURI)</code> 解析</td></tr><tr><td>类型报错 <code>Cannot find module .../react/styles.css</code></td><td>缺样式声明</td><td>在 <code>vite-env.d.ts</code> 里确认 <code>vite/client</code> 类型已引入</td></tr></tbody></table></div></article>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/guide/"><small>上一页</small><span>使用指南</span></a><a class="cf-pager-next" href="/canvasforge-editor/guide/concepts/"><small>下一页</small><span>核心概念</span></a></nav>
 <footer class="cf-foot">
-<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
 <p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
@@ -215,5 +215,5 @@ pnpm build</code></pre></div>
 <input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
 <div class="cf-modal-results" data-cf-search-results></div>
 </div></div>
-<script src="/canvasforge-editor/assets/site.js?v=0.4.1-alpha" defer></script>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.2-alpha" defer></script>
 </body></html>

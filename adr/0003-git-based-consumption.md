@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0003-git-based-consumption/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0003-git-based-consumption.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0003-git-based-consumption/ · 版本 v0.4.2-alpha · 源文件 docs/adr/0003-git-based-consumption.md -->
 
 # ADR 0003：通过 Git 消费 Package
 

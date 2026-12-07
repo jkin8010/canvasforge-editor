@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/scoped-history/ · 版本 v0.4.1-alpha · 源文件 docs/04-editor-architecture/scoped-history.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/architecture/scoped-history/ · 版本 v0.4.2-alpha · 源文件 docs/04-editor-architecture/scoped-history.md -->
 
 # 分层 History 与编辑子会话
 

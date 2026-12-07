@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/transform/ · 版本 v0.4.1-alpha · 源文件 docs/03-interaction/transform.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/interaction/transform/ · 版本 v0.4.2-alpha · 源文件 docs/03-interaction/transform.md -->
 
 # Transform 交互
 

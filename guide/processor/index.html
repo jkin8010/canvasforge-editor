@@ -7,16 +7,16 @@
 <meta name="description" content="图像处理器 像素运算在 @jkin8010/canvasforge-editor/processor 。它是一层 客户端 ：定义操作语汇、能力协商与错误分类，真正的计算由宿主托管的运行时（当前是 Rust/WASM）执行。 为什么分层 文档层不该知道 掩码是怎么算的 ； 计算实现要能替换（WASM、Worker、未来原" />
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.1-alpha" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.2-alpha" />
 <link rel="alternate" type="text/markdown" href="/canvasforge-editor/guide/processor.md" title="Markdown 原文" />
 <link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
-<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
 <header class="cf-top">
 <button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
 <a class="cf-brand" href="/canvasforge-editor/"><img class="cf-brand-mark" src="/canvasforge-editor/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
-<span class="cf-version" title="包版本">v0.4.1-alpha</span>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
 <span class="cf-top-spacer"></span>
 <button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
 <a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
@@ -197,7 +197,7 @@ console.log(result.assetId, result.width, result.height)</code></pre></div>
 <p><code>normalizeGuidedMattingRoi</code> 与 <code>validateGuidedMattingInput</code> 把 ROI 与提示点收进合法域（越界 ROI 会毁掉整个抠图结果，且失败得毫无提示）。<code>inspectPngWithRust</code> 从入口直接可用，用于读 PNG 元数据而不必建处理器实例。</p></article>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/guide/engine/"><small>上一页</small><span>渲染引擎</span></a><a class="cf-pager-next" href="/canvasforge-editor/guide/export/"><small>下一页</small><span>导出</span></a></nav>
 <footer class="cf-foot">
-<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
 <p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
@@ -208,5 +208,5 @@ console.log(result.assetId, result.width, result.height)</code></pre></div>
 <input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
 <div class="cf-modal-results" data-cf-search-results></div>
 </div></div>
-<script src="/canvasforge-editor/assets/site.js?v=0.4.1-alpha" defer></script>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.2-alpha" defer></script>
 </body></html>

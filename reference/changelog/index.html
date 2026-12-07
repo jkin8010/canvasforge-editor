@@ -4,19 +4,19 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Changelog · CanvasForge Editor</title>
-<meta name="description" content="Changelog 本项目所有值得注意的变更都记录在这里。格式遵循 Keep a Changelog ， 版本号遵循 Semantic Versioning 。 [Unreleased] [0.4.1-alpha] - 2026-12-03 主题： 文档站上线 ——对外接口文档、使用文档与 Playground 展示页" />
+<meta name="description" content="Changelog 本项目所有值得注意的变更都记录在这里。格式遵循 Keep a Changelog ， 版本号遵循 Semantic Versioning 。 [Unreleased] [0.4.2-alpha] - 2026-12-07 主题： README 加 M8ven 徽章 ——记录本项目在 M8ven 的 " />
 <link rel="icon" type="image/png" href="/canvasforge-editor/assets/favicon.png" />
 <link rel="apple-touch-icon" href="/canvasforge-editor/assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.1-alpha" />
+<link rel="stylesheet" href="/canvasforge-editor/assets/site.css?v=0.4.2-alpha" />
 <link rel="alternate" type="text/markdown" href="/canvasforge-editor/reference/changelog.md" title="Markdown 原文" />
 <link rel="alternate" type="text/plain" href="/canvasforge-editor/llms-full.txt" title="全文 Markdown" />
-<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.1-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
+<script>window.__CF__={base:"/canvasforge-editor/",version:"0.4.2-alpha"};document.documentElement.dataset.theme=localStorage.getItem("cf-theme")||"dark";</script>
 </head>
 <body>
 <header class="cf-top">
 <button class="cf-burger" type="button" aria-label="打开导航" data-cf-burger><span></span><span></span><span></span></button>
 <a class="cf-brand" href="/canvasforge-editor/"><img class="cf-brand-mark" src="/canvasforge-editor/assets/logo.png" alt="" width="26" height="26" /><span class="cf-brand-name">CanvasForge Editor</span></a>
-<span class="cf-version" title="包版本">v0.4.1-alpha</span>
+<span class="cf-version" title="包版本">v0.4.2-alpha</span>
 <span class="cf-top-spacer"></span>
 <button class="cf-search-btn" type="button" data-cf-search-open><span>搜索文档</span><kbd>/</kbd></button>
 <a class="cf-top-link" href="/canvasforge-editor/playground/?runtime=wasm" target="_blank" rel="noreferrer">Playground</a>
@@ -128,9 +128,15 @@
 <article class="cf-article"><h1 id="changelog">Changelog<a class="cf-anchor" href="#changelog" aria-hidden="true" tabindex="-1">#</a></h1>
 <p>本项目所有值得注意的变更都记录在这里。格式遵循 <a href="https://keepachangelog.com/zh-CN/1.1.0/" target="_blank" rel="noreferrer noopener">Keep a Changelog</a>， 版本号遵循 <a href="https://semver.org/lang/zh-CN/" target="_blank" rel="noreferrer noopener">Semantic Versioning</a>。</p>
 <h2 id="unreleased">[Unreleased]<a class="cf-anchor" href="#unreleased" aria-hidden="true" tabindex="-1">#</a></h2>
+<h2 id="042-alpha---2026-12-07">[0.4.2-alpha] - 2026-12-07<a class="cf-anchor" href="#042-alpha---2026-12-07" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>主题：<strong>README 加 M8ven 徽章</strong>——记录本项目在 M8ven 的 MCP 评分入口，其余内容不变。</p>
+<h3 id="added">Added<a class="cf-anchor" href="#added" aria-hidden="true" tabindex="-1">#</a></h3>
+<ul>
+<li>README 徽章区新增 M8ven Score 徽章（链接到 <code>https://m8ven.ai/mcp/jkin8010-canvasforge-editor-pv4j6e</code>）。</li>
+</ul>
 <h2 id="041-alpha---2026-12-03">[0.4.1-alpha] - 2026-12-03<a class="cf-anchor" href="#041-alpha---2026-12-03" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>主题：<strong>文档站上线</strong>——对外接口文档、使用文档与 Playground 展示页由 CI 生成并发布到 <code>gh-pages</code>；同一份文档同时对 agent 开放 Markdown 出口。</p>
-<h3 id="added">Added<a class="cf-anchor" href="#added" aria-hidden="true" tabindex="-1">#</a></h3>
+<h3 id="added-2">Added<a class="cf-anchor" href="#added-2" aria-hidden="true" tabindex="-1">#</a></h3>
 <ul>
 <li><code>scripts/docs/</code>：零新依赖的文档站生成器。<code>markdown.mjs</code> 渲染 GFM 子集（标题锚点、表格、列表、引用、围栏代码）、<code>build-site.mjs</code> 出导航/面包屑/翻页/搜索索引/版本快照、<code>extract-api.mjs</code> 用 TypeScript Compiler API 从各入口的 <code>index.ts</code> 抽取导出符号、<code>serve.mjs</code> 本地预览、<code>publish-gh-pages.sh</code> 发布。</li>
 <li>使用指南 <code>docs/guide/</code>：快速开始、核心概念、React 工作区、核心模型、渲染引擎、图像处理器、导出、扩展、测试；API 参考按 10 个包入口自动生成。</li>
@@ -147,7 +153,7 @@
 </ul>
 <h2 id="040-alpha---2026-12-02">[0.4.0-alpha] - 2026-12-02<a class="cf-anchor" href="#040-alpha---2026-12-02" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>主题：<strong>键位表收回注册表</strong>（ROADMAP 0.4 第 2 项）——菜单、快捷键与宿主扩展读同一张表。</p>
-<h3 id="added-2">Added<a class="cf-anchor" href="#added-2" aria-hidden="true" tabindex="-1">#</a></h3>
+<h3 id="added-3">Added<a class="cf-anchor" href="#added-3" aria-hidden="true" tabindex="-1">#</a></h3>
 <ul>
 <li><code>src/react/actions/dispatch.ts</code>：<code>findShortcutAction(actions, event, platform, isEnabled?)</code> —— 按注册顺序返回第一个 键位命中<strong>且可用</strong>的动作。门禁作为查找条件（而不是命中之后再判）：禁用的候选不该遮住后面同键位、确实可用的动作， 否则那条键会变成&quot;按下去什么都不做&quot;。<code>ShortcutEvent</code> 的形状也从这里收敛到 <code>shortcut.ts</code>，三处内联拷贝合并成一处。</li>
 <li><code>src/react/actions/default-registry.ts</code>：<code>getDefaultActionRegistry()</code> 直接返回 <code>builtinActionRegistry</code>，不再另建副本 —— 两份&quot;内置动作&quot;并存时，按旧文档 register 到 <code>builtinActionRegistry</code> 的动作对两个分发器都不可见。</li>
@@ -170,7 +176,7 @@
 <h2 id="031-alpha---2026-12-02">[0.3.1-alpha] - 2026-12-02<a class="cf-anchor" href="#031-alpha---2026-12-02" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>主题：模块整理——分层守得住、调用路径唯一、playground 纳入类型检查。</p>
 <p>本轮不新增公开能力，只做重构与缺陷修复：迁移期留下的两个再导出壳被删除（调用方直指 <code>src/core/layers/*</code>），裁剪链解析从 O(N²) 降到 O(N)，审计与两轮 OCR 发现的模块归属、 生命周期、playground 状态与构建脚本问题逐条修掉。</p>
-<h3 id="added-3">Added<a class="cf-anchor" href="#added-3" aria-hidden="true" tabindex="-1">#</a></h3>
+<h3 id="added-4">Added<a class="cf-anchor" href="#added-4" aria-hidden="true" tabindex="-1">#</a></h3>
 <ul>
 <li><code>tests/meta/layering.test.ts</code>：扫描 <code>src/{core,engine,processor}</code> 的 import 说明符，禁止 core→engine / processor / react / i18n / mcp、engine→react / i18n / mcp、processor→react / i18n / mcp 的反向依赖。</li>
 <li><code>src/core/document/patch.ts</code>：<code>DocumentPatch</code> / <code>DocumentPathSegment</code> 的唯一定义处；<code>engine/types.ts</code> 与 <code>core/document/index.ts</code> 均再导出，既有 import 路径不变。</li>
@@ -228,7 +234,7 @@
 </ul>
 <h2 id="030-alpha---2026-12-02">[0.3.0-alpha] - 2026-12-02<a class="cf-anchor" href="#030-alpha---2026-12-02" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>主题：动作只有一份定义——菜单、快捷键与宿主扩展都读同一张表。</p>
-<h3 id="added-4">Added<a class="cf-anchor" href="#added-4" aria-hidden="true" tabindex="-1">#</a></h3>
+<h3 id="added-5">Added<a class="cf-anchor" href="#added-5" aria-hidden="true" tabindex="-1">#</a></h3>
 <ul>
 <li><code>ActionDescriptor</code> 契约（<code>id</code> / <code>labelKey</code> / <code>group</code> / <code>shortcut</code> / <code>disabledReasonKey</code> / <code>isEnabled</code> / <code>isChecked</code> / <code>run</code>）与 <code>ActionRegistry</code>：重复 ID 注册原子失败（整个批次不落地）， 未知 ID 取用直接抛错而不是返回 <code>undefined</code>。</li>
 <li>17 个内置动作（<code>src/react/actions/builtin.ts</code>）：撤销/重做、全选/反选/取消选择、裁切应用/取消、 变形开始/应用/取消、贴图开始/应用/取消、四种背景预览。禁用状态带理由键，宿主可解释置灰原因。</li>
@@ -283,7 +289,7 @@
 <h2 id="020-alpha---2026-12-01">[0.2.0-alpha] - 2026-12-01<a class="cf-anchor" href="#020-alpha---2026-12-01" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>主题：编辑历史从&quot;能撤销&quot;变成&quot;能看清、能跳转、能合并&quot;。</p>
 <blockquote><p>发布说明：0.2.0-alpha 合入 <code>dev</code> 后未单独发布到 npm，与 0.3.0-alpha 一并发布； npm 上的版本序列是 <code>0.1.2-alpha → 0.3.0-alpha</code>，本条目保留其变更记录。</p></blockquote>
-<h3 id="added-5">Added<a class="cf-anchor" href="#added-5" aria-hidden="true" tabindex="-1">#</a></h3>
+<h3 id="added-6">Added<a class="cf-anchor" href="#added-6" aria-hidden="true" tabindex="-1">#</a></h3>
 <ul>
 <li><code>Command.mergeKey</code> 与 <code>TransactionOptions.mergeKey</code>：同一合并键的连续编辑在 <code>DEFAULT_HISTORY_MERGE_WINDOW_MS</code>（800ms）窗口内合并为一条 History Entry。合并要求 kind/source 相同、revision 连续，且中间没有撤销或新分支，否则自动断开。</li>
 <li><code>HistoryState.entries</code> 改为携带 <code>HistoryEntrySummary</code>（<code>label</code>、<code>kind</code>、<code>source</code>、 <code>affectedLayerIds</code>、<code>mergeCount</code>），并包含已撤销项；<code>currentIndex</code> 之后的即已撤销。</li>
@@ -307,7 +313,7 @@
 <p>发布流程与 npm Trusted Publishing 对齐，补齐 <code>release.yml</code>、环境绑定和当前版本元数据；功能基线沿用 0.1.0-alpha。</p>
 <h2 id="010-alpha---2026-12-01">[0.1.0-alpha] - 2026-12-01<a class="cf-anchor" href="#010-alpha---2026-12-01" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>首个公开 alpha 基线。仓库从零建立独立 Git 历史，版本号自此重新编号。</p>
-<h3 id="added-6">Added<a class="cf-anchor" href="#added-6" aria-hidden="true" tabindex="-1">#</a></h3>
+<h3 id="added-7">Added<a class="cf-anchor" href="#added-7" aria-hidden="true" tabindex="-1">#</a></h3>
 <ul>
 <li>引擎无关的 Canonical Document（<code>EditorDocument</code>）与版本化 JSON Project Reader/Writer。</li>
 <li>Typed Service Token 与 Core Plugin Lifecycle；Engine Contract 与共享 Contract Test Suite。</li>
@@ -328,19 +334,19 @@
 <ul>
 <li>alpha 阶段 API 仍可能按 semver 预发布规则调整；破坏性变更只会在 minor 提级时发生。</li>
 </ul>
-<p>[0.4.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.1-alpha [0.4.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.0-alpha [0.3.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.1-alpha [0.3.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.0-alpha [0.2.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.2.0-alpha [0.1.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.0-alpha [0.1.2-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.2-alpha [0.1.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.1-alpha</p></article>
+<p>[0.4.2-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.2-alpha [0.4.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.1-alpha [0.4.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.4.0-alpha [0.3.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.1-alpha [0.3.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.3.0-alpha [0.2.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.2.0-alpha [0.1.0-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.0-alpha [0.1.2-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.2-alpha [0.1.1-alpha]: https://github.com/jkin8010/canvasforge-editor/releases/tag/v0.1.1-alpha</p></article>
 <nav class="cf-pager"><a class="cf-pager-prev" href="/canvasforge-editor/reference/mcp/"><small>上一页</small><span>MCP 服务端</span></a><a class="cf-pager-next" href="/canvasforge-editor/reference/roadmap/"><small>下一页</small><span>路线图</span></a></nav>
 <footer class="cf-foot">
-<p>本站由仓库内容自动生成 · 版本 0.4.1-alpha</p>
+<p>本站由仓库内容自动生成 · 版本 0.4.2-alpha</p>
 <p><a href="/canvasforge-editor/reference/changelog/">更新日志</a> · <a href="/canvasforge-editor/reference/roadmap/">路线图</a> · <a href="/canvasforge-editor/llms.txt">llms.txt</a> · <a href="https://github.com/jkin8010/canvasforge-editor">源码</a></p>
 </footer>
 </main>
-<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#changelog">Changelog</a></li><li class="cf-toc-l2"><a href="#unreleased">[Unreleased]</a></li><li class="cf-toc-l2"><a href="#041-alpha---2026-12-03">[0.4.1-alpha] - 2026-12-03</a></li><li class="cf-toc-l3"><a href="#added">Added</a></li><li class="cf-toc-l3"><a href="#changed">Changed</a></li><li class="cf-toc-l2"><a href="#040-alpha---2026-12-02">[0.4.0-alpha] - 2026-12-02</a></li><li class="cf-toc-l3"><a href="#added-2">Added</a></li><li class="cf-toc-l3"><a href="#changed-2">Changed</a></li><li class="cf-toc-l3"><a href="#tests">Tests</a></li><li class="cf-toc-l2"><a href="#031-alpha---2026-12-02">[0.3.1-alpha] - 2026-12-02</a></li><li class="cf-toc-l3"><a href="#added-3">Added</a></li><li class="cf-toc-l3"><a href="#fixed">Fixed</a></li><li class="cf-toc-l2"><a href="#030-alpha---2026-12-02">[0.3.0-alpha] - 2026-12-02</a></li><li class="cf-toc-l3"><a href="#added-4">Added</a></li><li class="cf-toc-l3"><a href="#changed-3">Changed</a></li><li class="cf-toc-l3"><a href="#fixed-2">Fixed</a></li><li class="cf-toc-l3"><a href="#docs">Docs</a></li><li class="cf-toc-l2"><a href="#020-alpha---2026-12-01">[0.2.0-alpha] - 2026-12-01</a></li><li class="cf-toc-l3"><a href="#added-5">Added</a></li><li class="cf-toc-l3"><a href="#changed-4">Changed</a></li><li class="cf-toc-l3"><a href="#docs-2">Docs</a></li><li class="cf-toc-l2"><a href="#012-alpha---2026-12-01">[0.1.2-alpha] - 2026-12-01</a></li><li class="cf-toc-l2"><a href="#011-alpha---2026-12-01">[0.1.1-alpha] - 2026-12-01</a></li><li class="cf-toc-l2"><a href="#010-alpha---2026-12-01">[0.1.0-alpha] - 2026-12-01</a></li><li class="cf-toc-l3"><a href="#added-6">Added</a></li><li class="cf-toc-l3"><a href="#notes">Notes</a></li></ul></div></aside>
+<aside class="cf-toc"><div class="cf-toc-inner"><p class="cf-toc-title">本页目录</p><ul><li class="cf-toc-l1"><a href="#changelog">Changelog</a></li><li class="cf-toc-l2"><a href="#unreleased">[Unreleased]</a></li><li class="cf-toc-l2"><a href="#042-alpha---2026-12-07">[0.4.2-alpha] - 2026-12-07</a></li><li class="cf-toc-l3"><a href="#added">Added</a></li><li class="cf-toc-l2"><a href="#041-alpha---2026-12-03">[0.4.1-alpha] - 2026-12-03</a></li><li class="cf-toc-l3"><a href="#added-2">Added</a></li><li class="cf-toc-l3"><a href="#changed">Changed</a></li><li class="cf-toc-l2"><a href="#040-alpha---2026-12-02">[0.4.0-alpha] - 2026-12-02</a></li><li class="cf-toc-l3"><a href="#added-3">Added</a></li><li class="cf-toc-l3"><a href="#changed-2">Changed</a></li><li class="cf-toc-l3"><a href="#tests">Tests</a></li><li class="cf-toc-l2"><a href="#031-alpha---2026-12-02">[0.3.1-alpha] - 2026-12-02</a></li><li class="cf-toc-l3"><a href="#added-4">Added</a></li><li class="cf-toc-l3"><a href="#fixed">Fixed</a></li><li class="cf-toc-l2"><a href="#030-alpha---2026-12-02">[0.3.0-alpha] - 2026-12-02</a></li><li class="cf-toc-l3"><a href="#added-5">Added</a></li><li class="cf-toc-l3"><a href="#changed-3">Changed</a></li><li class="cf-toc-l3"><a href="#fixed-2">Fixed</a></li><li class="cf-toc-l3"><a href="#docs">Docs</a></li><li class="cf-toc-l2"><a href="#020-alpha---2026-12-01">[0.2.0-alpha] - 2026-12-01</a></li><li class="cf-toc-l3"><a href="#added-6">Added</a></li><li class="cf-toc-l3"><a href="#changed-4">Changed</a></li><li class="cf-toc-l3"><a href="#docs-2">Docs</a></li><li class="cf-toc-l2"><a href="#012-alpha---2026-12-01">[0.1.2-alpha] - 2026-12-01</a></li><li class="cf-toc-l2"><a href="#011-alpha---2026-12-01">[0.1.1-alpha] - 2026-12-01</a></li><li class="cf-toc-l2"><a href="#010-alpha---2026-12-01">[0.1.0-alpha] - 2026-12-01</a></li><li class="cf-toc-l3"><a href="#added-7">Added</a></li><li class="cf-toc-l3"><a href="#notes">Notes</a></li></ul></div></aside>
 </div>
 <div class="cf-modal" data-cf-search hidden>
 <div class="cf-modal-panel">
 <input class="cf-modal-input" type="search" placeholder="搜索标题与正文…" data-cf-search-input autocomplete="off" />
 <div class="cf-modal-results" data-cf-search-results></div>
 </div></div>
-<script src="/canvasforge-editor/assets/site.js?v=0.4.1-alpha" defer></script>
+<script src="/canvasforge-editor/assets/site.js?v=0.4.2-alpha" defer></script>
 </body></html>

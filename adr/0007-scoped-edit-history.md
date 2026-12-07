@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0007-scoped-edit-history/ · 版本 v0.4.1-alpha · 源文件 docs/adr/0007-scoped-edit-history.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/adr/0007-scoped-edit-history/ · 版本 v0.4.2-alpha · 源文件 docs/adr/0007-scoped-edit-history.md -->
 
 # ADR 0007：抠图和贴图编辑使用独立 History 子会话
 

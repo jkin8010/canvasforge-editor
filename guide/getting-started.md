@@ -1,4 +1,4 @@
-<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/getting-started/ · 版本 v0.4.1-alpha · 源文件 docs/guide/getting-started.md -->
+<!-- canvasforge-docs: 页面 https://jkin8010.github.io/canvasforge-editor/guide/getting-started/ · 版本 v0.4.2-alpha · 源文件 docs/guide/getting-started.md -->
 
 # 快速开始
 

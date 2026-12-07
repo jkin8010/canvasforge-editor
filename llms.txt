@@ -2,7 +2,7 @@
 
 > 把图像编辑器当作库来交付：文档模型、命令与历史、可替换渲染引擎、React 工作区、Rust/WASM 图像处理器与 MCP 服务端。
 
-- 版本：v0.4.1-alpha
+- 版本：v0.4.2-alpha
 - 站点：https://jkin8010.github.io/canvasforge-editor/
 - 全文（所有页面拼成一份）：https://jkin8010.github.io/canvasforge-editor/llms-full.txt
 - 单页 Markdown：把页面地址末尾的斜杠换成 ".md"，例如 https://jkin8010.github.io/canvasforge-editor/guide/getting-started.md
@@ -23,7 +23,7 @@
 
 ## API 参考
 
-- [API 参考](https://jkin8010.github.io/canvasforge-editor/api.md)：按包入口划分，共 10 个入口、1343 个导出符号，版本 0.4.1-alpha 。
+- [API 参考](https://jkin8010.github.io/canvasforge-editor/api.md)：按包入口划分，共 10 个入口、1343 个导出符号，版本 0.4.2-alpha 。
 - [核心模型](https://jkin8010.github.io/canvasforge-editor/api/core.md)：文档模型、命令与历史、插件注册表、选择集、贴图与资源。
 - [Leafer 引擎](https://jkin8010.github.io/canvasforge-editor/api/engine-leafer.md)：基于 leafer-ui 的渲染引擎适配层。
 - [渲染引擎契约](https://jkin8010.github.io/canvasforge-editor/api/engine.md)：EditorEngine 接口、引擎工厂与 PhotoCraft 引擎实现。
@@ -93,6 +93,6 @@
 - [文档索引](https://jkin8010.github.io/canvasforge-editor/reference.md)：本目录是编辑器实现与架构决策的公开文档集合。
 - [MCP 服务端](https://jkin8010.github.io/canvasforge-editor/reference/mcp.md)：canvasforge/editor 可以作为一个标准 MCP 服务运行，让任意 MCP 客户端在 无浏览器 环境里 打开、修改、保存工程文件。
 - [Changelog](https://jkin8010.github.io/canvasforge-editor/reference/changelog.md)：本项目所有值得注意的变更都记录在这里。
-- [CanvasForge Editor 路线图](https://jkin8010.github.io/canvasforge-editor/reference/roadmap.md)：状态：生效中 最后验证：2026-12-03（0.4.1-alpha 发布） 事实来源： CHANGELOG.md 、 docs/04-editor-architecture/* 的「尚未实现」清单、 tests/ 中的可执行用例 本文件只记录 版本级意图 。
+- [CanvasForge Editor 路线图](https://jkin8010.github.io/canvasforge-editor/reference/roadmap.md)：状态：生效中 最后验证：2026-12-07（0.4.2-alpha 发布） 事实来源： CHANGELOG.md 、 docs/04-editor-architecture/* 的「尚未实现」清单、 tests/ 中的可执行用例 本文件只记录 版本级意图 。
 - [贡献指南](https://jkin8010.github.io/canvasforge-editor/reference/contributing.md)：感谢你愿意改进 @jkin8010/canvasforge-editor 。
 - [安全策略](https://jkin8010.github.io/canvasforge-editor/reference/security.md)：报告漏洞 请 不要 通过公开 Issue 报告安全漏洞。
